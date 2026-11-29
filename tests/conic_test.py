@@ -23,6 +23,7 @@ from sympy.abc import x, y
 
 from lib.central_conic import (
     conic_from_center_and_points,
+    linear_eccentricity,
     primary_radius,
     secondary_radius,
     shrink_conic_to_zero,
@@ -81,6 +82,13 @@ from lib.matrix import (
     quadratic_form,
 )
 from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
+from lib.type_aliases import Conic
+from tests.sample_conics import (
+    NON_CIRCULAR_CONICS,
+    NON_CIRCULAR_NON_DEGENERATE_CONICS,
+    NON_DEGENERATE_CENTRAL_CONICS,
+    PARABOLA,
+)
 from tests.utils import are_projective_sets_equal, is_explicit_matrix
 
 
@@ -298,6 +306,16 @@ class TestEccentricity:
         assert eccentricity(double_line_conic(X_AXIS)) == 1
         assert eccentricity(-double_line_conic(X_AXIS)) == 1
 
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_linear_eccentricity(self, conic: Conic):
+        e = linear_eccentricity(conic) / primary_radius(conic)
+        assert eccentricity(conic).equals(e)
+
+    @pytest.mark.parametrize("conic", NON_CIRCULAR_NON_DEGENERATE_CONICS)
+    def test_from_latus_rectum(self, conic: Conic):
+        e = latus_rectum(conic) / (2 * focal_parameter(conic))
+        assert eccentricity(conic).equals(e)
+
 
 class TestFocalParameter:
     # The focus-directrix distance is |3 + 8 + 5| / 5
@@ -338,6 +356,14 @@ class TestFocalParameter:
         assert focal_parameter(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
         assert focal_parameter(circle((1, 2), r=0)) == nan
 
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_radii(self, conic: Conic):
+        fp = secondary_radius(conic) ** 2 / linear_eccentricity(conic)
+        assert focal_parameter(conic).equals(fp)
+
+    def test_from_focal_length(self):
+        assert focal_parameter(PARABOLA) == 2 * focal_length(PARABOLA)
+
 
 class TestFocalLength:
     focus = (1, 2)
@@ -369,7 +395,7 @@ class TestFocalLength:
         assert focal_length(-2 * conic).simplify() == -3 + 4 * I
 
     def test_rotated_ellipse(self):
-        # Primary radius 5, linear eccentricity 4
+        # primary radius - linear eccentricity = 5 - 4
         conic = ellipse((6, 5), 5, 3, r1_direction=(2, 1))
         assert focal_length(conic) == 1
 
@@ -386,6 +412,20 @@ class TestFocalLength:
         assert focal_length(line_pair_conic(X_AXIS, Y_AXIS)) == 0
         assert focal_length(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
         assert focal_length(double_line_conic(IDEAL_LINE)) == nan
+
+    @pytest.mark.parametrize("conic", NON_CIRCULAR_CONICS)
+    def test_from_focal_parameter(self, conic: Conic):
+        e = eccentricity(conic)
+        fl = focal_parameter(conic) * e / (e + 1)
+        assert focal_length(conic).equals(fl)
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_radius(self, conic: Conic):
+        fl = primary_radius(conic) - linear_eccentricity(conic)
+        assert focal_length(conic).equals(fl)
+
+    def test_from_focal_parameter_of_parabola(self):
+        assert focal_length(PARABOLA) == focal_parameter(PARABOLA) / 2
 
 
 class TestLatusRectum:
@@ -474,6 +514,11 @@ class TestLatusRectum:
         assert latus_rectum(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
         assert latus_rectum(double_line_conic(IDEAL_LINE)) == nan
         assert latus_rectum(ZERO_CONIC) == nan
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_radii(self, conic: Conic):
+        lr = 2 * secondary_radius(conic) ** 2 / primary_radius(conic)
+        assert latus_rectum(conic).equals(lr)
 
 
 class TestFocalAxis:

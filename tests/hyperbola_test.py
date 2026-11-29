@@ -3,7 +3,12 @@ from sympy import I, Matrix, MatrixBase, Rational, acos, nan, pi, sqrt, symbols
 from sympy.abc import x, y
 
 from lib.circle import circle
-from lib.conic import conic_from_poly, ideal_points, projective_conic_center
+from lib.conic import (
+    conic_from_poly,
+    eccentricity,
+    ideal_points,
+    projective_conic_center,
+)
 from lib.conic_direction import focal_axis_direction
 from lib.degenerate_conic import line_pair_conic, point_conic
 from lib.ellipse import ellipse
@@ -17,6 +22,7 @@ from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS, horizontal_line, line_through_p
 from lib.matrix import is_nonzero_multiple, quadratic_form
 from lib.point import ORIGIN, ideal_point
 from lib.transform import rotate, transform_line, transform_point
+from tests.sample_conics import HYPERBOLA
 from tests.utils import are_projective_sets_equal
 
 
@@ -89,6 +95,10 @@ class TestFocalAxisAsymptoteAngle:
     def test_ideal_point_conic(self):
         ideal_point_conic = point_conic((1, 2, 0))
         assert asymptote_focal_axis_angle(ideal_point_conic) == 0
+
+    def test_from_eccentricity(self):
+        angle = acos(1 / eccentricity(HYPERBOLA))
+        assert asymptote_focal_axis_angle(HYPERBOLA).equals(angle)
 
 
 class TestAsymptoteAngleVsIdealPoints:

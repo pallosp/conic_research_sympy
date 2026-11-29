@@ -10,6 +10,7 @@ from sympy import (
     Symbol,
     nan,
     pi,
+    sqrt,
     symbols,
     zoo,
 )
@@ -31,7 +32,15 @@ from lib.central_conic import (
     shrink_conic_to_zero,
 )
 from lib.circle import IMAGINARY_UNIT_CIRCLE, UNIT_CIRCLE, circle
-from lib.conic import conic_from_focus_and_directrix, conic_from_poly, ideal_points
+from lib.conic import (
+    conic_from_focus_and_directrix,
+    conic_from_poly,
+    eccentricity,
+    focal_length,
+    focal_parameter,
+    ideal_points,
+    latus_rectum,
+)
 from lib.conic_classes import is_point_conic
 from lib.degenerate_conic import (
     ZERO_CONIC,
@@ -45,6 +54,14 @@ from lib.line import IDEAL_LINE, X_AXIS, horizontal_line
 from lib.matrix import is_nonzero_multiple
 from lib.point import ORIGIN, ideal_point
 from lib.transform import scale_xy, transform_conic
+from lib.type_aliases import Conic
+from tests.sample_conics import (
+    ALL_CONICS,
+    CENTRAL_CONICS,
+    NON_CIRCULAR_CENTRAL_CONICS,
+    NON_CIRCULAR_CONICS,
+    NON_DEGENERATE_CENTRAL_CONICS,
+)
 from tests.utils import are_projective_sets_equal
 
 
@@ -172,6 +189,45 @@ class TestSemiAxisLengths:
         assert secondary_radius(ideal_point_conic) == nan
 
 
+class TestPrimaryRadius:
+    @pytest.mark.parametrize("conic", CENTRAL_CONICS)
+    def test_from_linear_eccentricity(self, conic: Conic):
+        r1 = sqrt(linear_eccentricity(conic) ** 2 + secondary_radius(conic) ** 2)
+        assert primary_radius(conic).equals(r1)
+
+    @pytest.mark.parametrize("conic", NON_CIRCULAR_CONICS)
+    def test_from_eccentricity(self, conic: Conic):
+        r1 = linear_eccentricity(conic) / eccentricity(conic)
+        assert primary_radius(conic).equals(r1)
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_focal_length(self, conic: Conic):
+        r1 = linear_eccentricity(conic) + focal_length(conic)
+        assert primary_radius(conic).equals(r1)
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_latus_rectum(self, conic: Conic):
+        r1 = 2 * secondary_radius(conic) ** 2 / latus_rectum(conic)
+        assert primary_radius(conic).equals(r1)
+
+
+class TestSecondaryRadius:
+    @pytest.mark.parametrize("conic", CENTRAL_CONICS)
+    def test_from_linear_eccentricity(self, conic: Conic):
+        r2 = sqrt(primary_radius(conic) ** 2 - linear_eccentricity(conic) ** 2)
+        assert secondary_radius(conic).equals(r2)
+
+    @pytest.mark.parametrize("conic", NON_CIRCULAR_CENTRAL_CONICS)
+    def test_from_focal_parameter(self, conic: Conic):
+        r2 = sqrt(focal_parameter(conic) * linear_eccentricity(conic))
+        assert secondary_radius(conic).equals(r2)
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_latus_rectum(self, conic: Conic):
+        r2 = sqrt(primary_radius(conic) * latus_rectum(conic) / 2)
+        assert secondary_radius(conic).equals(r2)
+
+
 class TestRadiusInDirection:
     def test_bad_arguments(self):
         with pytest.raises(ValueError, match="exactly one of"):
@@ -269,6 +325,26 @@ class TestLinearEccentricity:
         line2 = Matrix([4, 5, 6])
         line_pair = line_pair_conic(line1, line2)
         assert linear_eccentricity(line_pair) == 0
+
+    @pytest.mark.parametrize("conic", CENTRAL_CONICS)
+    def test_from_radii(self, conic: Conic):
+        le = sqrt(primary_radius(conic) ** 2 - secondary_radius(conic) ** 2)
+        assert linear_eccentricity(conic).equals(le)
+
+    @pytest.mark.parametrize("conic", ALL_CONICS)
+    def test_from_eccentricity(self, conic: Conic):
+        le = primary_radius(conic) * eccentricity(conic)
+        assert linear_eccentricity(conic).equals(le)
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_focal_parameter(self, conic: Conic):
+        le = secondary_radius(conic) ** 2 / focal_parameter(conic)
+        assert linear_eccentricity(conic).equals(le)
+
+    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    def test_from_focal_length(self, conic: Conic):
+        le = primary_radius(conic) - focal_length(conic)
+        assert linear_eccentricity(conic).equals(le)
 
 
 class TestCenterToFocusVector:

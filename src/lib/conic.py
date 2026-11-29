@@ -108,9 +108,9 @@ def conic_from_focus_and_directrix(
     | finite    | ∉ directrix | (1..∞)    | hyperbola ²                      |
     | any       | any         | ∞         | invalid (`zoo` / `nan` elements) |
 
-    ¹ Symmetric to the directrix, at angle `atan(√(e²-1))` from its normal;
-      perpendicular to each other if `e = √2`.<br>
-    ² Rectangular if `e = √2`.
+    ¹ Symmetric to the directrix, at angle `atan(√(eccentricity²-1))` from its normal;
+      perpendicular to each other if `eccentricity = √2`.<br>
+    ² Rectangular if `eccentricity = √2`.
 
     The focus must be a finite point. An ideal focus yields a matrix with `zoo`
     or `nan` elements.
@@ -131,13 +131,6 @@ def eccentricity(conic: Conic) -> Expr:
     focus and from the corresponding directrix. See
     [conic_from_focus_and_directrix](#conic.conic_from_focus_and_directrix).
 
-    For [non-degenerate](#conic_classes.is_nondegenerate)
-    [central conics](#conic_classes.is_central_conic), it also equals the
-    ratio of the center-focus distance
-    ([linear_eccentricity](#central_conic.linear_eccentricity))
-    and the center-vertex distance
-    ([primary_radius](#central_conic.primary_radius)).
-
     Return value by conic type:
 
     | conic                           | eccentricity              |
@@ -155,20 +148,28 @@ def eccentricity(conic: Conic) -> Expr:
     | zero matrix                     | `nan`                     |
 
     ¹ The conic equation only contains eccentricity², so the sign of an imaginary
-      eccentricity is a convention. The negative sign makes
-      [linear eccentricity](#central_conic.linear_eccentricity) =
-      [primary radius](#central_conic.primary_radius) · eccentricity hold for imaginary
-      ellipses too.<br>
+      eccentricity is a convention. The negative sign makes the identities below hold
+      for imaginary ellipses too.<br>
     ² A point conic created by
       [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) has the same
       eccentricity as the ellipse. It's 0 for zero-radius circles.<br>
     ³ Like parabolas, these conics have a zero discriminant. As `ε → 0`, the parabolas
       `y² = εx + k` approach parallel lines if `k > 0`, a double line if `k = 0`, and an
-      ideal point conic if `k < 0`. See
-      [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
+      ideal point conic if `k < 0`.
+      See [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
     ⁴ One for each angle bisector, i.e. (generalized) focal axis. Evaluate
       `(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2` for
       perpendicular lines.
+
+    *Identities*:
+    - eccentricity = [linear eccentricity](#central_conic.linear_eccentricity) /
+      [primary radius](#central_conic.primary_radius) — for non-degenerate central
+      conics
+    - eccentricity = [semi-latus rectum](#conic.latus_rectum) /
+      [focal parameter](#conic.focal_parameter) — for non-circular, non-degenerate
+      conics
+    - eccentricity = 1 / cos([asymptote angle](#hyperbola.asymptote_focal_axis_angle)) —
+      for hyperbolas
 
     *Formula*:
     <https://en.wikipedia.org/wiki/Conic_section#Eccentricity_in_terms_of_coefficients><br>
@@ -214,6 +215,14 @@ def focal_parameter(conic: Conic) -> Expr:
     *Sign*: `CD - CF`, where `C` is the center, `F` the focus and `D` the directrix.
     The distances are signed, positive towards the focus. Positive for parabolas.
 
+    *Identities*:
+    - focal parameter = [latus rectum](#conic.latus_rectum) / (2 ·
+      [eccentricity](#conic.eccentricity)) — for non-circular conics
+    - focal parameter = [secondary radius](#central_conic.secondary_radius)² /
+      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+      central conics
+    - focal parameter = 2 · [focal length](#conic.focal_length) — for parabolas
+
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
     """
@@ -243,17 +252,20 @@ def focal_length(conic: Conic) -> Expr:
 
     ¹ Equals the [primary radius](#central_conic.primary_radius).<br>
     ² The offset of one of the two complex conjugate vertices from the focus, along the
-      focal axis. As for real ellipses, it equals
-      [primary radius](#central_conic.primary_radius) -
-      [linear eccentricity](#central_conic.linear_eccentricity).
+      focal axis.
 
     *Sign*: `CV - CF`, where `C` is the center, `F` the focus and `V` the nearest
     vertex. The distances are signed, positive towards the focus. Positive for
     parabolas.
 
-    The focal length equals `focal_parameter * e / (e + 1)` for non-circular conics,
-    where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is the
-    [focus-directrix distance](#conic.focal_parameter).
+    *Identities*:
+    - focal length = [focal parameter](#conic.focal_parameter) ·
+      [eccentricity](#conic.eccentricity) / ([eccentricity](#conic.eccentricity) + 1) —
+      for non-circular conics
+    - focal length = [primary radius](#central_conic.primary_radius) -
+      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+      central conics
+    - focal length = [focal parameter](#conic.focal_parameter) / 2 — for parabolas
 
     *Formula*:
     [research/conic_properties/focal_length.py](../src/research/conic_properties/focal_length.py)
@@ -288,14 +300,14 @@ def latus_rectum(conic: Conic) -> Expr:
     | zero matrix                   | `nan`                          |
 
     ¹ Negative like the hyperbola's [focal parameter](#conic.focal_parameter), so
-      that the formulas below hold for all non-circular conics.
+      that the identities below hold for all non-circular conics.
 
-    The semi-latus rectum equals
-    - `r₂² / r₁` for ellipses, hyperbolas and imaginary ellipses, where `r₁` and
-      `r₂` are the [primary](#central_conic.primary_radius) and
-      [secondary](#central_conic.secondary_radius) radii
-    - [focal parameter](#conic.focal_parameter) · [eccentricity](#conic.eccentricity)
-      for non-circular conics
+    *Identities*:
+    - latus rectum = 2 · [focal parameter](#conic.focal_parameter) ·
+      [eccentricity](#conic.eccentricity) — for non-circular conics
+    - latus rectum = 2 · [secondary radius](#central_conic.secondary_radius)² /
+      [primary radius](#central_conic.primary_radius) — for non-degenerate central
+      conics
 
     *Formula*:
     [research/conic_properties/latus_rectum.py](../src/research/conic_properties/latus_rectum.py)

@@ -135,6 +135,10 @@ def parabola_axis(parabola: Conic) -> Line:
 def parabola_focal_parameter(parabola: Conic) -> Expr:
     """Computes the parabola's focus-directrix distance.
 
+    *Identities*:
+    - focal parameter = 2 · [focal length](#parabola.parabola_focal_length) — for
+      parabolas
+
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
     """
@@ -146,10 +150,13 @@ def parabola_focal_length(parabola: Conic) -> Expr:
     """Computes the parabola's focal length, i.e. the distance between its focus
     and vertex. Also known as the periapsis distance.
 
-    It equals half of the [focal parameter](#parabola.parabola_focal_parameter)
-    (focus-directrix distance). Like every point of the parabola, the vertex is
-    equidistant from the focus and the directrix. It also lies on the focal axis
-    between them, hence it bisects the focus-directrix segment.
+    *Identities*:
+    - focal length = [focal parameter](#parabola.parabola_focal_parameter) / 2 — for
+      parabolas
+
+    *Proof*: like every point of the parabola, the vertex is equidistant from
+    the focus and the directrix. It also lies on the focal axis between them,
+    hence it bisects the focus-directrix segment.
     """
     a, c, _ = parabola.diagonal().flat()
     return sqrt(-parabola.det() / (a + c) ** 3) / 2

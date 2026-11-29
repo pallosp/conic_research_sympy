@@ -141,6 +141,16 @@ def primary_radius(conic: Conic) -> Expr:
      - `nan` for ideal point conics;
      - 0 for the other degenerate conics.
 
+    *Identities*:
+    - primary radius = √([linear eccentricity](#central_conic.linear_eccentricity)² +
+      [secondary radius](#central_conic.secondary_radius)²) — for central conics
+    - primary radius = [linear eccentricity](#central_conic.linear_eccentricity) /
+      [eccentricity](#conic.eccentricity) — for non-circular conics
+    - primary radius = [linear eccentricity](#central_conic.linear_eccentricity) +
+      [focal length](#conic.focal_length) — for non-degenerate central conics
+    - primary radius = 2 · [secondary radius](#central_conic.secondary_radius)² /
+      [latus rectum](#conic.latus_rectum) — for non-degenerate central conics
+
     *Formula*:
     [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
     """
@@ -161,6 +171,15 @@ def secondary_radius(conic: Conic) -> Expr:
      - an imaginary number for hyperbolas and imaginary ellipses;
      - `nan` for ideal point conics;
      - 0 for the other degenerate conics.
+
+    *Identities*:
+    - secondary radius = √([primary radius](#central_conic.primary_radius)² -
+      [linear eccentricity](#central_conic.linear_eccentricity)²) — for central conics
+    - secondary radius = √([focal parameter](#conic.focal_parameter) ·
+      [linear eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
+      non-degenerate central conics
+    - secondary radius = √([primary radius](#central_conic.primary_radius) ·
+      [latus rectum](#conic.latus_rectum) / 2) — for non-degenerate central conics
 
     *Formula*:
     [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
@@ -223,12 +242,15 @@ def linear_eccentricity(conic: Conic) -> Expr:
 
     ¹ Real for imaginary ellipses too, as their center and foci are real.
 
-    *Formula*:
-    - `linear_eccentricity = √(r₁²-r₂²)` where `r₁` and `r₂` denote the
-       [primary](#central_conic.primary_radius) and
-       [secondary](#central_conic.secondary_radius) radii of the conic
-       (i.e., the semi-axis lengths in the case of an ellipse).
-    - `linear_eccentricity = r₁·eccentricity`
+    *Identities*:
+    - linear eccentricity = √([primary radius](#central_conic.primary_radius)² -
+      [secondary radius](#central_conic.secondary_radius)²) — for central conics
+    - linear eccentricity = [primary radius](#central_conic.primary_radius) ·
+      [eccentricity](#conic.eccentricity)
+    - linear eccentricity = [secondary radius](#central_conic.secondary_radius)² /
+      [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
+    - linear eccentricity = [primary radius](#central_conic.primary_radius) -
+      [focal length](#conic.focal_length) — for non-degenerate central conics
 
     *Related research*:
     [research/conic_properties/linear_eccentricity.py](../src/research/conic_properties/linear_eccentricity.py)

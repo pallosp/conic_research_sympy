@@ -44,9 +44,11 @@ def asymptote_focal_axis_angle(hyperbola: Conic) -> Expr:
        - parallel lines, double lines: 0
        - conics containing the ideal line: `nan`
 
+    *Identities*:
+    - asymptote angle = acos(1 / [eccentricity](#conic.eccentricity)) — for hyperbolas
+
     *Research*:
-    [research/conic_properties/asymptote_angle.py](../src/research/conic_properties/asymptote_angle.py)<br>
-    *Formula*: `acos(1 / eccentricity)`
+    [research/conic_properties/asymptote_angle.py](../src/research/conic_properties/asymptote_angle.py)
     """
     a, b, c, *_ = conic_coefficients(hyperbola)
     s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
