@@ -98,7 +98,7 @@ def conic_from_focus_and_directrix(
     | any       | any         | ∞         | invalid (`zoo` / `nan` elements) |
 
     ¹ Symmetric to the directrix, at angle `atan(√(e²-1))` from its normal;
-    perpendicular to each other if `e = √2`.<br>
+      perpendicular to each other if `e = √2`.<br>
     ² Rectangular if `e = √2`.
 
     The focus must be a finite point. An ideal focus yields a matrix with `zoo`
@@ -144,16 +144,15 @@ def eccentricity(conic: Conic) -> Expr:
     | zero matrix                     | `nan`                     |
 
     ¹ A point conic created by
-    [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-    has the same eccentricity as the ellipse. It's 0 for zero-radius
-    circles.<br>
-    ² Like parabolas, these conics have a zero discriminant. As `ε → 0`, the
-    parabolas `y² = εx + k` approach parallel
-    lines if `k > 0`, a double line if `k = 0`, and an ideal point conic if
-    `k < 0`. See [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
+      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) has the same
+      eccentricity as the ellipse. It's 0 for zero-radius circles.<br>
+    ² Like parabolas, these conics have a zero discriminant. As `ε → 0`, the parabolas
+      `y² = εx + k` approach parallel lines if `k > 0`, a double line if `k = 0`, and an
+      ideal point conic if `k < 0`. See
+      [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
     ³ One for each angle bisector, i.e. (generalized) focal axis. Evaluate
-    `(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2`
-    for perpendicular lines.
+      `(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2` for
+      perpendicular lines.
 
     *Formula*:
     <https://en.wikipedia.org/wiki/Conic_section#Eccentricity_in_terms_of_coefficients><br>
@@ -202,9 +201,9 @@ def focal_length(conic: Conic) -> Expr:
     | other degenerate conic              | 0                               |
 
     ¹ Equals the [primary radius](#central_conic.primary_radius).<br>
-    ² The offset of one of the two complex conjugate vertices from the focus,
-    along the focal axis. The principal square root picks the vertex with the
-    positive imaginary part.
+    ² The offset of one of the two complex conjugate vertices from the focus, along the
+      focal axis. The principal square root picks the vertex with the positive imaginary
+      part.
 
     The focal length equals `focal_parameter * e / (e + 1)` for non-circular conics,
     where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is the

@@ -31,9 +31,9 @@ def parabola_directrix(parabola: Conic) -> Line:
     | coincident lines                                 | `[0, 0, 0]ᵀ`                 |
     | zero matrix                                      | `[0, 0, 0]ᵀ`                 |
 
-    ¹ Central conics have two directrices. The formula would yield neither,
-    only a line with no geometric meaning. To avoid returning it, the function
-    raises an error whenever SymPy can prove that the conic is central.
+    ¹ Central conics have two directrices. The formula would yield neither, only a line
+      with no geometric meaning. To avoid returning it, the function raises an error
+      whenever SymPy can prove that the conic is central.
 
     *Formula*:
     [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
@@ -65,9 +65,9 @@ def parabola_focus(parabola: Conic) -> PointVector:
     | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
     | degenerate non-central conic                     | `[0, 0, 0]ᵀ`                 |
 
-    ¹ Central conics have two foci. The formula would yield neither, only a
-    point with no geometric meaning. To avoid returning it, the function raises
-    an error whenever SymPy can prove that the conic is central.
+    ¹ Central conics have two foci. The formula would yield neither, only a point with
+      no geometric meaning. To avoid returning it, the function raises an error whenever
+      SymPy can prove that the conic is central.
 
     *Formula*:
     [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
@@ -122,9 +122,9 @@ def parabola_axis(parabola: Conic) -> Line:
     | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
     | degenerate non-central conic                     | `[0, 0, 0]ᵀ`                 |
 
-    ¹ The formula would yield a line with no geometric meaning instead of the
-    focal axis. To avoid returning it, the function raises an error whenever
-    SymPy can prove that the conic is central.
+    ¹ The formula would yield a line with no geometric meaning instead of the focal
+      axis. To avoid returning it, the function raises an error whenever SymPy can prove
+      that the conic is central.
     """
     x, y, block_det = parabola.row(0).cross(parabola.row(1)).flat()
     if block_det.is_zero is False:

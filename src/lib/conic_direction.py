@@ -57,7 +57,7 @@ class ConicNormFactor(DefinedFunction):
     | zero matrix         | zero          | zero            | 1                        |
 
     ¹ Follows from the normalized conic equation being positive at the focus
-    ([proof](../src/research/conic_properties/normalized_parabola.py)).
+      ([proof](../src/research/conic_properties/normalized_parabola.py)).
 
     Consequences of the rules above:
 

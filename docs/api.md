@@ -1158,7 +1158,7 @@ Result by directrix, focus and eccentricity:
 | any       | any         | ∞         | invalid (`zoo` / `nan` elements) |
 
 ¹ Symmetric to the directrix, at angle `atan(√(e²-1))` from its normal;
-perpendicular to each other if `e = √2`.<br>
+  perpendicular to each other if `e = √2`.<br>
 ² Rectangular if `e = √2`.
 
 The focus must be a finite point. An ideal focus yields a matrix with `zoo`
@@ -1207,16 +1207,15 @@ Return value by conic type:
 | zero matrix                     | `nan`                     |
 
 ¹ A point conic created by
-[shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-has the same eccentricity as the ellipse. It's 0 for zero-radius
-circles.<br>
-² Like parabolas, these conics have a zero discriminant. As `ε → 0`, the
-parabolas `y² = εx + k` approach parallel
-lines if `k > 0`, a double line if `k = 0`, and an ideal point conic if
-`k < 0`. See [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) has the same
+  eccentricity as the ellipse. It's 0 for zero-radius circles.<br>
+² Like parabolas, these conics have a zero discriminant. As `ε → 0`, the parabolas
+  `y² = εx + k` approach parallel lines if `k > 0`, a double line if `k = 0`, and an
+  ideal point conic if `k < 0`. See
+  [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
 ³ One for each angle bisector, i.e. (generalized) focal axis. Evaluate
-`(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2`
-for perpendicular lines.
+  `(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2` for
+  perpendicular lines.
 
 *Formula*:
 <https://en.wikipedia.org/wiki/Conic_section#Eccentricity_in_terms_of_coefficients><br>
@@ -1231,7 +1230,7 @@ for perpendicular lines.
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L169))
+([source](../src/lib/conic.py#L168))
 
 Computes the distance between a conic's focus and the corresponding directrix.
 
@@ -1253,7 +1252,7 @@ Special cases:
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L189))
+([source](../src/lib/conic.py#L188))
 
 Computes the distance between a conic's focus and the nearest vertex.
 Also known as the periapsis distance.
@@ -1270,9 +1269,9 @@ Return value by conic type:
 | other degenerate conic              | 0                               |
 
 ¹ Equals the [primary radius](#central_conic.primary_radius).<br>
-² The offset of one of the two complex conjugate vertices from the focus,
-along the focal axis. The principal square root picks the vertex with the
-positive imaginary part.
+² The offset of one of the two complex conjugate vertices from the focus, along the
+  focal axis. The principal square root picks the vertex with the positive imaginary
+  part.
 
 The focal length equals `focal_parameter * e / (e + 1)` for non-circular conics,
 where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is the
@@ -1289,7 +1288,7 @@ where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is th
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L224))
+([source](../src/lib/conic.py#L223))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1324,7 +1323,7 @@ The semi-latus rectum equals
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L255))
+([source](../src/lib/conic.py#L254))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1353,7 +1352,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L277))
+([source](../src/lib/conic.py#L276))
 
 Computes the ideal points on a conic section.
 
@@ -1384,7 +1383,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L307))
+([source](../src/lib/conic.py#L306))
 
 Computes the generalized projective center of a conic.
 
@@ -1408,7 +1407,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L325))
+([source](../src/lib/conic.py#L324))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1428,7 +1427,7 @@ relationships.
 def polar_line(conic: Conic, pole_point: Point) -> Line
 ```
 
-([source](../src/lib/conic.py#L339))
+([source](../src/lib/conic.py#L338))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1459,7 +1458,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L365))
+([source](../src/lib/conic.py#L364))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1500,7 +1499,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L399))
+([source](../src/lib/conic.py#L398))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -2019,7 +2018,7 @@ Circles count as ellipses.
 | zero matrix         | zero          | zero            | 1                        |
 
 ¹ Follows from the normalized conic equation being positive at the focus
-([proof](../src/research/conic_properties/normalized_parabola.py)).
+  ([proof](../src/research/conic_properties/normalized_parabola.py)).
 
 Consequences of the rules above:
 
@@ -2762,9 +2761,9 @@ Result by conic type:
 | coincident lines                                 | `[0, 0, 0]ᵀ`                 |
 | zero matrix                                      | `[0, 0, 0]ᵀ`                 |
 
-¹ Central conics have two directrices. The formula would yield neither,
-only a line with no geometric meaning. To avoid returning it, the function
-raises an error whenever SymPy can prove that the conic is central.
+¹ Central conics have two directrices. The formula would yield neither, only a line
+  with no geometric meaning. To avoid returning it, the function raises an error
+  whenever SymPy can prove that the conic is central.
 
 *Formula*:
 [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
@@ -2792,9 +2791,9 @@ Result by conic type:
 | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
 | degenerate non-central conic                     | `[0, 0, 0]ᵀ`                 |
 
-¹ Central conics have two foci. The formula would yield neither, only a
-point with no geometric meaning. To avoid returning it, the function raises
-an error whenever SymPy can prove that the conic is central.
+¹ Central conics have two foci. The formula would yield neither, only a point with
+  no geometric meaning. To avoid returning it, the function raises an error whenever
+  SymPy can prove that the conic is central.
 
 *Formula*:
 [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
@@ -2860,9 +2859,9 @@ Result by conic type:
 | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
 | degenerate non-central conic                     | `[0, 0, 0]ᵀ`                 |
 
-¹ The formula would yield a line with no geometric meaning instead of the
-focal axis. To avoid returning it, the function raises an error whenever
-SymPy can prove that the conic is central.
+¹ The formula would yield a line with no geometric meaning instead of the focal
+  axis. To avoid returning it, the function raises an error whenever SymPy can prove
+  that the conic is central.
 
 <a id="parabola.parabola_focal_parameter"></a>
 
