@@ -22,6 +22,7 @@ from sympy import (
 from sympy.abc import x, y
 
 from lib.central_conic import (
+    center_directrix_distance,
     conic_from_center_and_points,
     linear_eccentricity,
     primary_radius,
@@ -317,6 +318,11 @@ class TestEccentricity:
         e = latus_rectum(conic) / (2 * focal_parameter(conic))
         assert eccentricity(conic).equals(e)
 
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
+    def test_from_center_directrix_distance(self, conic: Conic):
+        e = primary_radius(conic) / center_directrix_distance(conic)
+        assert eccentricity(conic).equals(e)
+
 
 class TestFocalParameter:
     # The focus-directrix distance is |3 + 8 + 5| / 5
@@ -364,6 +370,11 @@ class TestFocalParameter:
 
     def test_from_focal_length(self):
         assert focal_parameter(PARABOLA) == 2 * focal_length(PARABOLA)
+
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
+    def test_from_center_directrix_distance(self, conic: Conic):
+        fp = center_directrix_distance(conic) - linear_eccentricity(conic)
+        assert focal_parameter(conic).equals(fp)
 
 
 class TestFocalLength:

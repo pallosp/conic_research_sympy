@@ -23,6 +23,7 @@ from lib.conic_direction import (
     ConicNormFactor,
     conjugate_axis_direction,
     focal_axis_direction,
+    hyperbola_sign,
 )
 from lib.degenerate_conic import ZERO_CONIC, line_pair_conic, point_conic
 from lib.ellipse import ellipse
@@ -35,7 +36,18 @@ from lib.matrix import (
 )
 from lib.point import ORIGIN, ZERO_POINT, ideal_point_on_line
 from lib.transform import rotate, transform_conic, translate
-from tests.sample_conics import CIRCLE, ZERO_RADIUS_CIRCLE
+from lib.type_aliases import Conic
+from tests.sample_conics import (
+    CIRCLE,
+    CROSSING_LINES,
+    ELLIPSE,
+    HYPERBOLA,
+    IMAGINARY_ELLIPSE,
+    PARABOLA,
+    PARALLEL_LINES,
+    POINT_CONIC,
+    ZERO_RADIUS_CIRCLE,
+)
 from tests.utils import are_projective_sets_equal
 
 
@@ -196,6 +208,26 @@ class TestConicNormFactor:
         # The simplifier can be applied later in doit()
         assert f.doit(simplifier=factor) == -1
         assert sqrt(2 * f + 3).doit(simplifier=factor) == 1
+
+
+class TestHyperbolaSign:
+    @pytest.mark.parametrize(
+        ("conic", "expected"),
+        [
+            pytest.param(ELLIPSE, 1, id="ellipse"),
+            pytest.param(HYPERBOLA, -1, id="hyperbola"),
+            pytest.param(IMAGINARY_ELLIPSE, 1, id="imaginary ellipse"),
+            pytest.param(PARABOLA, 1, id="parabola"),
+            pytest.param(CIRCLE, 1, id="circle"),
+            pytest.param(POINT_CONIC, 1, id="point conic"),
+            pytest.param(ZERO_RADIUS_CIRCLE, 1, id="zero-radius circle"),
+            pytest.param(CROSSING_LINES, -1, id="crossing lines"),
+            pytest.param(PARALLEL_LINES, 1, id="parallel lines"),
+        ],
+    )
+    def test_conic_types(self, conic: Conic, expected: int):
+        assert hyperbola_sign(conic) == expected
+        assert hyperbola_sign(-2 * conic) == expected
 
 
 class TestAxisDirection:

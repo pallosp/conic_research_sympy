@@ -53,3 +53,7 @@ cd = normalized_cd.subs(
 ).collect(norm_sign)
 
 println_indented(cd)
+
+print("For a·c - b² ≠ 0, 1/sign(a·c - b²) = sign(a·c - b²), so the sign can move")
+print("to the numerator. There sign(a·c - b²) would turn the parabola's zoo into nan,")
+print("but Piecewise((-1, b² > a·c), (1, True)) keeps it, as it is 1 for parabolas.\n")

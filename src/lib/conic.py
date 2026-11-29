@@ -3,7 +3,6 @@ from sympy import (
     Expr,
     Matrix,
     MatrixExpr,
-    Piecewise,
     Poly,
     Rational,
     Symbol,
@@ -11,7 +10,7 @@ from sympy import (
     sqrt,
 )
 
-from lib.conic_direction import ConicNormFactor, focal_axis_direction
+from lib.conic_direction import ConicNormFactor, focal_axis_direction, hyperbola_sign
 from lib.matrix import (
     conic_coefficients,
     pivot_column_and_row,
@@ -170,6 +169,9 @@ def eccentricity(conic: Conic) -> Expr:
       conics
     - eccentricity = 1 / cos([asymptote angle](#hyperbola.asymptote_focal_axis_angle)) —
       for hyperbolas
+    - eccentricity = [primary radius](#central_conic.primary_radius) /
+      [center-directrix distance](#central_conic.center_directrix_distance) — for
+      non-degenerate central conics
 
     *Formula*:
     <https://en.wikipedia.org/wiki/Conic_section#Eccentricity_in_terms_of_coefficients><br>
@@ -181,17 +183,6 @@ def eccentricity(conic: Conic) -> Expr:
     norm_sign = ConicNormFactor(conic)
     # The denominator is negative for imaginary ellipses only.
     return sqrt(2 * s) / sqrt(s - norm_sign * (a + c))
-
-
-def _hyperbola_sign(conic: Conic) -> Expr:
-    """Returns -1 for conics with `b² > a·c` (hyperbolas and crossing line pairs),
-    1 otherwise.
-
-    It makes the focal parameter, focal length and latus rectum directed for
-    hyperbolas, while keeping them positive for parabolas, where `b² = a·c`.
-    """
-    a, b, c, *_ = conic_coefficients(conic)
-    return Piecewise((-1, b * b > a * c), (1, True))
 
 
 def focal_parameter(conic: Conic) -> Expr:
@@ -222,6 +213,10 @@ def focal_parameter(conic: Conic) -> Expr:
       [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
       central conics
     - focal parameter = 2 · [focal length](#conic.focal_length) — for parabolas
+    - focal parameter =
+      [center-directrix distance](#central_conic.center_directrix_distance) -
+      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+      central conics
 
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -231,7 +226,7 @@ def focal_parameter(conic: Conic) -> Expr:
     norm_sign = ConicNormFactor(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
     # The denominator is negative for imaginary ellipses only.
-    return _hyperbola_sign(conic) * 2 * sqrt(Abs(det) / s) / (s - norm_sign * (a + c))
+    return hyperbola_sign(conic) * 2 * sqrt(Abs(det) / s) / (s - norm_sign * (a + c))
 
 
 def focal_length(conic: Conic) -> Expr:
@@ -277,7 +272,7 @@ def focal_length(conic: Conic) -> Expr:
     q = s - norm_sign * (a + c)
     # q is negative for imaginary ellipses only.
     return (
-        _hyperbola_sign(conic)
+        hyperbola_sign(conic)
         * sqrt(8 * Abs(det))
         / (q ** Rational(3, 2) + q * sqrt(2 * s))
     )
@@ -314,7 +309,7 @@ def latus_rectum(conic: Conic) -> Expr:
     """
     a, b, c, *_ = conic_coefficients(conic)
     s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
-    return _hyperbola_sign(conic) * sqrt(
+    return hyperbola_sign(conic) * sqrt(
         -32 * conic.det() / (a + c - ConicNormFactor(conic) * s) ** 3
     )
 

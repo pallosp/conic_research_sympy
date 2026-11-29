@@ -4,6 +4,7 @@ from lib.conic_direction import (
     ConicNormFactor,
     conjugate_axis_direction,
     focal_axis_direction,
+    hyperbola_sign,
 )
 from lib.matrix import conic_coefficients, conic_matrix, max_eigenvalue, min_eigenvalue
 from lib.point import direction_to_xy, point_to_xy
@@ -150,6 +151,14 @@ def primary_radius(conic: Conic) -> Expr:
       [focal length](#conic.focal_length) — for non-degenerate central conics
     - primary radius = 2 · [secondary radius](#central_conic.secondary_radius)² /
       [latus rectum](#conic.latus_rectum) — for non-degenerate central conics
+    - primary radius =
+      √([center-directrix distance](#central_conic.center_directrix_distance) ·
+      [linear eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
+      non-degenerate central conics
+    - primary radius =
+      [center-directrix distance](#central_conic.center_directrix_distance) ·
+      [eccentricity](#conic.eccentricity) — for non-circular, non-degenerate central
+      conics
 
     *Formula*:
     [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
@@ -251,6 +260,13 @@ def linear_eccentricity(conic: Conic) -> Expr:
       [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
     - linear eccentricity = [primary radius](#central_conic.primary_radius) -
       [focal length](#conic.focal_length) — for non-degenerate central conics
+    - linear eccentricity = [primary radius](#central_conic.primary_radius)² /
+      [center-directrix distance](#central_conic.center_directrix_distance) — for
+      non-degenerate central conics
+    - linear eccentricity =
+      [center-directrix distance](#central_conic.center_directrix_distance) -
+      [focal parameter](#conic.focal_parameter) — for non-circular, non-degenerate
+      central conics
 
     *Related research*:
     [research/conic_properties/linear_eccentricity.py](../src/research/conic_properties/linear_eccentricity.py)
@@ -258,6 +274,50 @@ def linear_eccentricity(conic: Conic) -> Expr:
     a, b, c, *_ = conic_coefficients(conic)
     eigenvalue_diff = sqrt((a - c) ** 2 + 4 * b**2)
     return sqrt(Abs(conic.det()) * eigenvalue_diff) / Abs(a * c - b * b)
+
+
+def center_directrix_distance(conic: Conic) -> Expr:
+    """Computes the signed distance from a conic's center to a directrix.
+
+    Return value by conic type:
+
+    | conic                                   | distance        |
+    |-----------------------------------------|-----------------|
+    | ellipse, hyperbola                      | positive real   |
+    | circle, imaginary circle                | `zoo` ¹         |
+    | other imaginary ellipse                 | negative real ² |
+    | parabola                                | `zoo`           |
+    | point conic (except zero-radius circle) | 0               |
+    | crossing line pair                      | 0               |
+    | other degenerate conic                  | `nan`           |
+
+    ¹ The directrix is the ideal line.<br>
+    ² The directrix and the corresponding focus lie on opposite sides of the center.
+
+    *Sign*: positive when the directrix lies on the same side of the center as the
+    corresponding focus.
+
+    *Identities*:
+    - center-directrix distance = [primary radius](#central_conic.primary_radius)² /
+      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+      central conics
+    - center-directrix distance = [primary radius](#central_conic.primary_radius) /
+      [eccentricity](#conic.eccentricity) — for non-degenerate central conics
+    - center-directrix distance =
+      [linear eccentricity](#central_conic.linear_eccentricity) +
+      [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
+
+    *Formula*:
+    [research/conic_properties/center_directrix_distance.py](../src/research/conic_properties/center_directrix_distance.py)
+    """
+    a, b, c, *_ = conic_coefficients(conic)
+    s = sqrt((a - c) ** 2 + 4 * b**2)
+    return (
+        -2
+        * hyperbola_sign(conic)
+        * sqrt(Abs(conic.det()))
+        / (sqrt(s) * (ConicNormFactor(conic) * (a + c) + s))
+    )
 
 
 def center_to_focus_vector(conic: Conic) -> Matrix:

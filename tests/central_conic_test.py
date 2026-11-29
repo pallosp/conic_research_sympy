@@ -8,6 +8,7 @@ from sympy import (
     Q,
     Rational,
     Symbol,
+    factor,
     nan,
     pi,
     sqrt,
@@ -17,6 +18,7 @@ from sympy import (
 from sympy.abc import x, y
 
 from lib.central_conic import (
+    center_directrix_distance,
     center_to_covertex_vector,
     center_to_focus_vector,
     center_to_vertex_vector,
@@ -41,7 +43,7 @@ from lib.conic import (
     ideal_points,
     latus_rectum,
 )
-from lib.conic_classes import is_point_conic
+from lib.conic_classes import is_ellipse, is_hyperbola, is_point_conic
 from lib.degenerate_conic import (
     ZERO_CONIC,
     double_line_conic,
@@ -50,7 +52,7 @@ from lib.degenerate_conic import (
 )
 from lib.ellipse import ellipse
 from lib.hyperbola import UNIT_HYPERBOLA
-from lib.line import IDEAL_LINE, X_AXIS, horizontal_line
+from lib.line import IDEAL_LINE, X_AXIS, horizontal_line, vertical_line
 from lib.matrix import is_nonzero_multiple
 from lib.point import ORIGIN, ideal_point
 from lib.transform import scale_xy, transform_conic
@@ -60,7 +62,9 @@ from tests.sample_conics import (
     CROSSING_LINES,
     ELLIPSE,
     HYPERBOLA,
+    IMAGINARY_ELLIPSE,
     PARABOLA,
+    PARALLEL_LINES,
     POINT_CONIC,
     ZERO_RADIUS_CIRCLE,
     sample_conics,
@@ -212,6 +216,22 @@ class TestPrimaryRadius:
         r1 = 2 * secondary_radius(conic) ** 2 / latus_rectum(conic)
         assert primary_radius(conic).equals(r1)
 
+    def test_from_center_directrix_distance(self):
+        def r1(conic: Conic) -> Expr:
+            return sqrt(center_directrix_distance(conic) * linear_eccentricity(conic))
+
+        assert primary_radius(ELLIPSE).equals(r1(ELLIPSE))
+        assert primary_radius(HYPERBOLA).equals(r1(HYPERBOLA))
+        assert primary_radius(IMAGINARY_ELLIPSE).equals(r1(IMAGINARY_ELLIPSE))
+
+    def test_from_center_directrix_distance_and_eccentricity(self):
+        def r1(conic: Conic) -> Expr:
+            return center_directrix_distance(conic) * eccentricity(conic)
+
+        assert primary_radius(ELLIPSE).equals(r1(ELLIPSE))
+        assert primary_radius(HYPERBOLA).equals(r1(HYPERBOLA))
+        assert primary_radius(IMAGINARY_ELLIPSE).equals(r1(IMAGINARY_ELLIPSE))
+
 
 class TestSecondaryRadius:
     @pytest.mark.parametrize("conic", sample_conics(central=True))
@@ -219,12 +239,13 @@ class TestSecondaryRadius:
         r2 = sqrt(primary_radius(conic) ** 2 - linear_eccentricity(conic) ** 2)
         assert secondary_radius(conic).equals(r2)
 
-    @pytest.mark.parametrize(
-        "conic", sample_conics(central=True, degenerate=False, circular=False)
-    )
-    def test_from_focal_parameter(self, conic: Conic):
-        r2 = sqrt(focal_parameter(conic) * linear_eccentricity(conic))
-        assert secondary_radius(conic).equals(r2)
+    def test_from_focal_parameter(self):
+        def r2(conic: Conic) -> Expr:
+            return sqrt(focal_parameter(conic) * linear_eccentricity(conic))
+
+        assert secondary_radius(ELLIPSE).equals(r2(ELLIPSE))
+        assert secondary_radius(HYPERBOLA).equals(r2(HYPERBOLA))
+        assert secondary_radius(IMAGINARY_ELLIPSE).equals(r2(IMAGINARY_ELLIPSE))
 
     @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_latus_rectum(self, conic: Conic):
@@ -346,6 +367,81 @@ class TestLinearEccentricity:
     def test_from_focal_length(self, conic: Conic):
         le = primary_radius(conic) - focal_length(conic)
         assert linear_eccentricity(conic).equals(le)
+
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
+    def test_from_center_directrix_distance(self, conic: Conic):
+        le = primary_radius(conic) ** 2 / center_directrix_distance(conic)
+        assert linear_eccentricity(conic).equals(le)
+
+    def test_from_center_directrix_distance_and_focal_parameter(self):
+        def le(conic: Conic) -> Expr:
+            return center_directrix_distance(conic) - focal_parameter(conic)
+
+        assert linear_eccentricity(ELLIPSE).equals(le(ELLIPSE))
+        assert linear_eccentricity(HYPERBOLA).equals(le(HYPERBOLA))
+        assert linear_eccentricity(IMAGINARY_ELLIPSE).equals(le(IMAGINARY_ELLIPSE))
+
+
+class TestCenterDirectrixDistance:
+    def test_symbolic_ellipse(self):
+        lin_ecc, f_len = symbols("l f", positive=True)
+        radius = lin_ecc + f_len
+        conic = conic_from_foci_and_radius((-lin_ecc, 0), (lin_ecc, 0), radius)
+        assert is_ellipse(conic, simplifier=factor) is True
+        # factor() resolves a square root and the sign in a Piecewise
+        cd = center_directrix_distance(conic).factor()
+        assert cd.equals(radius**2 / lin_ecc)
+
+    def test_symbolic_hyperbola(self):
+        radius = Symbol("r", positive=True)
+        f_len = Symbol("f", negative=True)
+        lin_ecc = radius - f_len
+        conic = conic_from_foci_and_radius((-lin_ecc, 0), (lin_ecc, 0), radius)
+        assert is_hyperbola(conic) is True
+        cd = center_directrix_distance(conic).factor()  # resolves √((2·r - f)²)
+        assert cd.equals(radius**2 / lin_ecc)
+
+    def test_ellipse_from_focus_and_directrix(self):
+        directrix_x = Rational(25, 3)
+        directrix = vertical_line(directrix_x)
+        conic = conic_from_focus_and_directrix((3, 0), directrix, Rational(3, 5))
+        assert conic_center(conic) == Matrix([0, 0])
+        assert center_directrix_distance(conic) == directrix_x
+
+    @pytest.mark.parametrize("conic", sample_conics(degenerate=False))
+    def test_matrix_scale_does_not_matter(self, conic: Conic):
+        cd = center_directrix_distance(conic)
+        assert center_directrix_distance(-3 * conic).equals(cd)
+
+    def test_circle(self):
+        # The directrix is the ideal line
+        assert center_directrix_distance(CIRCLE) == zoo
+        assert center_directrix_distance(IMAGINARY_UNIT_CIRCLE) == zoo
+
+    def test_parabola(self):
+        # The center is an ideal point
+        assert center_directrix_distance(PARABOLA) == zoo
+
+    def test_degenerate_conic(self):
+        assert center_directrix_distance(POINT_CONIC) == 0
+        assert center_directrix_distance(CROSSING_LINES) == 0
+        assert center_directrix_distance(ZERO_RADIUS_CIRCLE) == nan
+        assert center_directrix_distance(PARALLEL_LINES) == nan
+
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
+    def test_from_linear_eccentricity(self, conic: Conic):
+        cd = primary_radius(conic) ** 2 / linear_eccentricity(conic)
+        assert center_directrix_distance(conic).equals(cd)
+
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
+    def test_from_eccentricity(self, conic: Conic):
+        cd = primary_radius(conic) / eccentricity(conic)
+        assert center_directrix_distance(conic).equals(cd)
+
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
+    def test_from_focal_parameter(self, conic: Conic):
+        cd = linear_eccentricity(conic) + focal_parameter(conic)
+        assert center_directrix_distance(conic).equals(cd)
 
 
 class TestCenterToFocusVector:

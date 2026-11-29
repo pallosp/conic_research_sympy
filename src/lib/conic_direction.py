@@ -4,6 +4,7 @@ from sympy import (
     Expr,
     I,
     Integer,
+    Piecewise,
     S,
     sign,
 )
@@ -162,6 +163,28 @@ def _degenerate_conic_norm_factor(
     if flip is None:
         return None
     return S.NegativeOne if flip else S.One
+
+
+def hyperbola_sign(conic: Conic) -> Expr:
+    """Returns -1 for conics with `b² > a·c`, 1 otherwise.
+
+    | conic                         | value |
+    |-------------------------------|-------|
+    | hyperbola, crossing line pair | -1    |
+    | other conic                   | 1     |
+
+    Multiplying a property by it makes the property directed for hyperbolas,
+    while keeping it positive for parabolas. `sign(a·c - b²)` would do the former,
+    but it is 0 for parabolas.
+
+    Directed properties let ellipses and hyperbolas share their identities. E.g.
+    [focal parameter](#conic.focal_parameter) =
+    [secondary radius](#central_conic.secondary_radius)² /
+    [linear eccentricity](#central_conic.linear_eccentricity) holds for both, while
+    an unsigned focal parameter would need a minus sign for hyperbolas.
+    """
+    a, b, c, *_ = conic_coefficients(conic)
+    return Piecewise((-1, b * b > a * c), (1, True))
 
 
 def focal_axis_direction(conic: Conic) -> PointVector:
