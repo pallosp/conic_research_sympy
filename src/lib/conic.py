@@ -1,4 +1,15 @@
-from sympy import Abs, Expr, Matrix, MatrixExpr, Poly, Rational, Symbol, abc, sqrt
+from sympy import (
+    Abs,
+    Expr,
+    Matrix,
+    MatrixExpr,
+    Piecewise,
+    Poly,
+    Rational,
+    Symbol,
+    abc,
+    sqrt,
+)
 
 from lib.conic_direction import ConicNormFactor, focal_axis_direction
 from lib.matrix import (
@@ -171,15 +182,37 @@ def eccentricity(conic: Conic) -> Expr:
     return sqrt(2 * s) / sqrt(s - norm_sign * (a + c))
 
 
-def focal_parameter(conic: Conic) -> Expr:
-    """Computes the distance between a conic's focus and the corresponding directrix.
+def _hyperbola_sign(conic: Conic) -> Expr:
+    """Returns -1 for conics with `b² > a·c` (hyperbolas and crossing line pairs),
+    1 otherwise.
 
-    Special cases:
-     - `zoo` for real and imaginary circles, as their directrix is the ideal line;
-     - a negative real number for other imaginary ellipses. Their focus and
-       directrix are real, but lie on opposite sides of the center;
-     - `nan` for zero-radius circles and conics containing the ideal line;
-     - 0 for all other degenerate conics.
+    It makes the focal parameter, focal length and latus rectum directed for
+    hyperbolas, while keeping them positive for parabolas, where `b² = a·c`.
+    """
+    a, b, c, *_ = conic_coefficients(conic)
+    return Piecewise((-1, b * b > a * c), (1, True))
+
+
+def focal_parameter(conic: Conic) -> Expr:
+    """Computes the signed distance from a conic's focus to the corresponding directrix.
+
+    Return value by conic type:
+
+    | conic                              | focal parameter |
+    |------------------------------------|-----------------|
+    | ellipse, parabola                  | positive real   |
+    | hyperbola                          | negative real   |
+    | circle, imaginary circle           | `zoo` ¹         |
+    | other imaginary ellipse            | negative real ² |
+    | zero-radius circle                 | `nan`           |
+    | conic containing the ideal line    | `nan`           |
+    | other degenerate conic             | 0               |
+
+    ¹ The directrix is the ideal line.<br>
+    ² The focus and the directrix are real, but lie on opposite sides of the center.
+
+    *Sign*: `CD - CF`, where `C` is the center, `F` the focus and `D` the directrix.
+    The distances are signed, positive towards the focus. Positive for parabolas.
 
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -189,11 +222,11 @@ def focal_parameter(conic: Conic) -> Expr:
     norm_sign = ConicNormFactor(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
     # The denominator is negative for imaginary ellipses only.
-    return 2 * sqrt(Abs(det) / s) / (s - norm_sign * (a + c))
+    return _hyperbola_sign(conic) * 2 * sqrt(Abs(det) / s) / (s - norm_sign * (a + c))
 
 
 def focal_length(conic: Conic) -> Expr:
-    """Computes the distance between a conic's focus and the nearest vertex.
+    """Computes the signed distance from a conic's focus to the nearest vertex.
     Also known as the periapsis distance.
 
     Return value by conic type:
@@ -201,7 +234,8 @@ def focal_length(conic: Conic) -> Expr:
     | conic                               | focal length                    |
     |-------------------------------------|---------------------------------|
     | circle                              | radius                          |
-    | other ellipse, parabola, hyperbola  | positive real                   |
+    | other ellipse, parabola             | positive real                   |
+    | hyperbola                           | negative real                   |
     | imaginary circle                    | imaginary radius ¹, `Im > 0` ²  |
     | other imaginary ellipse             | complex, `Re < 0`, `Im > 0` ²   |
     | conic containing the ideal line     | `nan`                           |
@@ -212,6 +246,10 @@ def focal_length(conic: Conic) -> Expr:
       focal axis. As for real ellipses, it equals
       [primary radius](#central_conic.primary_radius) -
       [linear eccentricity](#central_conic.linear_eccentricity).
+
+    *Sign*: `CV - CF`, where `C` is the center, `F` the focus and `V` the nearest
+    vertex. The distances are signed, positive towards the focus. Positive for
+    parabolas.
 
     The focal length equals `focal_parameter * e / (e + 1)` for non-circular conics,
     where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is the
@@ -226,7 +264,11 @@ def focal_length(conic: Conic) -> Expr:
     s = sqrt((a - c) ** 2 + 4 * b**2)
     q = s - norm_sign * (a + c)
     # q is negative for imaginary ellipses only.
-    return 2 * sqrt(2 * Abs(det)) / (q ** Rational(3, 2) + q * sqrt(2 * s))
+    return (
+        _hyperbola_sign(conic)
+        * sqrt(8 * Abs(det))
+        / (q ** Rational(3, 2) + q * sqrt(2 * s))
+    )
 
 
 def latus_rectum(conic: Conic) -> Expr:
@@ -236,7 +278,8 @@ def latus_rectum(conic: Conic) -> Expr:
 
     | conic                         | latus rectum                   |
     |-------------------------------|--------------------------------|
-    | other ellipse, hyperbola      | positive real                  |
+    | other ellipse                 | positive real                  |
+    | hyperbola                     | negative real ¹                |
     | other imaginary ellipse       | positive imaginary             |
     | parabola                      | = 2·focal parameter            |
     | circle, imaginary circle      | = diameter                     |
@@ -244,11 +287,13 @@ def latus_rectum(conic: Conic) -> Expr:
     | any line ∪ ideal line         | `nan`                          |
     | zero matrix                   | `nan`                          |
 
+    ¹ Negative like the hyperbola's [focal parameter](#conic.focal_parameter), so
+      that the formulas below hold for all non-circular conics.
+
     The semi-latus rectum equals
-    - `r₂² / r₁` for ellipses and imaginary ellipses, where `r₁` and `r₂` are the
-      [primary](#central_conic.primary_radius) and
+    - `r₂² / r₁` for ellipses, hyperbolas and imaginary ellipses, where `r₁` and
+      `r₂` are the [primary](#central_conic.primary_radius) and
       [secondary](#central_conic.secondary_radius) radii
-    - `-r₂² / r₁` for hyperbolas (`r₂` is imaginary)
     - [focal parameter](#conic.focal_parameter) · [eccentricity](#conic.eccentricity)
       for non-circular conics
 
@@ -257,7 +302,9 @@ def latus_rectum(conic: Conic) -> Expr:
     """
     a, b, c, *_ = conic_coefficients(conic)
     s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
-    return sqrt(-32 * conic.det() / (a + c - ConicNormFactor(conic) * s) ** 3)
+    return _hyperbola_sign(conic) * sqrt(
+        -32 * conic.det() / (a + c - ConicNormFactor(conic) * s) ** 3
+    )
 
 
 def focal_axis(conic: Conic) -> Line:

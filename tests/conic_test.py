@@ -318,8 +318,9 @@ class TestFocalParameter:
 
     def test_hyperbola(self):
         conic = conic_from_focus_and_directrix(self.focus, self.directrix, 3)
-        assert focal_parameter(conic) == Rational(16, 5)
-        assert focal_parameter(conic * -2) == Rational(16, 5)
+        # The directrix lies between the center and the focus
+        assert focal_parameter(conic) == Rational(-16, 5)
+        assert focal_parameter(conic * -2) == Rational(-16, 5)
 
     def test_imaginary_ellipse(self):
         conic = conic_from_focus_and_directrix(self.focus, self.directrix, -I / 2)
@@ -348,7 +349,7 @@ class TestFocalLength:
         [
             pytest.param(S.Half, abs_fp, id="ellipse"),
             pytest.param(1, abs_fp, id="parabola"),
-            pytest.param(3, abs_fp, id="hyperbola"),
+            pytest.param(3, -abs_fp, id="hyperbola"),
             pytest.param(-I / 2, -abs_fp, id="imaginary ellipse"),
         ],
     )
@@ -390,22 +391,23 @@ class TestFocalLength:
 class TestLatusRectum:
     focus = (1, 2)
     directrix = Matrix([3, 4, 5])
-    fp = Rational(16, 5)  # = (3·1 + 4·2 + 5) / √(3² + 4²)
+    abs_fp = Rational(16, 5)  # = (3·1 + 4·2 + 5) / √(3² + 4²)
 
     def test_ellipse(self):
         conic = conic_from_focus_and_directrix(self.focus, self.directrix, S.Half)
         # latus rectum = 2 · focal param · ecc
-        assert latus_rectum(conic) == latus_rectum(conic * -2) == 2 * self.fp * S.Half
+        assert latus_rectum(conic) == 2 * self.abs_fp * S.Half
+        assert latus_rectum(conic * -2) == 2 * self.abs_fp * S.Half
 
     def test_parabola(self):
         conic = conic_from_focus_and_directrix(self.focus, self.directrix, 1)
         # latus rectum = 2 · focal param · ecc
-        assert latus_rectum(conic) == latus_rectum(conic * -2) == 2 * self.fp * 1
+        assert latus_rectum(conic) == latus_rectum(conic * -2) == 2 * self.abs_fp * 1
 
     def test_hyperbola(self):
         conic = conic_from_focus_and_directrix(self.focus, self.directrix, 3)
-        # latus rectum = 2 · focal param · ecc
-        assert latus_rectum(conic) == latus_rectum(conic * -2) == 2 * self.fp * 3
+        # latus rectum = 2 · focal param · ecc; focal param is negative
+        assert latus_rectum(conic) == latus_rectum(conic * -2) == 2 * -self.abs_fp * 3
 
     def test_symbolic_conic_from_focus_and_directrix(self):
         a, b, c, ecc = symbols("a:c, ecc", positive=True)
@@ -424,7 +426,7 @@ class TestLatusRectum:
     def test_hyperbola_from_poly(self):
         a, b = symbols("a b", positive=True)
         hyperbola = conic_from_poly(x**2 / a**2 - y**2 / b**2 - 1)
-        assert latus_rectum(hyperbola).simplify() == 2 * b**2 / a
+        assert latus_rectum(hyperbola).simplify() == -2 * b**2 / a
 
     def test_parabola_from_poly(self):
         p = Symbol("p", positive=True)

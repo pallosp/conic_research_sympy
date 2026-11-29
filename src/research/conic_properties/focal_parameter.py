@@ -75,22 +75,22 @@ def hyperbola_focal_param(conic: Conic) -> Expr:
 
     linecc = F - C
     r = V - C
-    ecc = (F - V) / (V - D)
+    ecc = (V - F) / (D - V)
     ecc = linecc / r
 
-    F - V = linecc - r
-    V - D = (linecc - r) / ecc
+    V - F = r - linecc
+    D - V = (r - linecc) / ecc
 
     focal parameter
-      = F - D
-      = (F - V) + (V - D)
-      = (linecc - r) * (1 + 1 / ecc)
-      = (linecc - r) * (1 + r / linecc)
-      = (linecc**2 - r**2) / linecc
+      = D - F                         (directed, like for ellipses)
+      = (D - V) + (V - F)
+      = (r - linecc) * (1 / ecc + 1)
+      = (r - linecc) * (r / linecc + 1)
+      = (r**2 - linecc**2) / linecc
     """
     linecc = linear_eccentricity(conic)
     r = primary_radius(conic)
-    focal_param = (linecc**2 - r**2) / linecc
+    focal_param = (r**2 - linecc**2) / linecc
     return _simplify_focal_param(conic, focal_param, b * b - a * c)
 
 
@@ -119,7 +119,7 @@ def ellipse_focal_param(conic: Conic) -> Expr:
       = (r² - linecc²) / linecc
 
     For imaginary ellipses r is imaginary, making D - F negative: the center
-    lies between the focus and the directrix. The library keeps this sign.
+    lies between the focus and the directrix.
     """
     linecc = linear_eccentricity(conic)
     r = primary_radius(conic)
@@ -139,18 +139,22 @@ print("Ellipse focal parameter:\n")
 ellipse_formula = ellipse_focal_param(generic_conic)
 println_indented(ellipse_formula)
 
-assert ellipse_formula == hyperbola_formula
-print("The two formulas are identical.\n")
+assert hyperbola_formula.equals(-ellipse_formula)
+print("The hyperbola formula is the negated ellipse formula.\n")
+
+print("The ellipse formula is positive for real ellipses and negative for imaginary")
+print("ellipses. Multiplied by sign(a·c - b²), it covers hyperbolas too.\n")
+
+print("At parabolas sign(a·c - b²) = 0, while the focal parameter jumps between the")
+print("ellipses' positive and the hyperbolas' negative values. To keep parabolas")
+print("positive, use Piecewise((-1, b² > a·c), (1, True)) instead.\n")
 
 print(
-    "They are positive for real ellipses and hyperbolas, and negative for "
-    "imaginary ellipses.\n"
+    "The ellipse formula even works for parabolas, where the zero factors cancel out:\n"
 )
 
-print("They even work for parabolas, where the zero factors cancel out:\n")
-
 parabola_formula = (
-    hyperbola_formula.subs(b * b, a * c)
+    ellipse_formula.subs(b * b, a * c)
     .subs(det, -(cx**2 + cy**2) / (a + c))
     .factor(deep=True)
     # Identity that steers simplify() towards cancelling the |a+c| factors

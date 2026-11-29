@@ -1085,7 +1085,7 @@ def conic_from_poly(poly: Expr | Poly,
                     y: Symbol = abc.y) -> Conic
 ```
 
-([source](../src/lib/conic.py#L14))
+([source](../src/lib/conic.py#L25))
 
 Constructs a conic matrix from a two-variable quadratic polynomial.
 
@@ -1107,7 +1107,7 @@ def conic_through_points(p1: Point, p2: Point, p3: Point, p4: Point,
                          p5: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L41))
+([source](../src/lib/conic.py#L52))
 
 Computes the conic that goes through the given points.
 
@@ -1127,7 +1127,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L67))
+([source](../src/lib/conic.py#L78))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1175,7 +1175,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L116))
+([source](../src/lib/conic.py#L127))
 
 Computes the eccentricity of a conic section.
 
@@ -1235,16 +1235,27 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L174))
+([source](../src/lib/conic.py#L196))
 
-Computes the distance between a conic's focus and the corresponding directrix.
+Computes the signed distance from a conic's focus to the corresponding directrix.
 
-Special cases:
- - `zoo` for real and imaginary circles, as their directrix is the ideal line;
- - a negative real number for other imaginary ellipses. Their focus and
-   directrix are real, but lie on opposite sides of the center;
- - `nan` for zero-radius circles and conics containing the ideal line;
- - 0 for all other degenerate conics.
+Return value by conic type:
+
+| conic                              | focal parameter |
+|------------------------------------|-----------------|
+| ellipse, parabola                  | positive real   |
+| hyperbola                          | negative real   |
+| circle, imaginary circle           | `zoo` ¹         |
+| other imaginary ellipse            | negative real ² |
+| zero-radius circle                 | `nan`           |
+| conic containing the ideal line    | `nan`           |
+| other degenerate conic             | 0               |
+
+¹ The directrix is the ideal line.<br>
+² The focus and the directrix are real, but lie on opposite sides of the center.
+
+*Sign*: `CD - CF`, where `C` is the center, `F` the focus and `D` the directrix.
+The distances are signed, positive towards the focus. Positive for parabolas.
 
 *Formula*:
 [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -1257,9 +1268,9 @@ Special cases:
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L195))
+([source](../src/lib/conic.py#L228))
 
-Computes the distance between a conic's focus and the nearest vertex.
+Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
 
 Return value by conic type:
@@ -1267,7 +1278,8 @@ Return value by conic type:
 | conic                               | focal length                    |
 |-------------------------------------|---------------------------------|
 | circle                              | radius                          |
-| other ellipse, parabola, hyperbola  | positive real                   |
+| other ellipse, parabola             | positive real                   |
+| hyperbola                           | negative real                   |
 | imaginary circle                    | imaginary radius ¹, `Im > 0` ²  |
 | other imaginary ellipse             | complex, `Re < 0`, `Im > 0` ²   |
 | conic containing the ideal line     | `nan`                           |
@@ -1278,6 +1290,10 @@ Return value by conic type:
   focal axis. As for real ellipses, it equals
   [primary radius](#central_conic.primary_radius) -
   [linear eccentricity](#central_conic.linear_eccentricity).
+
+*Sign*: `CV - CF`, where `C` is the center, `F` the focus and `V` the nearest
+vertex. The distances are signed, positive towards the focus. Positive for
+parabolas.
 
 The focal length equals `focal_parameter * e / (e + 1)` for non-circular conics,
 where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is the
@@ -1294,7 +1310,7 @@ where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is th
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L232))
+([source](../src/lib/conic.py#L274))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1302,7 +1318,8 @@ Return value by conic type:
 
 | conic                         | latus rectum                   |
 |-------------------------------|--------------------------------|
-| other ellipse, hyperbola      | positive real                  |
+| other ellipse                 | positive real                  |
+| hyperbola                     | negative real ¹                |
 | other imaginary ellipse       | positive imaginary             |
 | parabola                      | = 2·focal parameter            |
 | circle, imaginary circle      | = diameter                     |
@@ -1310,11 +1327,13 @@ Return value by conic type:
 | any line ∪ ideal line         | `nan`                          |
 | zero matrix                   | `nan`                          |
 
+¹ Negative like the hyperbola's [focal parameter](#conic.focal_parameter), so
+  that the formulas below hold for all non-circular conics.
+
 The semi-latus rectum equals
-- `r₂² / r₁` for ellipses and imaginary ellipses, where `r₁` and `r₂` are the
-  [primary](#central_conic.primary_radius) and
+- `r₂² / r₁` for ellipses, hyperbolas and imaginary ellipses, where `r₁` and
+  `r₂` are the [primary](#central_conic.primary_radius) and
   [secondary](#central_conic.secondary_radius) radii
-- `-r₂² / r₁` for hyperbolas (`r₂` is imaginary)
 - [focal parameter](#conic.focal_parameter) · [eccentricity](#conic.eccentricity)
   for non-circular conics
 
@@ -1329,7 +1348,7 @@ The semi-latus rectum equals
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L263))
+([source](../src/lib/conic.py#L310))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1358,7 +1377,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L285))
+([source](../src/lib/conic.py#L332))
 
 Computes the ideal points on a conic section.
 
@@ -1389,7 +1408,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L315))
+([source](../src/lib/conic.py#L362))
 
 Computes the generalized projective center of a conic.
 
@@ -1413,7 +1432,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L333))
+([source](../src/lib/conic.py#L380))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1433,7 +1452,7 @@ relationships.
 def polar_line(conic: Conic, pole_point: Point) -> Line
 ```
 
-([source](../src/lib/conic.py#L347))
+([source](../src/lib/conic.py#L394))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1464,7 +1483,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L373))
+([source](../src/lib/conic.py#L420))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1505,7 +1524,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L407))
+([source](../src/lib/conic.py#L454))
 
 Computes the two tangent lines of a conic through a point.
 
