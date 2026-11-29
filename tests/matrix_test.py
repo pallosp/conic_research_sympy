@@ -10,6 +10,7 @@ from sympy import (
     Transpose,
     ZeroMatrix,
     cos,
+    factor,
     sin,
     sqrt,
     symbols,
@@ -422,6 +423,15 @@ class TestIsDefinite:
         assert is_definite_matrix(Matrix([[a, b, d], [b, c, e], [d, e, f]])) is None
         assert is_definite_matrix(Matrix([[a, b, d], [b, c, e], [d, e, 0]])) is False
         assert is_definite_matrix(Matrix([[0, b, d], [b, c, e], [d, e, f]])) is False
+
+    def test_simplifier(self):
+        a, b = symbols("a b", positive=True)
+        # (a + b)² - a² = b·(2a + b) > 0, but only visible after factoring
+        positive = (a + b) ** 2 - a**2
+        assert is_definite_matrix(Matrix.diag([positive, 1])) is None
+        assert is_definite_matrix(Matrix.diag([positive, 1]), simplifier=factor)
+        assert is_definite_matrix(Matrix.diag([-positive, -1])) is None
+        assert is_definite_matrix(Matrix.diag([-positive, -1]), simplifier=factor)
 
 
 class TestIsFullRank:

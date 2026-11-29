@@ -443,9 +443,15 @@ def is_real_matrix(matrix: MatrixBase) -> bool | None:
     return fuzzy_and(el.is_real for el in matrix.flat())
 
 
-def is_definite_matrix(matrix: MatrixBase) -> bool | None:
+def is_definite_matrix(
+    matrix: MatrixBase,
+    *,
+    simplifier: Simplifier = lambda expr: expr,
+) -> bool | None:
     """Checks if a real matrix is either positive or negative definite.
 
+    Takes an optional `simplifier` callback that simplifies the diagonal
+    elements and the leading principal minors before their signs get checked.
     Returns a bool or `None` if the definitess can't be decided.
     """
     # The simple alternative algorithm,
@@ -459,11 +465,11 @@ def is_definite_matrix(matrix: MatrixBase) -> bool | None:
     if not matrix.is_symmetric():
         return False
 
-    if matrix[0].is_negative:
+    if simplifier(matrix[0]).is_negative:
         matrix = -matrix
 
     # Take a quick look at the diagonal to potentially prove non-definiteness
-    diag = matrix.diagonal().flat()
+    diag = [simplifier(el) for el in matrix.diagonal().flat()]
     has_ge_0_diag_el = any(e.is_nonnegative for e in diag)
     has_le_0_diag_el = any(e.is_nonpositive for e in diag)
     if has_ge_0_diag_el and has_le_0_diag_el:
@@ -471,7 +477,9 @@ def is_definite_matrix(matrix: MatrixBase) -> bool | None:
 
     # A matrix is positive definite iff all leading principal minors > 0
     size = matrix.rows
-    return fuzzy_and(matrix[:i, :i].det().is_positive for i in range(1, size + 1))
+    return fuzzy_and(
+        simplifier(matrix[:i, :i].det()).is_positive for i in range(1, size + 1)
+    )
 
 
 def is_full_rank(

@@ -567,13 +567,18 @@ Returns a bool or `None` if undecidable.
 #### is\_definite\_matrix
 
 ```python
-def is_definite_matrix(matrix: MatrixBase) -> bool | None
+def is_definite_matrix(
+        matrix: MatrixBase,
+        *,
+        simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
 ([source](../src/lib/matrix.py#L446))
 
 Checks if a real matrix is either positive or negative definite.
 
+Takes an optional `simplifier` callback that simplifies the diagonal
+elements and the leading principal minors before their signs get checked.
 Returns a bool or `None` if the definitess can't be decided.
 
 <a id="matrix.is_full_rank"></a>
@@ -586,7 +591,7 @@ def is_full_rank(matrix: MatrixBase,
                  simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L477))
+([source](../src/lib/matrix.py#L485))
 
 Tells whether a matrix has full rank.
 
@@ -1651,7 +1656,10 @@ is undecidable.
 #### is\_imaginary\_ellipse
 
 ```python
-def is_imaginary_ellipse(conic: Conic) -> bool | None
+def is_imaginary_ellipse(
+        conic: Conic,
+        *,
+        simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
 ([source](../src/lib/conic_classes.py#L70))
@@ -1662,23 +1670,30 @@ Imaginary ellipses have real center and focus points, but imaginary radii
 and eccentricity. In addition, all solutions of their conic equations are
 points with complex coordinates.
 
-Returns `None` if undecidable.
+Takes an optional `simplifier` callback that simplifies the polynomials
+whose signs decide the conic type. Returns `None` if the result is
+undecidable.
 
 <a id="conic_classes.is_ellipse"></a>
 
 #### is\_ellipse
 
 ```python
-def is_ellipse(conic: Conic) -> bool | None
+def is_ellipse(conic: Conic,
+               *,
+               simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L82))
+([source](../src/lib/conic_classes.py#L88))
 
 Tells whether the conic is an ellipse.
 
 Returns `False` for
-[imaginary ellipses](#conic_classes.is_imaginary_ellipse),
-or `None` if the conic's type is undecidable.
+[imaginary ellipses](#conic_classes.is_imaginary_ellipse).
+
+Takes an optional `simplifier` callback that simplifies the polynomials
+whose signs decide the conic type. Returns `None` if the result is
+undecidable.
 
 <a id="conic_classes.is_circle"></a>
 
@@ -1688,7 +1703,7 @@ or `None` if the conic's type is undecidable.
 def is_circle(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L98))
+([source](../src/lib/conic_classes.py#L111))
 
 Tells whether the conic is a circle.
 
@@ -1702,7 +1717,7 @@ Returns `None` if undecidable.
 def is_parabola(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L113))
+([source](../src/lib/conic_classes.py#L126))
 
 Tells whether the conic is a parabola.
 
@@ -1716,7 +1731,7 @@ Returns `None` if undecidable.
 def is_hyperbola(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L121))
+([source](../src/lib/conic_classes.py#L134))
 
 Tells whether the conic is a hyperbola.
 
@@ -1730,7 +1745,7 @@ Returns `None` if undecidable.
 def is_rectangular_hyperbola(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L129))
+([source](../src/lib/conic_classes.py#L142))
 
 Tells whether the conic is a rectangular hyperbola.
 
@@ -1749,7 +1764,7 @@ Returns `None` if undecidable.
 def is_circular(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L143))
+([source](../src/lib/conic_classes.py#L156))
 
 Tells whether there is a single center point around which the conic is
 invariant under all rotations.
@@ -1765,7 +1780,7 @@ Double ideal lines are not considered circular. Returns `None` if undecidable.
 def is_line_pair(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L154))
+([source](../src/lib/conic_classes.py#L167))
 
 Tells whether the conic is the union of two real projective lines.
 
@@ -1786,7 +1801,7 @@ Returns `None` if undecidable.
 def is_double_line(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L182))
+([source](../src/lib/conic_classes.py#L195))
 
 Tells whether the conic consists of two coincident projective lines.
 
@@ -1800,7 +1815,7 @@ Returns `None` if undecidable.
 def is_point_conic(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L199))
+([source](../src/lib/conic_classes.py#L212))
 
 Tells whether the conic consists of a single real projective point.
 
@@ -1822,7 +1837,7 @@ Returns `None` if undecidable.
 def is_finite_point_conic(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L231))
+([source](../src/lib/conic_classes.py#L244))
 
 Tells whether the conic consists of a single finite (Euclidean) point.
 
@@ -1836,7 +1851,7 @@ Returns `None` if undecidable.
 def is_ideal_point_conic(conic: Conic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L239))
+([source](../src/lib/conic_classes.py#L252))
 
 Tells whether the conic consists of a single ideal point.
 

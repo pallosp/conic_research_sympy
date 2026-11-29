@@ -1,6 +1,7 @@
-from sympy import I, Matrix, Rational, Symbol, pi, sqrt, symbols
+from sympy import I, Matrix, Rational, Symbol, factor, pi, sqrt, symbols
 from sympy.abc import x, y
 
+from lib.central_conic import conic_from_foci_and_radius
 from lib.circle import IMAGINARY_UNIT_CIRCLE, circle
 from lib.conic import conic_from_focus_and_directrix, conic_from_poly
 from lib.conic_classes import (
@@ -209,6 +210,14 @@ class TestIsEllipse:
         symbolic_point_conic = point_conic(symbols("x:z"))
         assert is_ellipse(symbolic_point_conic) is False
 
+    def test_simplifier(self):
+        # The conic matrix has l² - (l + f)² = -f·(2l + f) < 0 on its diagonal
+        lin_ecc, focal_length = symbols("l f", positive=True)
+        radius = lin_ecc + focal_length
+        conic = conic_from_foci_and_radius((-lin_ecc, 0), (lin_ecc, 0), radius)
+        assert is_ellipse(conic) is None
+        assert is_ellipse(conic, simplifier=factor) is True
+
 
 class TestIsCircle:
     def test_symbolic_circular_conics(self):
@@ -260,6 +269,14 @@ class TestIsImaginaryEllipse:
         eccentricity = Symbol("e", positive=True) * I
         conic = conic_from_focus_and_directrix(focus, directrix, eccentricity)
         assert is_imaginary_ellipse(conic)
+
+    def test_simplifier(self):
+        # The conic matrix has l² - (l + f)² = -f·(2l + f) < 0 on its diagonal
+        lin_ecc, focal_length = symbols("l f", positive=True)
+        radius = lin_ecc + focal_length
+        conic = conic_from_foci_and_radius((-lin_ecc, 0), (lin_ecc, 0), radius)
+        assert is_imaginary_ellipse(conic) is None
+        assert is_imaginary_ellipse(conic, simplifier=factor) is False
 
     def test_symbolic_point_conics(self):
         zero_circle = circle(symbols("x y"), r=0)

@@ -67,30 +67,43 @@ def is_finite_conic(
     return simplifier(conic[:2, :2].det()).is_positive
 
 
-def is_imaginary_ellipse(conic: Conic) -> bool | None:
+def is_imaginary_ellipse(
+    conic: Conic,
+    *,
+    simplifier: Simplifier = lambda expr: expr,
+) -> bool | None:
     """Tells whether the conic is an imaginary ellipse.
 
     Imaginary ellipses have real center and focus points, but imaginary radii
     and eccentricity. In addition, all solutions of their conic equations are
     points with complex coordinates.
 
-    Returns `None` if undecidable.
+    Takes an optional `simplifier` callback that simplifies the polynomials
+    whose signs decide the conic type. Returns `None` if the result is
+    undecidable.
     """
-    return is_definite_matrix(conic)
+    return is_definite_matrix(conic, simplifier=simplifier)
 
 
-def is_ellipse(conic: Conic) -> bool | None:
+def is_ellipse(
+    conic: Conic,
+    *,
+    simplifier: Simplifier = lambda expr: expr,
+) -> bool | None:
     """Tells whether the conic is an ellipse.
 
     Returns `False` for
-    [imaginary ellipses](#conic_classes.is_imaginary_ellipse),
-    or `None` if the conic's type is undecidable.
+    [imaginary ellipses](#conic_classes.is_imaginary_ellipse).
+
+    Takes an optional `simplifier` callback that simplifies the polynomials
+    whose signs decide the conic type. Returns `None` if the result is
+    undecidable.
     """
     return fuzzy_and(
         [
-            is_nondegenerate(conic),
-            conic[:2, :2].det().is_positive,
-            fuzzy_not(is_definite_matrix(conic)),
+            is_nondegenerate(conic, simplifier=simplifier),
+            simplifier(conic[:2, :2].det()).is_positive,
+            fuzzy_not(is_definite_matrix(conic, simplifier=simplifier)),
         ],
     )
 
