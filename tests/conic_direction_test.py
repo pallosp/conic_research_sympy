@@ -35,6 +35,7 @@ from lib.matrix import (
 )
 from lib.point import ORIGIN, ZERO_POINT, ideal_point_on_line
 from lib.transform import rotate, transform_conic, translate
+from tests.sample_conics import CIRCLE, ZERO_RADIUS_CIRCLE
 from tests.utils import are_projective_sets_equal
 
 
@@ -198,9 +199,9 @@ class TestConicNormFactor:
 
 
 class TestAxisDirection:
-    def test_unit_circle(self):
-        assert focal_axis_direction(UNIT_CIRCLE).is_zero_matrix
-        assert conjugate_axis_direction(UNIT_CIRCLE).is_zero_matrix
+    def test_circle(self):
+        assert focal_axis_direction(CIRCLE).is_zero_matrix
+        assert conjugate_axis_direction(CIRCLE).is_zero_matrix
 
     def test_symbolic_circle(self):
         assert focal_axis_direction(
@@ -238,15 +239,14 @@ class TestAxisDirection:
         assert is_positive_multiple(focal_axis_direction(-point), r1_direction)
 
     def test_zero_radius_circle(self):
-        point = circle((1, 2), r=0)
-        assert focal_axis_direction(point) == ZERO_POINT
-        assert conjugate_axis_direction(point) == ZERO_POINT
+        assert focal_axis_direction(ZERO_RADIUS_CIRCLE) == ZERO_POINT
+        assert conjugate_axis_direction(ZERO_RADIUS_CIRCLE) == ZERO_POINT
 
     def test_lazy_zero_radius_circle(self):
         conic = conic_matrix(*symbols("a:f"))
-        point = circle((1, 2), r=0)
         direction = focal_axis_direction(conic)
-        direction = direction.subs(zip(conic.flat(), point.flat(), strict=True))
+        coeffs = zip(conic.flat(), ZERO_RADIUS_CIRCLE.flat(), strict=True)
+        direction = direction.subs(coeffs)
         assert direction.is_zero_matrix
 
     def test_hyperbola(self):

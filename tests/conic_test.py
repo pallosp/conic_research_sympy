@@ -84,10 +84,13 @@ from lib.matrix import (
 from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
 from lib.type_aliases import Conic
 from tests.sample_conics import (
-    NON_CIRCULAR_CONICS,
-    NON_CIRCULAR_NON_DEGENERATE_CONICS,
-    NON_DEGENERATE_CENTRAL_CONICS,
+    CIRCLE,
+    CROSSING_LINES,
     PARABOLA,
+    PARALLEL_LINES,
+    POINT_CONIC,
+    ZERO_RADIUS_CIRCLE,
+    sample_conics,
 )
 from tests.utils import are_projective_sets_equal, is_explicit_matrix
 
@@ -254,9 +257,8 @@ class TestEccentricity:
         assert eccentricity(circle(center, r=radius) * -2) == 0
 
     def test_numeric_parabola(self):
-        parabola = conic_from_poly(x * x - y)
-        assert eccentricity(parabola) == 1
-        assert eccentricity(parabola * -2) == 1
+        assert eccentricity(PARABOLA) == 1
+        assert eccentricity(PARABOLA * -2) == 1
 
     def test_symbolic_parabola(self):
         focus = ORIGIN
@@ -298,20 +300,19 @@ class TestEccentricity:
         assert eccentricity(zero_circle) == 0
 
     def test_parallel_lines(self):
-        lines = line_pair_conic(Matrix([1, 2, 3]), Matrix([1, 2, 4]))
-        assert eccentricity(lines) == 1
-        assert eccentricity(-lines) == 1
+        assert eccentricity(PARALLEL_LINES) == 1
+        assert eccentricity(-PARALLEL_LINES) == 1
 
     def test_double_line(self):
         assert eccentricity(double_line_conic(X_AXIS)) == 1
         assert eccentricity(-double_line_conic(X_AXIS)) == 1
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_linear_eccentricity(self, conic: Conic):
         e = linear_eccentricity(conic) / primary_radius(conic)
         assert eccentricity(conic).equals(e)
 
-    @pytest.mark.parametrize("conic", NON_CIRCULAR_NON_DEGENERATE_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(degenerate=False, circular=False))
     def test_from_latus_rectum(self, conic: Conic):
         e = latus_rectum(conic) / (2 * focal_parameter(conic))
         assert eccentricity(conic).equals(e)
@@ -346,17 +347,17 @@ class TestFocalParameter:
         assert focal_parameter(conic * -2) == Rational(-16, 5)
 
     def test_circle(self):
-        assert focal_parameter(circle((1, 2), r=3)) == zoo
+        assert focal_parameter(CIRCLE) == zoo
         assert focal_parameter(IMAGINARY_UNIT_CIRCLE) == zoo
 
     def test_degenerate_conic(self):
-        assert focal_parameter(point_conic((1, 2))) == 0
+        assert focal_parameter(POINT_CONIC) == 0
         assert focal_parameter(point_conic((2, 1, 0))) == 0
-        assert focal_parameter(line_pair_conic(X_AXIS, Y_AXIS)) == 0
+        assert focal_parameter(CROSSING_LINES) == 0
         assert focal_parameter(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
-        assert focal_parameter(circle((1, 2), r=0)) == nan
+        assert focal_parameter(ZERO_RADIUS_CIRCLE) == nan
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_radii(self, conic: Conic):
         fp = secondary_radius(conic) ** 2 / linear_eccentricity(conic)
         assert focal_parameter(conic).equals(fp)
@@ -404,22 +405,22 @@ class TestFocalLength:
         assert focal_length(IMAGINARY_UNIT_CIRCLE) == I
 
     def test_point_conic(self):
-        assert focal_length(point_conic((1, 2))) == 0
+        assert focal_length(POINT_CONIC) == 0
         assert focal_length(point_conic((2, 1, 0))) == 0
-        assert focal_length(circle((1, 2), r=0)) == 0
+        assert focal_length(ZERO_RADIUS_CIRCLE) == 0
 
     def test_line_pair_conic(self):
-        assert focal_length(line_pair_conic(X_AXIS, Y_AXIS)) == 0
+        assert focal_length(CROSSING_LINES) == 0
         assert focal_length(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
         assert focal_length(double_line_conic(IDEAL_LINE)) == nan
 
-    @pytest.mark.parametrize("conic", NON_CIRCULAR_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(circular=False))
     def test_from_focal_parameter(self, conic: Conic):
         e = eccentricity(conic)
         fl = focal_parameter(conic) * e / (e + 1)
         assert focal_length(conic).equals(fl)
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_radius(self, conic: Conic):
         fl = primary_radius(conic) - linear_eccentricity(conic)
         assert focal_length(conic).equals(fl)
@@ -479,33 +480,21 @@ class TestLatusRectum:
         conic = ellipse(ORIGIN, r1, r2)
         assert latus_rectum(conic) == latus_rectum(conic * -2) == 2 * r2**2 / r1
 
-    def test_focal_parameter_times_eccentricity(self):
-        # Exact equality, including the sign
-        ellipse_ = conic_from_poly(x**2 / 25 + y**2 / 9 - 1)
-        hyperbola = conic_from_poly(x**2 / 25 - y**2 / 9 - 1)
-        parabola = conic_from_poly(x**2 - y)
-        imaginary_ellipse = conic_from_poly(x**2 / 25 + y**2 / 9 + 1)
-        for conic in (ellipse_, hyperbola, parabola, imaginary_ellipse):
-            expected = 2 * focal_parameter(conic) * eccentricity(conic)
-            assert latus_rectum(conic) == expected
-
     def test_circle(self):
         r = Symbol("r", positive=True)
         assert latus_rectum(circle((1, 2), r=r)) == 2 * r
         assert latus_rectum(IMAGINARY_UNIT_CIRCLE) == 2 * I
 
     def test_point_conic(self):
-        assert latus_rectum(point_conic((1, 2))) == 0
+        assert latus_rectum(POINT_CONIC) == 0
         assert latus_rectum(point_conic((2, 1, 0))) == 0
-        assert latus_rectum(circle((1, 2), r=0)) == 0
-        assert latus_rectum(shrink_conic_to_zero(ellipse((1, 2), 5, 3))) == 0
+        assert latus_rectum(ZERO_RADIUS_CIRCLE) == 0
 
     def test_crossing_lines(self):
-        assert latus_rectum(line_pair_conic(X_AXIS, Matrix([1, 2, 3]))) == 0
+        assert latus_rectum(CROSSING_LINES) == 0
 
     def test_parallel_lines(self):
-        lines = line_pair_conic(X_AXIS, horizontal_line(1))
-        assert latus_rectum(lines) == 0
+        assert latus_rectum(PARALLEL_LINES) == 0
 
     def test_double_line(self):
         assert latus_rectum(double_line_conic(Matrix([1, 2, 3]))) == 0
@@ -515,9 +504,14 @@ class TestLatusRectum:
         assert latus_rectum(double_line_conic(IDEAL_LINE)) == nan
         assert latus_rectum(ZERO_CONIC) == nan
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_radii(self, conic: Conic):
         lr = 2 * secondary_radius(conic) ** 2 / primary_radius(conic)
+        assert latus_rectum(conic).equals(lr)
+
+    @pytest.mark.parametrize("conic", sample_conics(degenerate=False, circular=False))
+    def test_from_focal_parameter(self, conic: Conic):
+        lr = 2 * focal_parameter(conic) * eccentricity(conic)
         assert latus_rectum(conic).equals(lr)
 
 
@@ -671,10 +665,7 @@ class TestProjectiveConicCenter:
         assert is_nonzero_multiple(center, ideal_point)
 
     def test_parallel_line_pair(self):
-        line1 = horizontal_line(1)
-        line2 = horizontal_line(2)
-        line_pair = line_pair_conic(line1, line2)
-        assert projective_conic_center(line_pair).is_zero_matrix
+        assert projective_conic_center(PARALLEL_LINES).is_zero_matrix
 
     def test_euclidean_and_ideal_line(self):
         line = Matrix(symbols("a:c", positive=True))

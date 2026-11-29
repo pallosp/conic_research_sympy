@@ -2,7 +2,6 @@ import pytest
 from sympy import I, Matrix, MatrixBase, Rational, acos, nan, pi, sqrt, symbols
 from sympy.abc import x, y
 
-from lib.circle import circle
 from lib.conic import (
     conic_from_poly,
     eccentricity,
@@ -18,11 +17,18 @@ from lib.hyperbola import (
     asymptote_focal_axis_angle,
     hyperbola_from_foci_and_point,
 )
-from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS, horizontal_line, line_through_point
+from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS, line_through_point
 from lib.matrix import is_nonzero_multiple, quadratic_form
 from lib.point import ORIGIN, ideal_point
 from lib.transform import rotate, transform_line, transform_point
-from tests.sample_conics import HYPERBOLA
+from tests.sample_conics import (
+    CIRCLE,
+    HYPERBOLA,
+    PARABOLA,
+    PARALLEL_LINES,
+    POINT_CONIC,
+    ZERO_RADIUS_CIRCLE,
+)
 from tests.utils import are_projective_sets_equal
 
 
@@ -44,12 +50,11 @@ class TestFocalAxisAsymptoteAngle:
         assert asymptote_focal_axis_angle(-hyperbola) == pi / 4
 
     def test_parabola(self):
-        parabola = conic_from_poly(x * x - y)
-        assert asymptote_focal_axis_angle(parabola) == 0
+        assert asymptote_focal_axis_angle(PARABOLA) == 0
+        assert asymptote_focal_axis_angle(-PARABOLA) == 0
 
     def test_circle(self):
-        a_circle = circle((1, 2), r=3)
-        assert asymptote_focal_axis_angle(a_circle).is_infinite
+        assert asymptote_focal_axis_angle(CIRCLE).is_infinite
 
     def test_ellipse(self):
         standard_ellipse = ellipse(ORIGIN, 5, 3)
@@ -73,9 +78,8 @@ class TestFocalAxisAsymptoteAngle:
         assert angle == pi / 6
 
     def test_parallel_lines(self):
-        line_pair = line_pair_conic(horizontal_line(1), horizontal_line(2))
-        assert asymptote_focal_axis_angle(line_pair) == 0
-        assert asymptote_focal_axis_angle(-line_pair) == 0
+        assert asymptote_focal_axis_angle(PARALLEL_LINES) == 0
+        assert asymptote_focal_axis_angle(-PARALLEL_LINES) == 0
 
     def test_conics_containing_the_ideal_line(self):
         line_pair = line_pair_conic(X_AXIS, IDEAL_LINE)
@@ -86,11 +90,8 @@ class TestFocalAxisAsymptoteAngle:
         assert asymptote_focal_axis_angle(double_ideal_line) == nan
 
     def test_finite_point_conic(self):
-        zero_circle = circle((1, 2), r=0)
-        assert asymptote_focal_axis_angle(zero_circle).is_infinite
-
-        finite_point_conic = point_conic((1, 2))
-        assert asymptote_focal_axis_angle(finite_point_conic).evalf().is_imaginary
+        assert asymptote_focal_axis_angle(ZERO_RADIUS_CIRCLE).is_infinite
+        assert asymptote_focal_axis_angle(POINT_CONIC).evalf().is_imaginary
 
     def test_ideal_point_conic(self):
         ideal_point_conic = point_conic((1, 2, 0))
@@ -102,6 +103,7 @@ class TestFocalAxisAsymptoteAngle:
 
 
 class TestAsymptoteAngleVsIdealPoints:
+    # Conics whose asymptote angle has a closed form that SymPy can simplify
     @pytest.mark.parametrize(
         "conic",
         [

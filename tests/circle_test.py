@@ -16,6 +16,7 @@ from lib.degenerate_conic import double_line_conic, line_pair_conic, point_conic
 from lib.ellipse import ellipse
 from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS
 from lib.matrix import is_nonzero_multiple, quadratic_form
+from tests.sample_conics import ZERO_RADIUS_CIRCLE
 
 
 def test_unit_circle():
@@ -80,7 +81,7 @@ class TestCircleRadius:
         assert circle_radius(circle((1, 2), r=3 * I)) == 3 * I
 
     def test_finite_point_conic(self):
-        assert circle_radius(circle((1, 2), r=0)) == 0
+        assert circle_radius(ZERO_RADIUS_CIRCLE) == 0
         assert circle_radius(point_conic((1, 2))) == 0
 
     def test_symbolic_circular_conic(self):

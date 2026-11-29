@@ -1,7 +1,19 @@
-"""Sample conics whose properties are small integers or rationals (or imaginary
-multiples of them), for testing the identities between those properties.
+"""Sample conics, one per conic type, for tests where only the type matters.
 
-They are in general position: off the origin, and not axis-aligned.
+Use them for type-level facts (e.g. a parabola's eccentricity is 1) and for the
+identities between conic properties. A sample's type is its name plus the
+central, degenerate and circular flags below. Never assert anything that depends
+on the particular instance, such as a center, a radius, or whether a hyperbola
+is rectangular: changing a sample conic must not break any test. Construct such
+conics in the test.
+
+`sample_conics()` selects the ones matching the conditions of an identity, for
+`pytest.mark.parametrize`.
+
+The conics are in general position (off the origin, not axis-aligned), so that
+the tests don't pass by coincidence. Their properties are small integers or
+rationals (or imaginary multiples of them), which keeps the identity checks
+fast and exact.
 """
 
 import pytest
@@ -22,37 +34,39 @@ IMAGINARY_ELLIPSE = ellipse((1, 2), 4 * I, 5 * I, r1_direction=(2, 1))
 # focal parameter 16/5
 PARABOLA = conic_from_focus_and_directrix((1, 2), Matrix([3, 4, 5]), 1)
 CIRCLE = circle((1, 2), r=3)
+ZERO_RADIUS_CIRCLE = circle((1, 2), r=0)
 POINT_CONIC = shrink_conic_to_zero(ELLIPSE)
 CROSSING_LINES = line_pair_conic(Matrix([1, 2, 3]), Matrix([4, -5, 6]))
 PARALLEL_LINES = line_pair_conic(Matrix([1, 2, 3]), Matrix([1, 2, -4]))
 
-# Groups matching the conditions of the documented identities, for parametrized tests
+# (id, conic, central, degenerate, circular)
+_SAMPLES = [
+    ("ellipse", ELLIPSE, True, False, False),
+    ("hyperbola", HYPERBOLA, True, False, False),
+    ("imaginary ellipse", IMAGINARY_ELLIPSE, True, False, False),
+    ("parabola", PARABOLA, False, False, False),
+    ("circle", CIRCLE, True, False, True),
+    ("point conic", POINT_CONIC, True, True, False),
+    ("zero-radius circle", ZERO_RADIUS_CIRCLE, True, True, True),
+    ("crossing lines", CROSSING_LINES, True, True, False),
+    ("parallel lines", PARALLEL_LINES, False, True, False),
+]
 
-NON_CIRCULAR_CENTRAL_CONICS = [
-    pytest.param(ELLIPSE, id="ellipse"),
-    pytest.param(HYPERBOLA, id="hyperbola"),
-    pytest.param(IMAGINARY_ELLIPSE, id="imaginary ellipse"),
-]
-NON_DEGENERATE_CENTRAL_CONICS = [
-    *NON_CIRCULAR_CENTRAL_CONICS,
-    pytest.param(CIRCLE, id="circle"),
-]
-CENTRAL_CONICS = [
-    *NON_DEGENERATE_CENTRAL_CONICS,
-    pytest.param(POINT_CONIC, id="point conic"),
-    pytest.param(CROSSING_LINES, id="crossing lines"),
-]
-NON_CIRCULAR_NON_DEGENERATE_CONICS = [
-    *NON_CIRCULAR_CENTRAL_CONICS,
-    pytest.param(PARABOLA, id="parabola"),
-]
-NON_CIRCULAR_CONICS = [
-    *NON_CIRCULAR_NON_DEGENERATE_CONICS,
-    pytest.param(POINT_CONIC, id="point conic"),
-    pytest.param(CROSSING_LINES, id="crossing lines"),
-    pytest.param(PARALLEL_LINES, id="parallel lines"),
-]
-ALL_CONICS = [
-    *NON_CIRCULAR_CONICS,
-    pytest.param(CIRCLE, id="circle"),
-]
+
+def sample_conics(
+    *,
+    central: bool | None = None,
+    degenerate: bool | None = None,
+    circular: bool | None = None,
+):
+    """Returns the sample conics with the given properties, as `pytest.param`s.
+
+    `None` means no filtering by that property.
+    """
+    return [
+        pytest.param(conic, id=id_)
+        for id_, conic, is_central, is_degenerate, is_circular in _SAMPLES
+        if central in (None, is_central)
+        and degenerate in (None, is_degenerate)
+        and circular in (None, is_circular)
+    ]

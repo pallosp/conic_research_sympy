@@ -48,6 +48,7 @@ from lib.polar_conic import (
     hyperbola_to_polar_matrix,
 )
 from lib.transform import scale, transform_polar_conic, translate
+from tests.sample_conics import CIRCLE, HYPERBOLA, PARABOLA
 
 if TYPE_CHECKING:
     from lib.type_aliases import Point
@@ -156,9 +157,8 @@ class TestIsInsideIsOutsidePolarConic:
 
 class TestConicContainsLine:
     def test_circle_symbolic(self):
-        a_circle = circle((1, 2), r=3)
         line = Matrix(symbols("a:c", positive=True))
-        assert conic_contains_line(a_circle, line) is False
+        assert conic_contains_line(CIRCLE, line) is False
 
     def test_parabola_symbolic(self):
         focus = (0, 0)
@@ -198,9 +198,9 @@ class TestIsTangent:
         assert is_tangent(conic, horizontal_line(-1)) is True
 
     def test_ideal_line(self):
-        assert is_tangent(conic_from_poly(y - x**2), IDEAL_LINE) is True
-        assert is_tangent(conic_from_poly(x * y - 6), IDEAL_LINE) is False
-        assert is_tangent(circle((0, 0), r=1), IDEAL_LINE) is False
+        assert is_tangent(PARABOLA, IDEAL_LINE) is True
+        assert is_tangent(HYPERBOLA, IDEAL_LINE) is False
+        assert is_tangent(CIRCLE, IDEAL_LINE) is False
 
     def test_hyperbola_asymptote(self):
         assert is_tangent(conic_from_poly(x * y - 6), X_AXIS) is True
@@ -229,7 +229,7 @@ class TestIsTangent:
         assert is_tangent(conic, Matrix(symbols("a:c"))) is None
 
     def test_matrix_expr(self):
-        assert is_tangent(circle((0, 0), r=1), MatrixSymbol("l", 3, 1)) is None
+        assert is_tangent(CIRCLE, MatrixSymbol("l", 3, 1)) is None
 
 
 class TestIsInsideIsOutside:

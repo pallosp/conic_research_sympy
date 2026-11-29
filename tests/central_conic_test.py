@@ -48,19 +48,22 @@ from lib.degenerate_conic import (
     line_pair_conic,
     point_conic,
 )
-from lib.ellipse import ellipse, ellipse_from_foci_and_point
-from lib.hyperbola import UNIT_HYPERBOLA, hyperbola_from_foci_and_point
+from lib.ellipse import ellipse
+from lib.hyperbola import UNIT_HYPERBOLA
 from lib.line import IDEAL_LINE, X_AXIS, horizontal_line
 from lib.matrix import is_nonzero_multiple
 from lib.point import ORIGIN, ideal_point
 from lib.transform import scale_xy, transform_conic
 from lib.type_aliases import Conic
 from tests.sample_conics import (
-    ALL_CONICS,
-    CENTRAL_CONICS,
-    NON_CIRCULAR_CENTRAL_CONICS,
-    NON_CIRCULAR_CONICS,
-    NON_DEGENERATE_CENTRAL_CONICS,
+    CIRCLE,
+    CROSSING_LINES,
+    ELLIPSE,
+    HYPERBOLA,
+    PARABOLA,
+    POINT_CONIC,
+    ZERO_RADIUS_CIRCLE,
+    sample_conics,
 )
 from tests.utils import are_projective_sets_equal
 
@@ -161,18 +164,17 @@ class TestSemiAxisLengths:
         assert secondary_radius(-hyperbola).factor(deep=True).is_real is False
 
     def test_parabola(self):
-        parabola = conic_from_poly(x * x - y)
-        assert primary_radius(parabola).is_infinite
-        assert primary_radius(-parabola).is_infinite
-        assert secondary_radius(parabola).is_infinite
-        assert secondary_radius(-parabola).is_infinite
+        assert primary_radius(PARABOLA).is_infinite
+        assert primary_radius(-PARABOLA).is_infinite
+        assert secondary_radius(PARABOLA).is_infinite
+        assert secondary_radius(-PARABOLA).is_infinite
 
     def test_line_pair(self):
         line1 = Matrix(symbols("a:c", real=True))
         line2 = Matrix(symbols("d:f", real=True))
         line_pair = line_pair_conic(line1, line2)
         assert primary_radius(line_pair) == 0
-        assert primary_radius(line_pair) == 0
+        assert secondary_radius(line_pair) == 0
 
     def test_finite_point_conic(self):
         zero_circle = circle(symbols("x y", real=True), r=0)
@@ -190,39 +192,41 @@ class TestSemiAxisLengths:
 
 
 class TestPrimaryRadius:
-    @pytest.mark.parametrize("conic", CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True))
     def test_from_linear_eccentricity(self, conic: Conic):
         r1 = sqrt(linear_eccentricity(conic) ** 2 + secondary_radius(conic) ** 2)
         assert primary_radius(conic).equals(r1)
 
-    @pytest.mark.parametrize("conic", NON_CIRCULAR_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(circular=False))
     def test_from_eccentricity(self, conic: Conic):
         r1 = linear_eccentricity(conic) / eccentricity(conic)
         assert primary_radius(conic).equals(r1)
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_focal_length(self, conic: Conic):
         r1 = linear_eccentricity(conic) + focal_length(conic)
         assert primary_radius(conic).equals(r1)
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_latus_rectum(self, conic: Conic):
         r1 = 2 * secondary_radius(conic) ** 2 / latus_rectum(conic)
         assert primary_radius(conic).equals(r1)
 
 
 class TestSecondaryRadius:
-    @pytest.mark.parametrize("conic", CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True))
     def test_from_linear_eccentricity(self, conic: Conic):
         r2 = sqrt(primary_radius(conic) ** 2 - linear_eccentricity(conic) ** 2)
         assert secondary_radius(conic).equals(r2)
 
-    @pytest.mark.parametrize("conic", NON_CIRCULAR_CENTRAL_CONICS)
+    @pytest.mark.parametrize(
+        "conic", sample_conics(central=True, degenerate=False, circular=False)
+    )
     def test_from_focal_parameter(self, conic: Conic):
         r2 = sqrt(focal_parameter(conic) * linear_eccentricity(conic))
         assert secondary_radius(conic).equals(r2)
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_latus_rectum(self, conic: Conic):
         r2 = sqrt(primary_radius(conic) * latus_rectum(conic) / 2)
         assert secondary_radius(conic).equals(r2)
@@ -321,27 +325,24 @@ class TestLinearEccentricity:
         assert linear_eccentricity(line_pair) == nan
 
     def test_crossing_lines(self):
-        line1 = Matrix([1, 2, 3])
-        line2 = Matrix([4, 5, 6])
-        line_pair = line_pair_conic(line1, line2)
-        assert linear_eccentricity(line_pair) == 0
+        assert linear_eccentricity(CROSSING_LINES) == 0
 
-    @pytest.mark.parametrize("conic", CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True))
     def test_from_radii(self, conic: Conic):
         le = sqrt(primary_radius(conic) ** 2 - secondary_radius(conic) ** 2)
         assert linear_eccentricity(conic).equals(le)
 
-    @pytest.mark.parametrize("conic", ALL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics())
     def test_from_eccentricity(self, conic: Conic):
         le = primary_radius(conic) * eccentricity(conic)
         assert linear_eccentricity(conic).equals(le)
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_focal_parameter(self, conic: Conic):
         le = secondary_radius(conic) ** 2 / focal_parameter(conic)
         assert linear_eccentricity(conic).equals(le)
 
-    @pytest.mark.parametrize("conic", NON_DEGENERATE_CENTRAL_CONICS)
+    @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_focal_length(self, conic: Conic):
         le = primary_radius(conic) - focal_length(conic)
         assert linear_eccentricity(conic).equals(le)
@@ -374,16 +375,13 @@ class TestCenterToFocusVector:
         assert center_to_focus_vector(-parabola) == Matrix([nan, zoo])
 
     def test_finite_point_conic(self):
-        assert center_to_focus_vector(point_conic([1, 2])) == Matrix([0, 0])
+        assert center_to_focus_vector(POINT_CONIC) == Matrix([0, 0])
 
     def test_ideal_point_conic(self):
         assert center_to_focus_vector(point_conic([2, 1, 0])) == Matrix([nan, nan])
 
     def test_crossing_lines(self):
-        line1 = Matrix([1, 2, 3])
-        line2 = Matrix([4, 5, 6])
-        line_pair = line_pair_conic(line1, line2)
-        assert center_to_focus_vector(line_pair) == Matrix([0, 0])
+        assert center_to_focus_vector(CROSSING_LINES) == Matrix([0, 0])
 
 
 class TestCentralConicFoci:
@@ -400,8 +398,7 @@ class TestCentralConicFoci:
         assert central_conic_foci(-hyperbola) == foci
 
     def test_parabola(self):
-        parabola = conic_from_poly(x * x - y)
-        assert central_conic_foci(parabola) == tuple([Matrix([nan, nan])] * 2)
+        assert central_conic_foci(PARABOLA) == tuple([Matrix([nan, nan])] * 2)
 
     def test_finite_point_conic(self):
         point = point_conic([1, 2])
@@ -458,26 +455,23 @@ class TestVertices:
         assert central_conic_vertices(parabola) == (nan_vector, nan_vector)
 
     def test_circle(self):
-        assert center_to_vertex_vector(circle((1, 2), r=3)) == Matrix([nan, nan])
+        assert center_to_vertex_vector(CIRCLE) == Matrix([nan, nan])
         assert center_to_vertex_vector(IMAGINARY_UNIT_CIRCLE) == Matrix([nan, nan])
 
-        assert central_conic_vertices(UNIT_CIRCLE) == (
+        assert central_conic_vertices(CIRCLE) == (
             Matrix([nan, nan]),
             Matrix([nan, nan]),
         )
 
     def test_finite_point_conic(self):
-        assert center_to_vertex_vector(point_conic([1, 2])) == Matrix([0, 0])
-        assert central_conic_vertices(point_conic([3, 4])) == (
-            Matrix([3, 4]),
-            Matrix([3, 4]),
-        )
+        assert center_to_vertex_vector(POINT_CONIC) == Matrix([0, 0])
+        center = conic_center(POINT_CONIC)
+        assert central_conic_vertices(POINT_CONIC) == (center, center)
 
     def test_zero_radius_circle(self):
-        zero_circle = circle((1, 2), r=0)
         nan_vector = Matrix([nan, nan])
-        assert center_to_vertex_vector(zero_circle) == nan_vector
-        assert central_conic_vertices(zero_circle) == (nan_vector, nan_vector)
+        assert center_to_vertex_vector(ZERO_RADIUS_CIRCLE) == nan_vector
+        assert central_conic_vertices(ZERO_RADIUS_CIRCLE) == (nan_vector, nan_vector)
 
     def test_ideal_point_conic(self):
         conic = point_conic([2, 1, 0])
@@ -486,13 +480,9 @@ class TestVertices:
         assert central_conic_vertices(conic) == (nan_vector, nan_vector)
 
     def test_crossing_lines(self):
-        line1 = Matrix([1, 2, 3])
-        line2 = Matrix([4, 5, 6])
-        line_pair = line_pair_conic(line1, line2)
-        assert center_to_vertex_vector(line_pair) == Matrix([0, 0])
-
-        center = Matrix([1, -2])
-        assert central_conic_vertices(line_pair) == (center, center)
+        assert center_to_vertex_vector(CROSSING_LINES) == Matrix([0, 0])
+        center = conic_center(CROSSING_LINES)
+        assert central_conic_vertices(CROSSING_LINES) == (center, center)
 
     def test_other_degenerate_conics(self):
         nan_vector = Matrix([nan, nan])
@@ -521,21 +511,17 @@ class TestCenterToCovertexVector:
         assert center_to_covertex_vector(conic_from_poly(x * y - 1)) == Matrix([-I, I])
 
     def test_circle(self):
-        assert center_to_covertex_vector(circle((1, 2), r=3)) == Matrix([nan, nan])
+        assert center_to_covertex_vector(CIRCLE) == Matrix([nan, nan])
         assert center_to_covertex_vector(IMAGINARY_UNIT_CIRCLE) == Matrix([nan, nan])
 
     def test_crossing_lines(self):
-        line1 = Matrix([1, 2, 3])
-        line2 = Matrix([4, 5, 6])
-        line_pair = line_pair_conic(line1, line2)
-        assert center_to_covertex_vector(line_pair) == Matrix([0, 0])
+        assert center_to_covertex_vector(CROSSING_LINES) == Matrix([0, 0])
 
     def test_finite_point_conic(self):
-        assert center_to_covertex_vector(point_conic([1, 2])) == Matrix([0, 0])
+        assert center_to_covertex_vector(POINT_CONIC) == Matrix([0, 0])
 
     def test_zero_radius_circle(self):
-        zero_circle = circle((1, 2), r=0)
-        assert center_to_covertex_vector(zero_circle) == Matrix([nan, nan])
+        assert center_to_covertex_vector(ZERO_RADIUS_CIRCLE) == Matrix([nan, nan])
 
     def test_parabola(self):
         parabola = conic_from_poly(x * x - y)
@@ -558,11 +544,10 @@ class TestCenterToCovertexVector:
 
 class TestShrinkToZero:
     def test_hyperbola(self):
-        hyperbola = hyperbola_from_foci_and_point((1, 2), (3, 4), (0, 0))
-        shrunk = shrink_conic_to_zero(hyperbola)
+        shrunk = shrink_conic_to_zero(HYPERBOLA)
         assert shrunk.det() == 0
-        assert conic_center(hyperbola) == conic_center(shrunk)
-        assert are_projective_sets_equal(ideal_points(hyperbola), ideal_points(shrunk))
+        assert conic_center(HYPERBOLA) == conic_center(shrunk)
+        assert are_projective_sets_equal(ideal_points(HYPERBOLA), ideal_points(shrunk))
 
     def test_circle(self):
         symbolic_circle = circle(symbols("x y"), r=Symbol("r"))
@@ -571,7 +556,6 @@ class TestShrinkToZero:
         assert conic_center(shrunk_circle) == Matrix([x, y])
 
     def test_ellipse(self):
-        ellipse = ellipse_from_foci_and_point((1, 2), (3, 4), (0, 0))
-        shrunk = shrink_conic_to_zero(ellipse)
+        shrunk = shrink_conic_to_zero(ELLIPSE)
         assert is_point_conic(shrunk)
-        assert conic_center(ellipse) == conic_center(shrunk)
+        assert conic_center(ELLIPSE) == conic_center(shrunk)
