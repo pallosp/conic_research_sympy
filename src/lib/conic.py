@@ -133,24 +133,29 @@ def eccentricity(conic: Conic) -> Expr:
     |---------------------------------|---------------------------|
     | circle, imaginary circle        | 0                         |
     | other real ellipse              | (0..1)                    |
-    | other imaginary ellipse         | positive imaginary        |
+    | other imaginary ellipse         | negative imaginary ¹      |
     | parabola                        | 1                         |
     | hyperbola                       | (1..∞), √2 if rectangular |
-    | finite point conic              | [0..1) ¹                  |
-    | ideal point conic               | 1 ²                       |
-    | parallel line pair, double line | 1 ²                       |
-    | crossing line pair              | (1..∞), two values ³      |
+    | finite point conic              | [0..1) ²                  |
+    | ideal point conic               | 1 ³                       |
+    | parallel line pair, double line | 1 ³                       |
+    | crossing line pair              | (1..∞), two values ⁴      |
     | conic containing the ideal line | `nan`                     |
     | zero matrix                     | `nan`                     |
 
-    ¹ A point conic created by
+    ¹ The conic equation only contains eccentricity², so the sign of an imaginary
+      eccentricity is a convention. The negative sign makes
+      [linear eccentricity](#central_conic.linear_eccentricity) =
+      [primary radius](#central_conic.primary_radius) · eccentricity hold for imaginary
+      ellipses too.<br>
+    ² A point conic created by
       [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) has the same
       eccentricity as the ellipse. It's 0 for zero-radius circles.<br>
-    ² Like parabolas, these conics have a zero discriminant. As `ε → 0`, the parabolas
+    ³ Like parabolas, these conics have a zero discriminant. As `ε → 0`, the parabolas
       `y² = εx + k` approach parallel lines if `k > 0`, a double line if `k = 0`, and an
       ideal point conic if `k < 0`. See
       [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
-    ³ One for each angle bisector, i.e. (generalized) focal axis. Evaluate
+    ⁴ One for each angle bisector, i.e. (generalized) focal axis. Evaluate
       `(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2` for
       perpendicular lines.
 
@@ -162,7 +167,8 @@ def eccentricity(conic: Conic) -> Expr:
     a, b, c, *_ = conic_coefficients(conic)
     s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
     norm_sign = ConicNormFactor(conic)
-    return sqrt(2 * s / (s - norm_sign * (a + c)))
+    # The denominator is negative for imaginary ellipses only.
+    return sqrt(2 * s) / sqrt(s - norm_sign * (a + c))
 
 
 def focal_parameter(conic: Conic) -> Expr:
@@ -170,8 +176,8 @@ def focal_parameter(conic: Conic) -> Expr:
 
     Special cases:
      - `zoo` for real and imaginary circles, as their directrix is the ideal line;
-     - a positive real number for other imaginary ellipses too, as their focus
-       and directrix are real;
+     - a negative real number for other imaginary ellipses. Their focus and
+       directrix are real, but lie on opposite sides of the center;
      - `nan` for zero-radius circles and conics containing the ideal line;
      - 0 for all other degenerate conics.
 
@@ -182,7 +188,8 @@ def focal_parameter(conic: Conic) -> Expr:
     det = conic.det()
     norm_sign = ConicNormFactor(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
-    return 2 * sqrt(Abs(det) / s) / Abs(s - norm_sign * (a + c))
+    # The denominator is negative for imaginary ellipses only.
+    return 2 * sqrt(Abs(det) / s) / (s - norm_sign * (a + c))
 
 
 def focal_length(conic: Conic) -> Expr:
@@ -196,14 +203,15 @@ def focal_length(conic: Conic) -> Expr:
     | circle                              | radius                          |
     | other ellipse, parabola, hyperbola  | positive real                   |
     | imaginary circle                    | imaginary radius ¹, `Im > 0` ²  |
-    | other imaginary ellipse             | complex, `Re > 0`, `Im > 0` ²   |
+    | other imaginary ellipse             | complex, `Re < 0`, `Im > 0` ²   |
     | conic containing the ideal line     | `nan`                           |
     | other degenerate conic              | 0                               |
 
     ¹ Equals the [primary radius](#central_conic.primary_radius).<br>
     ² The offset of one of the two complex conjugate vertices from the focus, along the
-      focal axis. The principal square root picks the vertex with the positive imaginary
-      part.
+      focal axis. As for real ellipses, it equals
+      [primary radius](#central_conic.primary_radius) -
+      [linear eccentricity](#central_conic.linear_eccentricity).
 
     The focal length equals `focal_parameter * e / (e + 1)` for non-circular conics,
     where `e` is the [eccentricity](#conic.eccentricity) and `focal_parameter` is the
@@ -217,7 +225,8 @@ def focal_length(conic: Conic) -> Expr:
     norm_sign = ConicNormFactor(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
     q = s - norm_sign * (a + c)
-    return 2 * sqrt(2 * Abs(det)) / (q ** Rational(3, 2) + Abs(q) * sqrt(2 * s))
+    # q is negative for imaginary ellipses only.
+    return 2 * sqrt(2 * Abs(det)) / (q ** Rational(3, 2) + q * sqrt(2 * s))
 
 
 def latus_rectum(conic: Conic) -> Expr:

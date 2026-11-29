@@ -228,9 +228,7 @@ def linear_eccentricity(conic: Conic) -> Expr:
        [primary](#central_conic.primary_radius) and
        [secondary](#central_conic.secondary_radius) radii of the conic
        (i.e., the semi-axis lengths in the case of an ellipse).
-    - `linear_eccentricity = |r₁·eccentricity|` (the absolute value is necessary
-       for imaginary ellipses, where both `r₁` and `eccentricity` are positive
-       imaginary).
+    - `linear_eccentricity = r₁·eccentricity`
 
     *Related research*:
     [research/conic_properties/linear_eccentricity.py](../src/research/conic_properties/linear_eccentricity.py)

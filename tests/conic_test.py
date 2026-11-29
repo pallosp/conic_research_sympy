@@ -1,4 +1,6 @@
+import pytest
 from sympy import (
+    Expr,
     I,
     Matrix,
     Poly,
@@ -227,10 +229,15 @@ class TestEccentricity:
     def test_symbolic_imaginary_ellipse_from_focus_and_directrix(self):
         focus = ORIGIN
         directrix = Matrix(symbols("a:c", positive=True))
-        ecc = Symbol("e", positive=True) * I
+        ecc = -Symbol("e", positive=True) * I
         ellipse = conic_from_focus_and_directrix(focus, directrix, ecc)
-        assert ecc == eccentricity(ellipse).simplify()
-        assert ecc == eccentricity(ellipse * -2).simplify()
+        assert eccentricity(ellipse).simplify() == ecc
+        assert eccentricity(ellipse * -2).simplify() == ecc
+
+    def test_numeric_imaginary_ellipse(self):
+        imaginary_ellipse = ellipse((1, 2), 4 * I, 5 * I)
+        assert eccentricity(imaginary_ellipse) == -3 * I / 4
+        assert eccentricity(imaginary_ellipse * -2) == -3 * I / 4
 
     def test_symbolic_circle(self):
         center = symbols("x y", real=True)
@@ -315,9 +322,9 @@ class TestFocalParameter:
         assert focal_parameter(conic * -2) == Rational(16, 5)
 
     def test_imaginary_ellipse(self):
-        conic = conic_from_focus_and_directrix(self.focus, self.directrix, I / 2)
-        assert focal_parameter(conic) == Rational(16, 5)
-        assert focal_parameter(conic * -2) == Rational(16, 5)
+        conic = conic_from_focus_and_directrix(self.focus, self.directrix, -I / 2)
+        assert focal_parameter(conic) == Rational(-16, 5)
+        assert focal_parameter(conic * -2) == Rational(-16, 5)
 
     def test_circle(self):
         assert focal_parameter(circle((1, 2), r=3)) == zoo
@@ -334,30 +341,31 @@ class TestFocalParameter:
 class TestFocalLength:
     focus = (1, 2)
     directrix = Matrix([3, 4, 5])
-    fp = Rational(16, 5)  # focus-directrix distance: (3·1 + 4·2 + 5) / √(3² + 4²)
+    abs_fp = Rational(16, 5)  # focus-directrix distance: (3·1 + 4·2 + 5) / √(3² + 4²)
 
-    def test_ellipse(self):
-        conic = conic_from_focus_and_directrix(self.focus, self.directrix, S.Half)
-        # focal length = focal param · ecc / (ecc + 1)
-        assert focal_length(conic) == self.fp * S.Half / (S.Half + 1)
-        assert focal_length(conic * -2) == self.fp * S.Half / (S.Half + 1)
-
-    def test_parabola(self):
-        conic = conic_from_focus_and_directrix(self.focus, self.directrix, 1)
-        # focal length = focal param · ecc / (ecc + 1)
-        assert focal_length(conic) == self.fp * 1 / (1 + 1)
-
-    def test_hyperbola(self):
-        conic = conic_from_focus_and_directrix(self.focus, self.directrix, 3)
-        # focal length = focal param · ecc / (ecc + 1)
-        assert focal_length(conic) == self.fp * 3 / (3 + 1)
-
-    def test_imaginary_ellipse(self):
-        ecc = I / 2
+    @pytest.mark.parametrize(
+        ("ecc", "focal_param"),
+        [
+            pytest.param(S.Half, abs_fp, id="ellipse"),
+            pytest.param(1, abs_fp, id="parabola"),
+            pytest.param(3, abs_fp, id="hyperbola"),
+            pytest.param(-I / 2, -abs_fp, id="imaginary ellipse"),
+        ],
+    )
+    def test_from_focus_and_directrix(self, ecc: Expr, focal_param: Expr):
         conic = conic_from_focus_and_directrix(self.focus, self.directrix, ecc)
-        fp = focal_parameter(conic)
-        assert focal_length(conic).equals(fp * ecc / (ecc + 1))
-        assert focal_length(-2 * conic).equals(fp * ecc / (ecc + 1))
+        assert eccentricity(conic) == ecc
+        assert focal_parameter(conic) == focal_param
+        # focal length = focal param · ecc / (ecc + 1)
+        expected = focal_param * ecc / (ecc + 1)
+        assert focal_length(conic).equals(expected)
+        assert focal_length(conic * -2).equals(expected)
+
+    def test_imaginary_ellipse_radii(self):
+        conic = ellipse((1, 2), 4 * I, 5 * I)
+        # primary radius - linear eccentricity = 4i - 3
+        assert focal_length(conic).simplify() == -3 + 4 * I
+        assert focal_length(-2 * conic).simplify() == -3 + 4 * I
 
     def test_rotated_ellipse(self):
         # Primary radius 5, linear eccentricity 4

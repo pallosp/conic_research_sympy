@@ -28,9 +28,7 @@ fl = (
     .subs((a - c) ** 2 + 4 * b**2, s)
     .subs(conic.det(), det)
     .subs(sqrt(s) - norm_sign * (a + c), q)
-    .subs(sqrt(1 / q), sqrt(q) / Abs(q))
     .expand()
-    .subs(q**2 / Abs(q), Abs(q))
 )
 
 println_indented(Eq(s, (a - c) ** 2 + 4 * b**2))

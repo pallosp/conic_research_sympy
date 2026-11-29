@@ -119,7 +119,7 @@ def ellipse_focal_param(conic: Conic) -> Expr:
       = (r² - linecc²) / linecc
 
     For imaginary ellipses r is imaginary, making D - F negative: the center
-    lies between the focus and the directrix. Take the absolute value then.
+    lies between the focus and the directrix. The library keeps this sign.
     """
     linecc = linear_eccentricity(conic)
     r = primary_radius(conic)
@@ -143,8 +143,8 @@ assert ellipse_formula == hyperbola_formula
 print("The two formulas are identical.\n")
 
 print(
-    "They are positive for real ellipses and hyperbolas, "
-    "but for imaginary ellipses we have to take the absolute value.\n"
+    "They are positive for real ellipses and hyperbolas, and negative for "
+    "imaginary ellipses.\n"
 )
 
 print("They even work for parabolas, where the zero factors cancel out:\n")
