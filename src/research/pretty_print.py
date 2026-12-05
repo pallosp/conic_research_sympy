@@ -1,3 +1,4 @@
+import shutil
 from textwrap import indent as indent_multiline
 
 from sympy import Basic
@@ -13,13 +14,17 @@ class _ResearchPrettyPrinter(PrettyPrinter):
         return super()._print_Implies(e, altchar or " ─→ ")
 
 
-def _pretty(expr: object) -> str:
-    return _ResearchPrettyPrinter().doprint(expr)
+def _pretty_indented(expr: object, indent: int) -> str:
+    # Wrap long lines so that they fit the terminal after indentation. SymPy falls
+    # back to 80 columns when the terminal width is unknown.
+    columns = shutil.get_terminal_size(fallback=(0, 0)).columns or 80
+    printer = _ResearchPrettyPrinter({"num_columns": max(columns - indent, 1)})
+    return indent_multiline(printer.doprint(expr), " " * indent)
 
 
 def print_indented(expr: object, *, indent: int = 2) -> None:
-    print(indent_multiline(_pretty(expr), " " * indent))
+    print(_pretty_indented(expr, indent))
 
 
 def println_indented(expr: object, *, indent: int = 2) -> None:
-    print(indent_multiline(_pretty(expr), " " * indent) + "\n")
+    print(_pretty_indented(expr, indent) + "\n")
