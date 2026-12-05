@@ -59,4 +59,5 @@ A symbolic 2D projective and Euclidean geometry toolkit built on **SymPy**.
 - **Tests**: Keep test bodies short and easy to read, so the correctness of each
   tested property can be checked at a glance. Avoid magic numbers: derive
   expected values from the inputs or from named library functions, or give
-  constants descriptive names.
+  constants descriptive names. Use the predicates in `lib.matrix` (e.g.
+  `is_real_matrix`, `is_nonzero_multiple`) instead of hand-written checks.
