@@ -35,6 +35,10 @@ def parabola_directrix(parabola: Conic) -> Line:
       with no geometric meaning. To avoid returning it, the function raises an error
       whenever SymPy can prove that the conic is central.
 
+    *Sign*: the [normal vector](#line.line_normal) points toward the focus, so the
+    parabola lies on the [positive side](#distance.point_line_distance) of the
+    directrix.
+
     *Formula*:
     [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
     """

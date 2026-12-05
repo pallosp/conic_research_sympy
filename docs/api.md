@@ -2946,6 +2946,10 @@ Result by conic type:
   with no geometric meaning. To avoid returning it, the function raises an error
   whenever SymPy can prove that the conic is central.
 
+*Sign*: the [normal vector](#line.line_normal) points toward the focus, so the
+parabola lies on the [positive side](#distance.point_line_distance) of the
+directrix.
+
 *Formula*:
 [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
 
@@ -2957,7 +2961,7 @@ Result by conic type:
 def parabola_focus(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L54))
+([source](../src/lib/parabola.py#L58))
 
 Computes the focus of a parabola.
 
@@ -2987,7 +2991,7 @@ Result by conic type:
 def parabola_vertex(parabola: Conic) -> Matrix
 ```
 
-([source](../src/lib/parabola.py#L78))
+([source](../src/lib/parabola.py#L82))
 
 Computes the parabola's vertex.
 
@@ -3004,7 +3008,7 @@ Returns the point's coordinates as a 2D column vector.
 def parabola_direction(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L93))
+([source](../src/lib/parabola.py#L97))
 
 Computes the direction of a parabola modulo 2π.
 
@@ -3024,7 +3028,7 @@ coincides with both the ideal point lying on the parabola and its
 def parabola_axis(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L110))
+([source](../src/lib/parabola.py#L114))
 
 Computes a parabola's focal axis line.
 
@@ -3052,7 +3056,7 @@ Result by conic type:
 def parabola_focal_parameter(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L135))
+([source](../src/lib/parabola.py#L139))
 
 Computes the parabola's focus-directrix distance.
 
@@ -3071,7 +3075,7 @@ Computes the parabola's focus-directrix distance.
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L149))
+([source](../src/lib/parabola.py#L153))
 
 Computes the parabola's focal length, i.e. the distance between its focus
 and vertex. Also known as the periapsis distance.

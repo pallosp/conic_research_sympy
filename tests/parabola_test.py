@@ -18,6 +18,7 @@ from lib.parabola import (
 )
 from lib.point import ORIGIN, centroid, perpendicular_foot
 from lib.transform import scale, transform_conic
+from lib.type_aliases import Conic
 from tests.sample_conics import CIRCLE, HYPERBOLA, PARABOLA, PARALLEL_LINES
 
 
@@ -69,6 +70,23 @@ class TestParabolaFocusAndDirectrix:
             parabola_focus(HYPERBOLA)
         with pytest.raises(ValueError, match="Central conics are not supported"):
             parabola_directrix(HYPERBOLA)
+
+    @pytest.mark.parametrize(
+        "parabola",
+        [
+            PARABOLA,
+            -PARABOLA,
+            # Built from a directrix whose normal points away from the focus
+            conic_from_focus_and_directrix((1, 2), Matrix([-3, -4, -5]), 1),
+        ],
+    )
+    def test_directrix_sign(self, parabola: Conic):
+        directrix = parabola_directrix(parabola)
+        focus = parabola_focus(parabola)
+        vertex = parabola_vertex(parabola)
+        focal_parameter = parabola_focal_parameter(parabola)
+        assert point_line_distance(focus, directrix) == focal_parameter
+        assert point_line_distance(vertex, directrix).is_positive
 
     def test_pole_polar_relationship(self):
         conic = conic_matrix(*symbols("a:f"))
