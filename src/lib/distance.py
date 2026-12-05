@@ -21,11 +21,15 @@ def point_point_distance(
 
 
 def point_line_distance(point: FinitePoint, line: Line) -> Expr:
-    """Computes the signed distance between a point and a line.
+    """Computes the signed distance between a point and a projective line.
+
+    *Sign*: positive on the side the line's [normal vector](#line.line_normal)
+    points to, negative on the other side. Negating the line flips the sign.
 
     Special cases:
-     - the distance between finite points and the ideal line is infinity
-     - the distance between ideal points and any projective lines is `nan`
+     - the distance between finite points and the ideal line is `zoo` (unsigned
+       infinity)
+     - the distance between ideal points and any line is `nan`
     """
     x, y = point_to_xy(point)
     a, b, c = line.flat()

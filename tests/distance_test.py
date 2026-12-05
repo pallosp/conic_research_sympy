@@ -6,7 +6,14 @@ from lib.distance import (
     point_line_distance,
     point_point_distance,
 )
-from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS, horizontal_line, vertical_line
+from lib.line import (
+    IDEAL_LINE,
+    X_AXIS,
+    Y_AXIS,
+    horizontal_line,
+    line_through_point,
+    vertical_line,
+)
 from lib.point import ideal_point
 
 
@@ -28,6 +35,14 @@ class TestPointLineDistance:
     def test_euclidean_point(self):
         assert point_line_distance((1, 2), vertical_line(4)) == 3
         assert point_line_distance((5, 6), vertical_line(4)) == -1
+
+    @pytest.mark.parametrize("normal", [(1, 2), (-1, -2)])
+    def test_sign_follows_normal(self, normal: tuple[int, int]):
+        point = Matrix([3, 4])
+        normal_vector = Matrix(normal)
+        line = line_through_point(point, normal=normal)
+        assert point_line_distance(point + normal_vector, line) == normal_vector.norm()
+        assert point_line_distance(point - normal_vector, line) == -normal_vector.norm()
 
     def test_ideal_point_real_line(self):
         assert point_line_distance(ideal_point(1, 2), X_AXIS) == nan

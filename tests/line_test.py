@@ -7,6 +7,7 @@ from lib.line import (
     IDEAL_LINE,
     X_AXIS,
     Y_AXIS,
+    ZERO_LINE,
     angle_bisector,
     are_parallel,
     are_perpendicular,
@@ -79,7 +80,19 @@ class TestLineThroughPoint:
         normal = symbols("nx ny")
         line = line_through_point(point, normal=normal)
         assert line_contains_point(line, point)
-        assert line[0:2] == list(normal)
+        assert line_normal(line) == ideal_point(*normal)
+
+    def test_zero_direction_or_normal(self):
+        point = symbols("x y")
+        assert line_through_point(point, direction=(0, 0)) == ZERO_LINE
+        assert line_through_point(point, normal=(0, 0)) == ZERO_LINE
+
+    def test_invalid_direction_or_normal_vector(self):
+        point = symbols("x y")
+        with pytest.raises(ValueError, match="2D vector or an ideal point"):
+            line_through_point(point, direction=(1, 2, 1))
+        with pytest.raises(ValueError, match="2D vector or an ideal point"):
+            line_through_point(point, normal=(1, 2, 1))
 
 
 class TestAngleBisector:

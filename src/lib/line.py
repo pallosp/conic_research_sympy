@@ -66,13 +66,22 @@ def line_through_point(
     direction: Direction | None = None,
     normal: Direction | None = None,
 ) -> Line:
-    """Constructs a line through a point with the given direction.
+    """Constructs a line through a point with the given direction or normal vector.
 
     The direction can be specified as
      - a 2D direction vector: `direction=(dx, dy)`
      - an ideal point on the line: `direction=(dx, dy, 0)`
      - a 2D normal vector: `normal=(nx, ny)`
      - an ideal point on the perpendicular line: `normal=(nx, ny, 0)`
+
+    Special cases:
+     - returns `[0, 0, 0]ᵀ` for a zero direction or normal vector
+     - raises a `ValueError` unless exactly one of `direction` and `normal` is
+       given, or if the given vector has wrong shape
+
+    *Identities*:
+    - [line_normal](#line.line_normal)(line_through_point(p, normal=(x, y))) =
+      [x, y, 0]ᵀ
     """
     x, y = point_to_xy(point)
     if direction is not None and normal is None:
@@ -122,14 +131,18 @@ def line_normal(
 ) -> PointVector:
     """Returns the normal vector of a line, represented as an ideal point.
 
-    By default, the normal is chosen such that `line·normal > 0`.
-    If a `toward` point is provided, the returned vector points toward it in the
-    projective sense: `line·normal` and `line·toward` have the same sign.
-    For an ordinary Euclidean point (given by its `(x, y)` coordinates), this
-    corresponds to the normal vector pointing toward the semiplane containing that
-    point.
+    By default, it points to the [positive side](#distance.point_line_distance) of
+    the line. If a `toward` point is given, the normal is flipped when
+    `line · toward < 0`. For finite points `(x, y)` or `[x, y, z]ᵀ` with `z > 0`, it
+    thus points toward the half-plane containing the point.
 
-    Returns `[0, 0, 0]ᵀ` if the `toward` point lies on the line.
+    Special cases:
+     - `[0, 0, 0]ᵀ` for the ideal line, or if `toward` lies on the line
+
+    *Identities*:
+    - line · line_normal(line) > 0 — for finite real lines
+    - line_normal([line_through_point](#line.line_through_point)(p, normal=(x, y))) =
+      [x, y, 0]ᵀ
     """
     normal = ideal_point(line[0], line[1])
     if toward is None:

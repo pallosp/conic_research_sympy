@@ -833,13 +833,22 @@ def line_through_point(point: FinitePoint,
 
 ([source](../src/lib/line.py#L63))
 
-Constructs a line through a point with the given direction.
+Constructs a line through a point with the given direction or normal vector.
 
 The direction can be specified as
  - a 2D direction vector: `direction=(dx, dy)`
  - an ideal point on the line: `direction=(dx, dy, 0)`
  - a 2D normal vector: `normal=(nx, ny)`
  - an ideal point on the perpendicular line: `normal=(nx, ny, 0)`
+
+Special cases:
+ - returns `[0, 0, 0]ᵀ` for a zero direction or normal vector
+ - raises a `ValueError` unless exactly one of `direction` and `normal` is
+   given, or if the given vector has wrong shape
+
+*Identities*:
+- [line_normal](#line.line_normal)(line_through_point(p, normal=(x, y))) =
+  [x, y, 0]ᵀ
 
 <a id="line.angle_bisector"></a>
 
@@ -849,7 +858,7 @@ The direction can be specified as
 def angle_bisector(line1: Line, line2: Line) -> Line
 ```
 
-([source](../src/lib/line.py#L87))
+([source](../src/lib/line.py#L96))
 
 Constructs the angle bisector of two lines.
 
@@ -874,7 +883,7 @@ Special cases:
 def perpendicular_bisector(point1: FinitePoint, point2: FinitePoint) -> Line
 ```
 
-([source](../src/lib/line.py#L108))
+([source](../src/lib/line.py#L117))
 
 Constructs the perpendicular bisector of two points.
 
@@ -886,18 +895,22 @@ Constructs the perpendicular bisector of two points.
 def line_normal(line: Line, *, toward: Point | None = None) -> PointVector
 ```
 
-([source](../src/lib/line.py#L118))
+([source](../src/lib/line.py#L127))
 
 Returns the normal vector of a line, represented as an ideal point.
 
-By default, the normal is chosen such that `line·normal > 0`.
-If a `toward` point is provided, the returned vector points toward it in the
-projective sense: `line·normal` and `line·toward` have the same sign.
-For an ordinary Euclidean point (given by its `(x, y)` coordinates), this
-corresponds to the normal vector pointing toward the semiplane containing that
-point.
+By default, it points to the [positive side](#distance.point_line_distance) of
+the line. If a `toward` point is given, the normal is flipped when
+`line · toward < 0`. For finite points `(x, y)` or `[x, y, z]ᵀ` with `z > 0`, it
+thus points toward the half-plane containing the point.
 
-Returns `[0, 0, 0]ᵀ` if the `toward` point lies on the line.
+Special cases:
+ - `[0, 0, 0]ᵀ` for the ideal line, or if `toward` lies on the line
+
+*Identities*:
+- line · line_normal(line) > 0 — for finite real lines
+- line_normal([line_through_point](#line.line_through_point)(p, normal=(x, y))) =
+  [x, y, 0]ᵀ
 
 <a id="line.are_parallel"></a>
 
@@ -907,7 +920,7 @@ Returns `[0, 0, 0]ᵀ` if the `toward` point lies on the line.
 def are_parallel(line1: Line, line2: Line) -> bool | None
 ```
 
-([source](../src/lib/line.py#L140))
+([source](../src/lib/line.py#L153))
 
 Tells whether line1 and line2 are parallel.
 
@@ -922,7 +935,7 @@ Considers the ideal line parallel to everything.
 def are_perpendicular(line1: Line, line2: Line) -> bool | None
 ```
 
-([source](../src/lib/line.py#L151))
+([source](../src/lib/line.py#L164))
 
 Tells whether line1 and line2 are perpendicular.
 
@@ -3308,11 +3321,15 @@ def point_line_distance(point: FinitePoint, line: Line) -> Expr
 
 ([source](../src/lib/distance.py#L23))
 
-Computes the signed distance between a point and a line.
+Computes the signed distance between a point and a projective line.
+
+*Sign*: positive on the side the line's [normal vector](#line.line_normal)
+points to, negative on the other side. Negating the line flips the sign.
 
 Special cases:
- - the distance between finite points and the ideal line is infinity
- - the distance between ideal points and any projective lines is `nan`
+ - the distance between finite points and the ideal line is `zoo` (unsigned
+   infinity)
+ - the distance between ideal points and any line is `nan`
 
 <a id="distance.parallel_line_distance"></a>
 
@@ -3322,7 +3339,7 @@ Special cases:
 def parallel_line_distance(line1: Line, line2: Line) -> Expr
 ```
 
-([source](../src/lib/distance.py#L35))
+([source](../src/lib/distance.py#L39))
 
 Computes the signed distance between two parallel lines.
 
