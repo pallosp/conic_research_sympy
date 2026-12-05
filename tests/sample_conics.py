@@ -22,8 +22,9 @@ from sympy import I, Matrix
 from lib.central_conic import shrink_conic_to_zero
 from lib.circle import circle
 from lib.conic import conic_from_focus_and_directrix
-from lib.degenerate_conic import line_pair_conic
+from lib.degenerate_conic import line_pair_conic, point_conic
 from lib.ellipse import ellipse
+from lib.point import ideal_point
 
 # radii 5, 4; linear eccentricity 3
 ELLIPSE = ellipse((1, 2), 5, 4, r1_direction=(2, 1))
@@ -34,10 +35,12 @@ IMAGINARY_ELLIPSE = ellipse((1, 2), 4 * I, 5 * I, r1_direction=(2, 1))
 # focal parameter 16/5
 PARABOLA = conic_from_focus_and_directrix((1, 2), Matrix([3, 4, 5]), 1)
 CIRCLE = circle((1, 2), r=3)
+IMAGINARY_CIRCLE = circle((1, 2), r=3 * I)
 ZERO_RADIUS_CIRCLE = circle((1, 2), r=0)
 POINT_CONIC = shrink_conic_to_zero(ELLIPSE)
 CROSSING_LINES = line_pair_conic(Matrix([1, 2, 3]), Matrix([4, -5, 6]))
 PARALLEL_LINES = line_pair_conic(Matrix([1, 2, 3]), Matrix([1, 2, -4]))
+IDEAL_POINT_CONIC = point_conic(ideal_point(1, 2))
 
 # (id, conic, central, degenerate, circular)
 _SAMPLES = [
@@ -46,10 +49,12 @@ _SAMPLES = [
     ("imaginary ellipse", IMAGINARY_ELLIPSE, True, False, False),
     ("parabola", PARABOLA, False, False, False),
     ("circle", CIRCLE, True, False, True),
+    ("imaginary circle", IMAGINARY_CIRCLE, True, False, True),
     ("point conic", POINT_CONIC, True, True, False),
     ("zero-radius circle", ZERO_RADIUS_CIRCLE, True, True, True),
     ("crossing lines", CROSSING_LINES, True, True, False),
     ("parallel lines", PARALLEL_LINES, False, True, False),
+    ("ideal point conic", IDEAL_POINT_CONIC, False, True, False),
 ]
 
 

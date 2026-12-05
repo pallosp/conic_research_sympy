@@ -121,6 +121,7 @@
   * [center\_directrix\_distance](#central_conic.center_directrix_distance)
   * [center\_to\_focus\_vector](#central_conic.center_to_focus_vector)
   * [central\_conic\_foci](#central_conic.central_conic_foci)
+  * [central\_conic\_directrices](#central_conic.central_conic_directrices)
   * [center\_to\_vertex\_vector](#central_conic.center_to_vertex_vector)
   * [central\_conic\_vertices](#central_conic.central_conic_vertices)
   * [center\_to\_covertex\_vector](#central_conic.center_to_covertex_vector)
@@ -2246,7 +2247,7 @@ def conic_from_foci_and_radius(focus1: FinitePoint, focus2: FinitePoint,
                                primary_radius: Scalar) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L14))
+([source](../src/lib/central_conic.py#L15))
 
 Computes the ellipse or hyperbola with the given focus points and primary radius.
 
@@ -2264,7 +2265,7 @@ def conic_from_center_and_points(center: FinitePoint, p1: FinitePoint,
                                  p2: FinitePoint, p3: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L45))
+([source](../src/lib/central_conic.py#L46))
 
 Computes the conic section with the given center and perimeter points.
 
@@ -2286,7 +2287,7 @@ May return
 def conic_center(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L89))
+([source](../src/lib/central_conic.py#L90))
 
 Computes the center point of a conic.
 
@@ -2303,7 +2304,7 @@ Returns the point's coordinates as a 2D column vector.
 def semi_axis_lengths(conic: Conic) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/central_conic.py#L101))
+([source](../src/lib/central_conic.py#L102))
 
 Computes the semi-axis lengths of a conic in no specific order.
 
@@ -2323,7 +2324,7 @@ semi-minor in case of ellipses), call
 def primary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L131))
+([source](../src/lib/central_conic.py#L132))
 
 Computes the center-vertex distance of a conic.
 
@@ -2367,7 +2368,7 @@ The returned value is:
 def secondary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L169))
+([source](../src/lib/central_conic.py#L170))
 
 Computes the semi-conjugate axis length of a conic.
 
@@ -2406,7 +2407,7 @@ def radius_in_direction(conic: Conic,
                         angle: Scalar | None = None) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L199))
+([source](../src/lib/central_conic.py#L200))
 
 Computes the length of the conic radius in the given direction.
 
@@ -2427,7 +2428,7 @@ it. Its direction can be specified either as
 def linear_eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L236))
+([source](../src/lib/central_conic.py#L237))
 
 Computes the linear eccentricity of a conic section.
 
@@ -2474,7 +2475,7 @@ Return value by conic type:
 def center_directrix_distance(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L279))
+([source](../src/lib/central_conic.py#L280))
 
 Computes the signed distance from a conic's center to a directrix.
 
@@ -2517,7 +2518,7 @@ corresponding focus.
 def center_to_focus_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L323))
+([source](../src/lib/central_conic.py#L324))
 
 Returns the 2D vector from a conic's center to one of its foci.
 
@@ -2525,13 +2526,15 @@ The opposite vector points to the other focus.
 
 Result by conic type:
 
-- Ellipses and hyperbolas: a real vector along the focal axis.
+- Ellipses and hyperbolas: a real vector pointing in the
+  [focal axis direction](#conic_direction.focal_axis_direction), like
+  [center_to_vertex_vector](#central_conic.center_to_vertex_vector).
   Circles yield `[0, 0]ᵀ`.
 - [Imaginary ellipses](#conic_classes.is_imaginary_ellipse): a real vector,
-  since their center and foci are real. It is parallel to the
-  [primary radius](#central_conic.primary_radius), which for imaginary
-  ellipses is the semi-axis with the smaller absolute value. Imaginary
-  circles yield `[0, 0]ᵀ`.
+  since their center and foci are real. It points in the focal axis direction,
+  parallel to the [primary radius](#central_conic.primary_radius), which for
+  imaginary ellipses is the semi-axis with the smaller absolute value.
+  Imaginary circles yield `[0, 0]ᵀ`.
 - Degenerate [central conics](#conic_classes.is_central_conic), i.e.
   finite point conics and line pairs crossing at a finite point: `[0, 0]ᵀ`.
 - Conics without a finite center: the vector has infinite or `nan` elements.
@@ -2544,11 +2547,59 @@ Result by conic type:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L349))
+([source](../src/lib/central_conic.py#L352))
 
 Computes the focus points of a central conic.
 
-Returns a pair of 2D vectors.
+Returns a pair of 2D vectors. For ellipses and hyperbolas, the `i`th focus lies
+on the same side of the center as the `i`th vertex returned by
+[central_conic_vertices](#central_conic.central_conic_vertices).
+
+<a id="central_conic.central_conic_directrices"></a>
+
+#### central\_conic\_directrices
+
+```python
+def central_conic_directrices(conic: Conic) -> tuple[Line, Line]
+```
+
+([source](../src/lib/central_conic.py#L364))
+
+Computes the directrices of a central conic.
+
+The `i`th directrix belongs to the `i`th focus returned by
+[central_conic_foci](#central_conic.central_conic_foci). For non-degenerate
+conics, it's the focus's [polar line](#conic.polar_line) up to scale.
+
+This function is only meaningful for central conics. For parabolas, use
+[parabola_directrix](#parabola.parabola_directrix) instead.
+
+Result by conic type:
+
+| conic                                                | result             |
+|------------------------------------------------------|--------------------|
+| hyperbola, ellipse (not circle)                      | directrices        |
+| imaginary ellipse (not circle)                       | directrices (real) |
+| circle, imaginary circle                             | 2x ideal line      |
+| zero-radius circle                                   | 2x `[0, 0, 0]ᵀ`    |
+| other finite point conic, crossing lines             | 2x conjugate axis  |
+| [non-central conic](#conic_classes.is_central_conic) | 2x `[0, 0, 0]ᵀ`    |
+
+*Sign*: each directrix's [normal vector](#line.line_normal) points in the
+direction from its focus to the center. Hence an ellipse lies on the
+[positive side](#distance.point_line_distance) of both directrices, and each
+hyperbola branch on the negative side of its own directrix.
+
+*Identities* for all central conics, where `C` is the
+[center](#central_conic.conic_center), and `Fᵢ` and `Dᵢ` are the `i`th focus and
+directrix:
+- [point_line_distance](#distance.point_line_distance)(C, Dᵢ) =
+  [center_directrix_distance](#central_conic.center_directrix_distance)
+- [point_line_distance](#distance.point_line_distance)(Fᵢ, Dᵢ) =
+  [focal_parameter](#conic.focal_parameter)
+
+*Formula*:
+[research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
 
 <a id="central_conic.center_to_vertex_vector"></a>
 
@@ -2558,7 +2609,7 @@ Returns a pair of 2D vectors.
 def center_to_vertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L359))
+([source](../src/lib/central_conic.py#L421))
 
 Vector from the center of a conic to one of its vertices.
 
@@ -2588,7 +2639,7 @@ Result by conic type:
 def central_conic_vertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L384))
+([source](../src/lib/central_conic.py#L446))
 
 Computes the vertices of a central conic.
 
@@ -2616,7 +2667,7 @@ Result by conic type:
 def center_to_covertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L408))
+([source](../src/lib/central_conic.py#L470))
 
 Vector from the center of a conic to one of its covertices.
 
@@ -2646,7 +2697,7 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L433))
+([source](../src/lib/central_conic.py#L495))
 
 Scales a conic section from its center with a factor of zero.
 
@@ -2930,6 +2981,9 @@ def parabola_directrix(parabola: Conic) -> Line
 
 Computes the directrix of a parabola.
 
+For ellipses and hyperbolas, use
+[central_conic_directrices](#central_conic.central_conic_directrices) instead.
+
 Result by conic type:
 
 | conic                                            | result                       |
@@ -2961,7 +3015,7 @@ directrix.
 def parabola_focus(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L58))
+([source](../src/lib/parabola.py#L61))
 
 Computes the focus of a parabola.
 
@@ -2991,7 +3045,7 @@ Result by conic type:
 def parabola_vertex(parabola: Conic) -> Matrix
 ```
 
-([source](../src/lib/parabola.py#L82))
+([source](../src/lib/parabola.py#L85))
 
 Computes the parabola's vertex.
 
@@ -3008,7 +3062,7 @@ Returns the point's coordinates as a 2D column vector.
 def parabola_direction(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L97))
+([source](../src/lib/parabola.py#L100))
 
 Computes the direction of a parabola modulo 2π.
 
@@ -3028,7 +3082,7 @@ coincides with both the ideal point lying on the parabola and its
 def parabola_axis(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L114))
+([source](../src/lib/parabola.py#L117))
 
 Computes a parabola's focal axis line.
 
@@ -3056,7 +3110,7 @@ Result by conic type:
 def parabola_focal_parameter(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L139))
+([source](../src/lib/parabola.py#L142))
 
 Computes the parabola's focus-directrix distance.
 
@@ -3075,7 +3129,7 @@ Computes the parabola's focus-directrix distance.
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L153))
+([source](../src/lib/parabola.py#L156))
 
 Computes the parabola's focal length, i.e. the distance between its focus
 and vertex. Also known as the periapsis distance.

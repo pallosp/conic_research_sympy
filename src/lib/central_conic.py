@@ -1,4 +1,4 @@
-from sympy import Abs, Expr, Matrix, cos, sin, sqrt
+from sympy import Abs, Expr, I, Matrix, cos, sign, sin, sqrt
 
 from lib.conic_direction import (
     ConicNormFactor,
@@ -6,9 +6,10 @@ from lib.conic_direction import (
     focal_axis_direction,
     hyperbola_sign,
 )
+from lib.math import sqrt_complex
 from lib.matrix import conic_coefficients, conic_matrix, max_eigenvalue, min_eigenvalue
 from lib.point import direction_to_xy, point_to_xy
-from lib.type_aliases import Conic, Direction, FinitePoint, Scalar
+from lib.type_aliases import Conic, Direction, FinitePoint, Line, Scalar
 
 
 def conic_from_foci_and_radius(
@@ -327,13 +328,15 @@ def center_to_focus_vector(conic: Conic) -> Matrix:
 
     Result by conic type:
 
-    - Ellipses and hyperbolas: a real vector along the focal axis.
+    - Ellipses and hyperbolas: a real vector pointing in the
+      [focal axis direction](#conic_direction.focal_axis_direction), like
+      [center_to_vertex_vector](#central_conic.center_to_vertex_vector).
       Circles yield `[0, 0]ᵀ`.
     - [Imaginary ellipses](#conic_classes.is_imaginary_ellipse): a real vector,
-      since their center and foci are real. It is parallel to the
-      [primary radius](#central_conic.primary_radius), which for imaginary
-      ellipses is the semi-axis with the smaller absolute value. Imaginary
-      circles yield `[0, 0]ᵀ`.
+      since their center and foci are real. It points in the focal axis direction,
+      parallel to the [primary radius](#central_conic.primary_radius), which for
+      imaginary ellipses is the semi-axis with the smaller absolute value.
+      Imaginary circles yield `[0, 0]ᵀ`.
     - Degenerate [central conics](#conic_classes.is_central_conic), i.e.
       finite point conics and line pairs crossing at a finite point: `[0, 0]ᵀ`.
     - Conics without a finite center: the vector has infinite or `nan` elements.
@@ -343,17 +346,76 @@ def center_to_focus_vector(conic: Conic) -> Matrix:
     # Center-to-focus vector = [x, y] / √(x² + y²) * linear eccentricity
     # The √(x² + y²) = ∜((a-c)² + 4b²) factor vanishes.
     a, b, c, *_ = conic_coefficients(conic)
-    return Matrix([x, y]) * sqrt(Abs(conic.det())) / (a * c - b * b)
+    return Matrix([x, y]) * sqrt(Abs(conic.det())) / Abs(a * c - b * b)
 
 
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]:
     """Computes the focus points of a central conic.
 
-    Returns a pair of 2D vectors.
+    Returns a pair of 2D vectors. For ellipses and hyperbolas, the `i`th focus lies
+    on the same side of the center as the `i`th vertex returned by
+    [central_conic_vertices](#central_conic.central_conic_vertices).
     """
     center = conic_center(conic)
     cfv = center_to_focus_vector(conic)
     return (center + cfv, center - cfv)
+
+
+def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
+    """Computes the directrices of a central conic.
+
+    The `i`th directrix belongs to the `i`th focus returned by
+    [central_conic_foci](#central_conic.central_conic_foci). For non-degenerate
+    conics, it's the focus's [polar line](#conic.polar_line) up to scale.
+
+    This function is only meaningful for central conics. For parabolas, use
+    [parabola_directrix](#parabola.parabola_directrix) instead.
+
+    Result by conic type:
+
+    | conic                                                | result             |
+    |------------------------------------------------------|--------------------|
+    | hyperbola, ellipse (not circle)                      | directrices        |
+    | imaginary ellipse (not circle)                       | directrices (real) |
+    | circle, imaginary circle                             | 2x ideal line      |
+    | zero-radius circle                                   | 2x `[0, 0, 0]ᵀ`    |
+    | other finite point conic, crossing lines             | 2x conjugate axis  |
+    | [non-central conic](#conic_classes.is_central_conic) | 2x `[0, 0, 0]ᵀ`    |
+
+    *Sign*: each directrix's [normal vector](#line.line_normal) points in the
+    direction from its focus to the center. Hence an ellipse lies on the
+    [positive side](#distance.point_line_distance) of both directrices, and each
+    hyperbola branch on the negative side of its own directrix.
+
+    *Identities* for all central conics, where `C` is the
+    [center](#central_conic.conic_center), and `Fᵢ` and `Dᵢ` are the `i`th focus and
+    directrix:
+    - [point_line_distance](#distance.point_line_distance)(C, Dᵢ) =
+      [center_directrix_distance](#central_conic.center_directrix_distance)
+    - [point_line_distance](#distance.point_line_distance)(Fᵢ, Dᵢ) =
+      [focal_parameter](#conic.focal_parameter)
+
+    *Formula*:
+    [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
+    """
+    a, b, c, d, e, _ = conic_coefficients(conic)
+    norm_sign = ConicNormFactor(conic)
+    # [x, y] points in the focal axis direction. Its length matters, therefore not
+    # using focal_axis_direction().
+    x, y = sqrt_complex(norm_sign * (a - c + 2 * I * b))
+    # λ₁: the larger eigenvalue of norm_sign·[[a, b], [b, c]]
+    eigenvalue = (norm_sign * (a + c) + sqrt((a - c) ** 2 + 4 * b**2)) / 2
+    # The line [λ₁·x, λ₁·y, center_term] passes through the center.
+    center_term = norm_sign * (d * x + e * y)
+    # Adding the offset moves it to the first focus's side, subtracting it to the
+    # second's (beyond the center for imaginary ellipses).
+    offset = sign(a * c - b * b) * sqrt(Abs(conic.det()))
+    # The normals are ∓λ₁²·[x, y], pointing in the focus-to-center direction, so
+    # that the signed distances match center_directrix_distance and focal_parameter.
+    return (
+        -eigenvalue * Matrix([eigenvalue * x, eigenvalue * y, center_term + offset]),
+        eigenvalue * Matrix([eigenvalue * x, eigenvalue * y, center_term - offset]),
+    )
 
 
 def center_to_vertex_vector(conic: Conic) -> Matrix:

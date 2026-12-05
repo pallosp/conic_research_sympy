@@ -19,6 +19,9 @@ def _parabola_directrix_from_adjugate(parabola_adjugate: MatrixBase) -> Line:
 def parabola_directrix(parabola: Conic) -> Line:
     """Computes the directrix of a parabola.
 
+    For ellipses and hyperbolas, use
+    [central_conic_directrices](#central_conic.central_conic_directrices) instead.
+
     Result by conic type:
 
     | conic                                            | result                       |
