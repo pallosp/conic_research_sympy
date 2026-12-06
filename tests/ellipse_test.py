@@ -1,7 +1,7 @@
 import pytest
 from sympy import Matrix, Symbol, factor, nan, pi, simplify, symbols
 
-from lib.central_conic import conic_center, semi_axis_lengths
+from lib.central_conic import conic_center, primary_radius, secondary_radius
 from lib.circle import UNIT_CIRCLE, circle
 from lib.conic_classes import is_ellipse
 from lib.degenerate_conic import double_line_conic
@@ -41,25 +41,29 @@ class TestEllipseFromParams:
         conic2 = ellipse(center, r1, r2, r1_direction=(r1_dir_x * -2, r1_dir_y * -2))
         assert is_nonzero_multiple(conic1, conic2)
 
-    def test_axis_lengths_circle(self):
+    def test_radii_circle(self):
         center = symbols("x y")
         r = Symbol("r", nonnegative=True)
         circle = ellipse(center, r, r)
-        assert semi_axis_lengths(circle) == (r, r)
+        assert primary_radius(circle) == r
+        assert secondary_radius(circle) == r
 
-    def test_axis_lengths_numeric(self):
-        ellipse1 = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
-        assert semi_axis_lengths(ellipse1) == (3, 4)
-        ellipse2 = ellipse((1, 2), 3, 4, r1_angle=pi / 6)
-        assert semi_axis_lengths(ellipse2) == (3, 4)
+    def test_radii_numeric(self):
+        conic = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
+        assert primary_radius(conic) == 4
+        assert secondary_radius(conic) == 3
 
-    def test_axis_lengths_general_case(self):
+        conic = ellipse((1, 2), 3, 4, r1_angle=pi / 6)
+        assert primary_radius(conic) == 4
+        assert secondary_radius(conic) == 3
+
+    def test_radii_general_case(self):
         center = symbols("x y")
         r_min, r_diff = symbols("r_min r_diff", positive=True)
         r_max = r_min + r_diff
         symbolic_ellipse = ellipse(center, r_min, r_max, r1_direction=(73, -25))
-        axes = [factor(simplify(leng)) for leng in semi_axis_lengths(symbolic_ellipse)]
-        assert axes in ([r_min, r_max], [r_max, r_min])
+        assert factor(simplify(primary_radius(symbolic_ellipse))) == r_max
+        assert factor(simplify(secondary_radius(symbolic_ellipse))) == r_min
 
 
 class TestEllipseFromFociAndPoint:

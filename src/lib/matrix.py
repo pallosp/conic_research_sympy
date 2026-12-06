@@ -137,24 +137,6 @@ def is_positive_multiple(
     return fuzzy_and([ratio_is_positive, _is_nonzero_multiple(a, b)])
 
 
-def max_eigenvalue(symmetric_matrix_2x2: MatrixBase) -> Expr:
-    """Returns the higher eigenvalue of a 2x2 symmetric matrix."""
-    m = symmetric_matrix_2x2
-    if m.shape != (2, 2) or m != m.T:
-        raise ValueError("The input must be a 2x2 symmetric matrix.")
-    a, b, _, c = m.flat()
-    return (a + c) / 2 + sqrt((a - c) ** 2 + 4 * b**2) / 2
-
-
-def min_eigenvalue(symmetric_matrix_2x2: MatrixBase) -> Expr:
-    """Returns the lower eigenvalue of a 2x2 symmetric matrix."""
-    m = symmetric_matrix_2x2
-    if m.shape != (2, 2) or m != m.T:
-        raise ValueError("The input must be a 2x2 symmetric matrix.")
-    a, b, _, c = m.flat()
-    return (a + c) / 2 - sqrt((a - c) ** 2 + 4 * b**2) / 2
-
-
 def conic_matrix(  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positional-arguments)
     a: Scalar,
     b: Scalar,

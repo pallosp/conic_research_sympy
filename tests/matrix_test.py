@@ -24,8 +24,6 @@ from lib.matrix import (
     is_nonzero_multiple,
     is_positive_multiple,
     is_real_matrix,
-    max_eigenvalue,
-    min_eigenvalue,
     outer_product_root,
     pivot_column,
     pivot_column_and_row,
@@ -192,13 +190,6 @@ class TestIsPositiveMultiple:
     def test_undecidable(self):
         x = Symbol("x", real=True)
         assert is_positive_multiple([1, 2], [x, x * 2]) is None
-
-
-class TestEigenvalues:
-    def test_eigenvalues(self):
-        matrix = Matrix([[1, 2], [2, 3]])
-        assert max_eigenvalue(matrix) == 2 + sqrt(5)
-        assert min_eigenvalue(matrix) == 2 - sqrt(5)
 
 
 class TestConicMatrix:

@@ -7,7 +7,7 @@ from lib.conic_direction import (
     hyperbola_sign,
 )
 from lib.math import sqrt_complex
-from lib.matrix import conic_coefficients, conic_matrix, max_eigenvalue, min_eigenvalue
+from lib.matrix import conic_coefficients, conic_matrix
 from lib.point import direction_to_xy, point_to_xy
 from lib.type_aliases import Conic, Direction, FinitePoint, Line, Scalar
 
@@ -97,24 +97,6 @@ def conic_center(conic: Conic) -> Matrix:
     """
     x, y, z = conic.col(0).cross(conic.col(1)).flat()
     return Matrix([x / z, y / z])
-
-
-def semi_axis_lengths(conic: Conic) -> tuple[Expr, Expr]:
-    """Computes the semi-axis lengths of a conic in no specific order.
-
-    To get the semi-focal or semi-transverse axis length (semi-major /
-    semi-minor in case of ellipses), call
-    [primary_radius](#central_conic.primary_radius) or
-    [secondary_radius](#central_conic.secondary_radius), respectively.
-
-    *Formula*:
-    [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
-    """
-    submatrix = conic[:2, :2]
-    return (
-        sqrt(-conic.det() / (min_eigenvalue(submatrix) * submatrix.det())),
-        sqrt(-conic.det() / (max_eigenvalue(submatrix) * submatrix.det())),
-    )
 
 
 def _selected_radius(conic: Conic, eigenvalue_selector: Expr) -> Expr:

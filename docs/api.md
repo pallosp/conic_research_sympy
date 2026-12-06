@@ -16,8 +16,6 @@
 * [matrix](#matrix)
   * [is\_nonzero\_multiple](#matrix.is_nonzero_multiple)
   * [is\_positive\_multiple](#matrix.is_positive_multiple)
-  * [max\_eigenvalue](#matrix.max_eigenvalue)
-  * [min\_eigenvalue](#matrix.min_eigenvalue)
   * [conic\_matrix](#matrix.conic_matrix)
   * [conic\_coefficients](#matrix.conic_coefficients)
   * [quadratic\_form](#matrix.quadratic_form)
@@ -113,7 +111,6 @@
   * [conic\_from\_foci\_and\_radius](#central_conic.conic_from_foci_and_radius)
   * [conic\_from\_center\_and\_points](#central_conic.conic_from_center_and_points)
   * [conic\_center](#central_conic.conic_center)
-  * [semi\_axis\_lengths](#central_conic.semi_axis_lengths)
   * [primary\_radius](#central_conic.primary_radius)
   * [secondary\_radius](#central_conic.secondary_radius)
   * [radius\_in\_direction](#central_conic.radius_in_direction)
@@ -339,30 +336,6 @@ Tells whether two matrices are positive scalar multiples of each other.
 
 Treats lists and tuples as column vectors. Returns `None` if undecidable.
 
-<a id="matrix.max_eigenvalue"></a>
-
-#### max\_eigenvalue
-
-```python
-def max_eigenvalue(symmetric_matrix_2x2: MatrixBase) -> Expr
-```
-
-([source](../src/lib/matrix.py#L140))
-
-Returns the higher eigenvalue of a 2x2 symmetric matrix.
-
-<a id="matrix.min_eigenvalue"></a>
-
-#### min\_eigenvalue
-
-```python
-def min_eigenvalue(symmetric_matrix_2x2: MatrixBase) -> Expr
-```
-
-([source](../src/lib/matrix.py#L149))
-
-Returns the lower eigenvalue of a 2x2 symmetric matrix.
-
 <a id="matrix.conic_matrix"></a>
 
 #### conic\_matrix
@@ -372,7 +345,7 @@ def conic_matrix(a: Scalar, b: Scalar, c: Scalar, d: Scalar, e: Scalar,
                  f: Scalar) -> Conic
 ```
 
-([source](../src/lib/matrix.py#L158))
+([source](../src/lib/matrix.py#L140))
 
 Builds a 3x3 symmetric conic matrix from its elements.
 
@@ -394,7 +367,7 @@ def conic_coefficients(
         conic: Conic) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]
 ```
 
-([source](../src/lib/matrix.py#L180))
+([source](../src/lib/matrix.py#L162))
 
 Returns the elements `(a, b, c, d, e, f)` of a conic matrix.
 
@@ -409,7 +382,7 @@ def quadratic_form(sym_matrix: MatrixBase | MatrixExpr,
                    vector: MatrixBase | MatrixExpr) -> Expr
 ```
 
-([source](../src/lib/matrix.py#L189))
+([source](../src/lib/matrix.py#L171))
 
 Computes the quadratic form for a n⨯n symmetric matrix and an n-element
 column vector.
@@ -431,7 +404,7 @@ Accepts unevaluated `MatrixExpr` arguments, whose elements appear as
 class MatrixFunction(MatrixExpr)
 ```
 
-([source](../src/lib/matrix.py#L223))
+([source](../src/lib/matrix.py#L205))
 
 Base class of matrix valued functions of a matrix, which stay
 unevaluated until the result can be determined.
@@ -456,7 +429,7 @@ def __new__(cls,
             evaluate: bool = True) -> "MatrixBase | Self"
 ```
 
-([source](../src/lib/matrix.py#L251))
+([source](../src/lib/matrix.py#L233))
 
 Evaluates the function if possible, unless `evaluate` is false.
 
@@ -469,7 +442,7 @@ Evaluates the function if possible, unless `evaluate` is false.
 def matrix() -> MatrixBase | MatrixExpr
 ```
 
-([source](../src/lib/matrix.py#L267))
+([source](../src/lib/matrix.py#L249))
 
 The argument of the function.
 
@@ -481,7 +454,7 @@ The argument of the function.
 def skew_matrix(vector3: MatrixBase | MatrixExpr) -> MatrixBase | SkewMatrix
 ```
 
-([source](../src/lib/matrix.py#L313))
+([source](../src/lib/matrix.py#L295))
 
 Creates a skew-symmetric matrix from a 3D column vector.
 
@@ -500,7 +473,7 @@ Returns an explicit matrix for an explicit vector, and an unevaluated
 def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn
 ```
 
-([source](../src/lib/matrix.py#L360))
+([source](../src/lib/matrix.py#L342))
 
 Returns the column of a matrix for its first provably nonzero element.
 
@@ -522,7 +495,7 @@ def pivot_column_and_row(
 ) -> tuple[MatrixBase | PivotColumn, MatrixBase | TransposedPivotRow]
 ```
 
-([source](../src/lib/matrix.py#L374))
+([source](../src/lib/matrix.py#L356))
 
 Returns the column and the transposed row of a matrix for its first
 provably nonzero element, i.e. two column vectors.
@@ -541,7 +514,7 @@ def outer_product_root(
         matrix: MatrixBase | MatrixExpr) -> MatrixBase | OuterProductRoot
 ```
 
-([source](../src/lib/matrix.py#L420))
+([source](../src/lib/matrix.py#L402))
 
 Finds a vector `v` such that `v·vᵀ` equals the given symmetric matrix.
 
@@ -563,7 +536,7 @@ to be non-zero.
 def is_real_matrix(matrix: MatrixBase) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L438))
+([source](../src/lib/matrix.py#L420))
 
 Checks if all elements of a matrix are real.
 
@@ -580,7 +553,7 @@ def is_definite_matrix(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L446))
+([source](../src/lib/matrix.py#L428))
 
 Checks if a real matrix is either positive or negative definite.
 
@@ -598,7 +571,7 @@ def is_full_rank(matrix: MatrixBase,
                  simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L485))
+([source](../src/lib/matrix.py#L467))
 
 Tells whether a matrix has full rank.
 
@@ -2300,26 +2273,6 @@ Returns the point's coordinates as a 2D column vector.
 *Formula*:
 [research/conic_properties/conic_center.py](../src/research/conic_properties/conic_center.py)
 
-<a id="central_conic.semi_axis_lengths"></a>
-
-#### semi\_axis\_lengths
-
-```python
-def semi_axis_lengths(conic: Conic) -> tuple[Expr, Expr]
-```
-
-([source](../src/lib/central_conic.py#L102))
-
-Computes the semi-axis lengths of a conic in no specific order.
-
-To get the semi-focal or semi-transverse axis length (semi-major /
-semi-minor in case of ellipses), call
-[primary_radius](#central_conic.primary_radius) or
-[secondary_radius](#central_conic.secondary_radius), respectively.
-
-*Formula*:
-[research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
-
 <a id="central_conic.primary_radius"></a>
 
 #### primary\_radius
@@ -2328,7 +2281,7 @@ semi-minor in case of ellipses), call
 def primary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L132))
+([source](../src/lib/central_conic.py#L114))
 
 Computes the center-vertex distance of a conic.
 
@@ -2372,7 +2325,7 @@ The returned value is:
 def secondary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L170))
+([source](../src/lib/central_conic.py#L152))
 
 Computes the semi-conjugate axis length of a conic.
 
@@ -2411,7 +2364,7 @@ def radius_in_direction(conic: Conic,
                         angle: Scalar | None = None) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L200))
+([source](../src/lib/central_conic.py#L182))
 
 Computes the length of the conic radius in the given direction.
 
@@ -2432,7 +2385,7 @@ it. Its direction can be specified either as
 def linear_eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L237))
+([source](../src/lib/central_conic.py#L219))
 
 Computes the linear eccentricity of a conic section.
 
@@ -2479,7 +2432,7 @@ Return value by conic type:
 def center_directrix_distance(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L280))
+([source](../src/lib/central_conic.py#L262))
 
 Computes the signed distance from a conic's center to a directrix.
 
@@ -2522,7 +2475,7 @@ corresponding focus.
 def center_to_focus_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L324))
+([source](../src/lib/central_conic.py#L306))
 
 Returns the 2D vector from a conic's center to one of its foci.
 
@@ -2551,7 +2504,7 @@ Result by conic type:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L352))
+([source](../src/lib/central_conic.py#L334))
 
 Computes the focus points of a central conic.
 
@@ -2567,7 +2520,7 @@ on the same side of the center as the `i`th vertex returned by
 def central_conic_directrices(conic: Conic) -> tuple[Line, Line]
 ```
 
-([source](../src/lib/central_conic.py#L364))
+([source](../src/lib/central_conic.py#L346))
 
 Computes the directrices of a central conic.
 
@@ -2613,7 +2566,7 @@ directrix:
 def center_to_vertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L421))
+([source](../src/lib/central_conic.py#L403))
 
 Vector from the center of a conic to one of its vertices.
 
@@ -2643,7 +2596,7 @@ Result by conic type:
 def central_conic_vertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L446))
+([source](../src/lib/central_conic.py#L428))
 
 Computes the vertices of a central conic.
 
@@ -2671,7 +2624,7 @@ Result by conic type:
 def center_to_covertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L470))
+([source](../src/lib/central_conic.py#L452))
 
 Vector from the center of a conic to one of its covertices.
 
@@ -2701,7 +2654,7 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L495))
+([source](../src/lib/central_conic.py#L477))
 
 Scales a conic section from its center with a factor of zero.
 
