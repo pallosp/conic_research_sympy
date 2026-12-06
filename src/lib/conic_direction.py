@@ -7,6 +7,7 @@ from sympy import (
     Piecewise,
     S,
     sign,
+    sqrt,
 )
 from sympy.core.function import DefinedFunction
 from sympy.core.logic import fuzzy_and, fuzzy_or
@@ -246,3 +247,70 @@ def conjugate_axis_direction(conic: Conic) -> PointVector:
     norm_sign = ConicNormFactor(conic)
     x, y = sqrt_complex(norm_sign * (a - c + 2 * I * b))
     return ideal_point(-y, x)
+
+
+def focal_eigenvalue(conic: Conic) -> Expr:
+    """Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
+
+    The [focal axis direction](#conic_direction.focal_axis_direction) is a
+    corresponding eigenvector. The other eigenvalue is the
+    [conjugate eigenvalue](#conic_direction.conjugate_eigenvalue).
+
+    Return value by conic type:
+
+    | conic                    | focal eigenvalue                        |
+    |--------------------------|-----------------------------------------|
+    | ellipse                  | the one with the smaller absolute value |
+    | hyperbola                | the one with the same sign as `det(C)`  |
+    | imaginary ellipse        | the one with the larger absolute value  |
+    | parabola                 | 0                                       |
+    | circle, imaginary circle | `a = c`                                 |
+
+    *Identities*:
+    - focal_eigenvalue + [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
+      = a + c
+    - focal_eigenvalue · [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
+      = a·c - b²
+    - focal_eigenvalue = [quadratic_form](#matrix.quadratic_form)(conic,
+      [focal_axis_direction](#conic_direction.focal_axis_direction) /
+      |[focal_axis_direction](#conic_direction.focal_axis_direction)|)<br>
+      Valid for non-circular conics in this form; or for all conics after multiplying
+      both sides by |focal_axis_direction|². See
+      [Rayleigh quotient](https://en.wikipedia.org/wiki/Rayleigh_quotient).
+    """
+    a, b, c, *_ = conic_coefficients(conic)
+    norm_sign = ConicNormFactor(conic)
+    return (a + c + norm_sign * sqrt(((a - c) ** 2 + 4 * b**2).factor())) / 2
+
+
+def conjugate_eigenvalue(conic: Conic) -> Expr:
+    """Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
+
+    The [conjugate axis direction](#conic_direction.conjugate_axis_direction) is a
+    corresponding eigenvector. The directrices point in this direction too.
+
+    Return value by conic type:
+
+    | conic                    | conjugate eigenvalue                       |
+    |--------------------------|--------------------------------------------|
+    | ellipse                  | the one with the larger absolute value     |
+    | hyperbola                | the one with the opposite sign to `det(C)` |
+    | imaginary ellipse        | the one with the smaller absolute value    |
+    | parabola                 | `a + c`                                    |
+    | circle, imaginary circle | `a = c`                                    |
+
+    *Identities*:
+    - [focal_eigenvalue](#conic_direction.focal_eigenvalue) + conjugate_eigenvalue
+      = a + c
+    - [focal_eigenvalue](#conic_direction.focal_eigenvalue) · conjugate_eigenvalue
+      = a·c - b²
+    - conjugate_eigenvalue = [quadratic_form](#matrix.quadratic_form)(conic,
+      [conjugate_axis_direction](#conic_direction.conjugate_axis_direction) /
+      |[conjugate_axis_direction](#conic_direction.conjugate_axis_direction)|)<br>
+      Valid for non-circular conics in this form; or for all conics after multiplying
+      both sides by |conjugate_axis_direction|². See
+      [Rayleigh quotient](https://en.wikipedia.org/wiki/Rayleigh_quotient).
+    """
+    a, b, c, *_ = conic_coefficients(conic)
+    norm_sign = ConicNormFactor(conic)
+    return (a + c - norm_sign * sqrt(((a - c) ** 2 + 4 * b**2).factor())) / 2

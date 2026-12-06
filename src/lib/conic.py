@@ -10,7 +10,12 @@ from sympy import (
     sqrt,
 )
 
-from lib.conic_direction import ConicNormFactor, focal_axis_direction, hyperbola_sign
+from lib.conic_direction import (
+    ConicNormFactor,
+    conjugate_eigenvalue,
+    focal_axis_direction,
+    hyperbola_sign,
+)
 from lib.matrix import (
     conic_coefficients,
     pivot_column_and_row,
@@ -182,7 +187,7 @@ def eccentricity(conic: Conic) -> Expr:
     s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
     norm_sign = ConicNormFactor(conic)
     # The denominator is negative for imaginary ellipses only.
-    return sqrt(2 * s) / sqrt(s - norm_sign * (a + c))
+    return sqrt(s) / sqrt(-norm_sign * conjugate_eigenvalue(conic))
 
 
 def focal_parameter(conic: Conic) -> Expr:
@@ -226,7 +231,11 @@ def focal_parameter(conic: Conic) -> Expr:
     norm_sign = ConicNormFactor(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
     # The denominator is negative for imaginary ellipses only.
-    return hyperbola_sign(conic) * 2 * sqrt(Abs(det) / s) / (s - norm_sign * (a + c))
+    return (
+        hyperbola_sign(conic)
+        * sqrt(Abs(det) / s)
+        / (-norm_sign * conjugate_eigenvalue(conic))
+    )
 
 
 def focal_length(conic: Conic) -> Expr:
@@ -269,13 +278,9 @@ def focal_length(conic: Conic) -> Expr:
     det = conic.det()
     norm_sign = ConicNormFactor(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
-    q = s - norm_sign * (a + c)
+    q = -norm_sign * conjugate_eigenvalue(conic)
     # q is negative for imaginary ellipses only.
-    return (
-        hyperbola_sign(conic)
-        * sqrt(8 * Abs(det))
-        / (q ** Rational(3, 2) + q * sqrt(2 * s))
-    )
+    return hyperbola_sign(conic) * sqrt(Abs(det)) / (q ** Rational(3, 2) + q * sqrt(s))
 
 
 def latus_rectum(conic: Conic) -> Expr:
@@ -307,10 +312,8 @@ def latus_rectum(conic: Conic) -> Expr:
     *Formula*:
     [research/conic_properties/latus_rectum.py](../src/research/conic_properties/latus_rectum.py)
     """
-    a, b, c, *_ = conic_coefficients(conic)
-    s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
     return hyperbola_sign(conic) * sqrt(
-        -32 * conic.det() / (a + c - ConicNormFactor(conic) * s) ** 3
+        -4 * conic.det() / conjugate_eigenvalue(conic) ** 3
     )
 
 

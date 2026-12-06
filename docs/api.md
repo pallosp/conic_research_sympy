@@ -107,6 +107,8 @@
   * [hyperbola\_sign](#conic_direction.hyperbola_sign)
   * [focal\_axis\_direction](#conic_direction.focal_axis_direction)
   * [conjugate\_axis\_direction](#conic_direction.conjugate_axis_direction)
+  * [focal\_eigenvalue](#conic_direction.focal_eigenvalue)
+  * [conjugate\_eigenvalue](#conic_direction.conjugate_eigenvalue)
 * [central\_conic](#central_conic)
   * [conic\_from\_foci\_and\_radius](#central_conic.conic_from_foci_and_radius)
   * [conic\_from\_center\_and\_points](#central_conic.conic_from_center_and_points)
@@ -1083,7 +1085,7 @@ def conic_from_poly(poly: Expr | Poly,
                     y: Symbol = abc.y) -> Conic
 ```
 
-([source](../src/lib/conic.py#L24))
+([source](../src/lib/conic.py#L29))
 
 Constructs a conic matrix from a two-variable quadratic polynomial.
 
@@ -1105,7 +1107,7 @@ def conic_through_points(p1: Point, p2: Point, p3: Point, p4: Point,
                          p5: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L51))
+([source](../src/lib/conic.py#L56))
 
 Computes the conic that goes through the given points.
 
@@ -1125,7 +1127,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L77))
+([source](../src/lib/conic.py#L82))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1173,7 +1175,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L126))
+([source](../src/lib/conic.py#L131))
 
 Computes the eccentricity of a conic section.
 
@@ -1237,7 +1239,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L188))
+([source](../src/lib/conic.py#L193))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1282,7 +1284,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L232))
+([source](../src/lib/conic.py#L241))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1327,7 +1329,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L281))
+([source](../src/lib/conic.py#L286))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1365,7 +1367,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L317))
+([source](../src/lib/conic.py#L320))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1394,7 +1396,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L339))
+([source](../src/lib/conic.py#L342))
 
 Computes the ideal points on a conic section.
 
@@ -1425,7 +1427,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L369))
+([source](../src/lib/conic.py#L372))
 
 Computes the generalized projective center of a conic.
 
@@ -1449,7 +1451,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L387))
+([source](../src/lib/conic.py#L390))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1469,7 +1471,7 @@ relationships.
 def polar_line(conic: Conic, pole_point: Point) -> Line
 ```
 
-([source](../src/lib/conic.py#L401))
+([source](../src/lib/conic.py#L404))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1500,7 +1502,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L427))
+([source](../src/lib/conic.py#L430))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1541,7 +1543,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L461))
+([source](../src/lib/conic.py#L464))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -2029,7 +2031,7 @@ Since `C` is symmetric, these cross products are the columns of `adj(C)`.
 class ConicNormFactor(DefinedFunction)
 ```
 
-([source](../src/lib/conic_direction.py#L21))
+([source](../src/lib/conic_direction.py#L22))
 
 Computes a normalization factor (±1) for a conic matrix `C`.
 
@@ -2101,7 +2103,7 @@ def __new__(cls,
             evaluate: bool | None = None) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L85))
+([source](../src/lib/conic_direction.py#L86))
 
 Creates the factor, simplifying the polynomials with `simplifier`.
 
@@ -2113,7 +2115,7 @@ Creates the factor, simplifying the polynomials with `simplifier`.
 def doit(**hints: object) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L122))
+([source](../src/lib/conic_direction.py#L123))
 
 Retries the evaluation, simplifying with the `simplifier` hint.
 
@@ -2125,7 +2127,7 @@ Retries the evaluation, simplifying with the `simplifier` hint.
 def hyperbola_sign(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L168))
+([source](../src/lib/conic_direction.py#L169))
 
 Returns -1 for conics with `b² > a·c`, 1 otherwise.
 
@@ -2152,7 +2154,7 @@ an unsigned focal parameter would need a minus sign for hyperbolas.
 def focal_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L190))
+([source](../src/lib/conic_direction.py#L191))
 
 Returns the ideal point representing the direction of a conic's focal axis.
 
@@ -2192,7 +2194,7 @@ Properties:
 def conjugate_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L227))
+([source](../src/lib/conic_direction.py#L228))
 
 Returns the ideal point representing the direction of a conic's conjugate axis.
 
@@ -2211,6 +2213,81 @@ Properties:
   [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
   have no such property.
 
+<a id="conic_direction.focal_eigenvalue"></a>
+
+#### focal\_eigenvalue
+
+```python
+def focal_eigenvalue(conic: Conic) -> Expr
+```
+
+([source](../src/lib/conic_direction.py#L252))
+
+Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
+
+The [focal axis direction](#conic_direction.focal_axis_direction) is a
+corresponding eigenvector. The other eigenvalue is the
+[conjugate eigenvalue](#conic_direction.conjugate_eigenvalue).
+
+Return value by conic type:
+
+| conic                    | focal eigenvalue                        |
+|--------------------------|-----------------------------------------|
+| ellipse                  | the one with the smaller absolute value |
+| hyperbola                | the one with the same sign as `det(C)`  |
+| imaginary ellipse        | the one with the larger absolute value  |
+| parabola                 | 0                                       |
+| circle, imaginary circle | `a = c`                                 |
+
+*Identities*:
+- focal_eigenvalue + [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
+  = a + c
+- focal_eigenvalue · [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
+  = a·c - b²
+- focal_eigenvalue = [quadratic_form](#matrix.quadratic_form)(conic,
+  [focal_axis_direction](#conic_direction.focal_axis_direction) /
+  |[focal_axis_direction](#conic_direction.focal_axis_direction)|)<br>
+  Valid for non-circular conics in this form; or for all conics after multiplying
+  both sides by |focal_axis_direction|². See
+  [Rayleigh quotient](https://en.wikipedia.org/wiki/Rayleigh_quotient).
+
+<a id="conic_direction.conjugate_eigenvalue"></a>
+
+#### conjugate\_eigenvalue
+
+```python
+def conjugate_eigenvalue(conic: Conic) -> Expr
+```
+
+([source](../src/lib/conic_direction.py#L286))
+
+Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
+
+The [conjugate axis direction](#conic_direction.conjugate_axis_direction) is a
+corresponding eigenvector. The directrices point in this direction too.
+
+Return value by conic type:
+
+| conic                    | conjugate eigenvalue                       |
+|--------------------------|--------------------------------------------|
+| ellipse                  | the one with the larger absolute value     |
+| hyperbola                | the one with the opposite sign to `det(C)` |
+| imaginary ellipse        | the one with the smaller absolute value    |
+| parabola                 | `a + c`                                    |
+| circle, imaginary circle | `a = c`                                    |
+
+*Identities*:
+- [focal_eigenvalue](#conic_direction.focal_eigenvalue) + conjugate_eigenvalue
+  = a + c
+- [focal_eigenvalue](#conic_direction.focal_eigenvalue) · conjugate_eigenvalue
+  = a·c - b²
+- conjugate_eigenvalue = [quadratic_form](#matrix.quadratic_form)(conic,
+  [conjugate_axis_direction](#conic_direction.conjugate_axis_direction) /
+  |[conjugate_axis_direction](#conic_direction.conjugate_axis_direction)|)<br>
+  Valid for non-circular conics in this form; or for all conics after multiplying
+  both sides by |conjugate_axis_direction|². See
+  [Rayleigh quotient](https://en.wikipedia.org/wiki/Rayleigh_quotient).
+
 <a id="central_conic"></a>
 
 # central\_conic
@@ -2224,7 +2301,7 @@ def conic_from_foci_and_radius(focus1: FinitePoint, focus2: FinitePoint,
                                primary_radius: Scalar) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L15))
+([source](../src/lib/central_conic.py#L17))
 
 Computes the ellipse or hyperbola with the given focus points and primary radius.
 
@@ -2242,7 +2319,7 @@ def conic_from_center_and_points(center: FinitePoint, p1: FinitePoint,
                                  p2: FinitePoint, p3: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L46))
+([source](../src/lib/central_conic.py#L48))
 
 Computes the conic section with the given center and perimeter points.
 
@@ -2264,7 +2341,7 @@ May return
 def conic_center(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L90))
+([source](../src/lib/central_conic.py#L92))
 
 Computes the center point of a conic.
 
@@ -2281,7 +2358,7 @@ Returns the point's coordinates as a 2D column vector.
 def primary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L114))
+([source](../src/lib/central_conic.py#L110))
 
 Computes the center-vertex distance of a conic.
 
@@ -2325,7 +2402,7 @@ The returned value is:
 def secondary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L152))
+([source](../src/lib/central_conic.py#L148))
 
 Computes the semi-conjugate axis length of a conic.
 
@@ -2364,7 +2441,7 @@ def radius_in_direction(conic: Conic,
                         angle: Scalar | None = None) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L182))
+([source](../src/lib/central_conic.py#L178))
 
 Computes the length of the conic radius in the given direction.
 
@@ -2385,7 +2462,7 @@ it. Its direction can be specified either as
 def linear_eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L219))
+([source](../src/lib/central_conic.py#L215))
 
 Computes the linear eccentricity of a conic section.
 
@@ -2432,7 +2509,7 @@ Return value by conic type:
 def center_directrix_distance(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L262))
+([source](../src/lib/central_conic.py#L258))
 
 Computes the signed distance from a conic's center to a directrix.
 
@@ -2475,7 +2552,7 @@ corresponding focus.
 def center_to_focus_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L306))
+([source](../src/lib/central_conic.py#L302))
 
 Returns the 2D vector from a conic's center to one of its foci.
 
@@ -2504,7 +2581,7 @@ Result by conic type:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L334))
+([source](../src/lib/central_conic.py#L330))
 
 Computes the focus points of a central conic.
 
@@ -2520,7 +2597,7 @@ on the same side of the center as the `i`th vertex returned by
 def central_conic_directrices(conic: Conic) -> tuple[Line, Line]
 ```
 
-([source](../src/lib/central_conic.py#L346))
+([source](../src/lib/central_conic.py#L342))
 
 Computes the directrices of a central conic.
 
@@ -2566,7 +2643,7 @@ directrix:
 def center_to_vertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L403))
+([source](../src/lib/central_conic.py#L399))
 
 Vector from the center of a conic to one of its vertices.
 
@@ -2596,7 +2673,7 @@ Result by conic type:
 def central_conic_vertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L428))
+([source](../src/lib/central_conic.py#L424))
 
 Computes the vertices of a central conic.
 
@@ -2624,7 +2701,7 @@ Result by conic type:
 def center_to_covertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L452))
+([source](../src/lib/central_conic.py#L448))
 
 Vector from the center of a conic to one of its covertices.
 
@@ -2654,7 +2731,7 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L477))
+([source](../src/lib/central_conic.py#L473))
 
 Scales a conic section from its center with a factor of zero.
 

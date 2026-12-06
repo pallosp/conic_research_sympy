@@ -22,7 +22,9 @@ from lib.conic import conic_from_focus_and_directrix, conic_from_poly
 from lib.conic_direction import (
     ConicNormFactor,
     conjugate_axis_direction,
+    conjugate_eigenvalue,
     focal_axis_direction,
+    focal_eigenvalue,
     hyperbola_sign,
 )
 from lib.degenerate_conic import ZERO_CONIC, line_pair_conic, point_conic
@@ -336,3 +338,82 @@ class TestAxisDirection:
         axis_dir = focal_axis_direction(line_pair)
         bisector = angle_bisector(line1, line2)
         assert is_nonzero_multiple(axis_dir, ideal_point_on_line(bisector))
+
+
+class TestFocalEigenvalue:
+    @pytest.mark.parametrize(
+        "conic",
+        [ELLIPSE, -ELLIPSE, HYPERBOLA, -HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA],
+    )
+    def test_focal_axis_is_eigenvector(self, conic: Conic):
+        direction = focal_axis_direction(conic)[:2, 0]
+        assert conic[:2, :2] * direction == focal_eigenvalue(conic) * direction
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            ELLIPSE,
+            -HYPERBOLA,
+            IMAGINARY_ELLIPSE,
+            PARABOLA,
+            POINT_CONIC,
+            CROSSING_LINES,
+            PARALLEL_LINES,
+        ],
+    )
+    def test_rayleigh_quotient(self, conic: Conic):
+        direction = focal_axis_direction(conic)
+        unit_direction = direction / direction.norm()
+        rayleigh_quotient = quadratic_form(conic, unit_direction).simplify()
+        assert rayleigh_quotient == focal_eigenvalue(conic)
+
+    @pytest.mark.parametrize("conic", [PARABOLA, -PARABOLA])
+    def test_parabola(self, conic: Conic):
+        assert focal_eigenvalue(conic) == 0
+
+    @pytest.mark.parametrize("conic", [CIRCLE, -CIRCLE])
+    def test_circle(self, conic: Conic):
+        assert focal_eigenvalue(conic) == conic[0, 0]
+
+
+class TestConjugateEigenvalue:
+    @pytest.mark.parametrize(
+        "conic",
+        [ELLIPSE, -ELLIPSE, HYPERBOLA, -HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA],
+    )
+    def test_conjugate_axis_is_eigenvector(self, conic: Conic):
+        direction = conjugate_axis_direction(conic)[:2, 0]
+        product = conic[:2, :2] * direction
+        assert product == direction * conjugate_eigenvalue(conic)
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            ELLIPSE,
+            -HYPERBOLA,
+            IMAGINARY_ELLIPSE,
+            PARABOLA,
+            POINT_CONIC,
+            CROSSING_LINES,
+            PARALLEL_LINES,
+        ],
+    )
+    def test_rayleigh_quotient(self, conic: Conic):
+        direction = conjugate_axis_direction(conic)
+        unit_direction = direction / direction.norm()
+        rayleigh_quotient = quadratic_form(conic, unit_direction).simplify()
+        assert rayleigh_quotient == conjugate_eigenvalue(conic)
+
+    @pytest.mark.parametrize("conic", [ELLIPSE, HYPERBOLA, PARABOLA, CIRCLE])
+    def test_sum_is_trace(self, conic: Conic):
+        eigenvalue_sum = focal_eigenvalue(conic) + conjugate_eigenvalue(conic)
+        assert eigenvalue_sum == conic[:2, :2].trace()
+
+    @pytest.mark.parametrize("conic", [ELLIPSE, HYPERBOLA, PARABOLA, CIRCLE])
+    def test_product_is_determinant(self, conic: Conic):
+        eigenvalue_product = focal_eigenvalue(conic) * conjugate_eigenvalue(conic)
+        assert eigenvalue_product == conic[:2, :2].det()
+
+    @pytest.mark.parametrize("conic", [CIRCLE, -CIRCLE])
+    def test_circle(self, conic: Conic):
+        assert conjugate_eigenvalue(conic) == conic[0, 0]

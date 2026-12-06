@@ -3,7 +3,9 @@ from sympy import Abs, Expr, I, Matrix, cos, sign, sin, sqrt
 from lib.conic_direction import (
     ConicNormFactor,
     conjugate_axis_direction,
+    conjugate_eigenvalue,
     focal_axis_direction,
+    focal_eigenvalue,
     hyperbola_sign,
 )
 from lib.math import sqrt_complex
@@ -99,15 +101,9 @@ def conic_center(conic: Conic) -> Matrix:
     return Matrix([x / z, y / z])
 
 
-def _selected_radius(conic: Conic, eigenvalue_selector: Expr) -> Expr:
-    """Returns the conic radius corresponding to the selected eigenvalue.
-
-    `eigenvalue_selector` is an expression evaluating to ±1. When positive, the
-    larger, when negative the smaller conic eigenvalue will be used in the
-    radius formula.
-    """
+def _radius(conic: Conic, eigenvalue: Expr) -> Expr:
+    """Returns the conic radius along the eigenvector of the given eigenvalue."""
     a, b, c, *_ = conic_coefficients(conic)
-    eigenvalue = (a + c + eigenvalue_selector * sqrt((a - c) ** 2 + 4 * b**2)) / 2
     return sqrt(-conic.det() / (eigenvalue * (a * c - b * b)))
 
 
@@ -146,7 +142,7 @@ def primary_radius(conic: Conic) -> Expr:
     *Formula*:
     [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
     """
-    return _selected_radius(conic, ConicNormFactor(conic))
+    return _radius(conic, focal_eigenvalue(conic))
 
 
 def secondary_radius(conic: Conic) -> Expr:
@@ -176,7 +172,7 @@ def secondary_radius(conic: Conic) -> Expr:
     *Formula*:
     [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
     """
-    return _selected_radius(conic, -ConicNormFactor(conic))
+    return _radius(conic, conjugate_eigenvalue(conic))
 
 
 def radius_in_direction(
@@ -296,10 +292,10 @@ def center_directrix_distance(conic: Conic) -> Expr:
     a, b, c, *_ = conic_coefficients(conic)
     s = sqrt((a - c) ** 2 + 4 * b**2)
     return (
-        -2
-        * hyperbola_sign(conic)
+        -hyperbola_sign(conic)
+        * ConicNormFactor(conic)
         * sqrt(Abs(conic.det()))
-        / (sqrt(s) * (ConicNormFactor(conic) * (a + c) + s))
+        / (sqrt(s) * focal_eigenvalue(conic))
     )
 
 
@@ -386,7 +382,7 @@ def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
     # using focal_axis_direction().
     x, y = sqrt_complex(norm_sign * (a - c + 2 * I * b))
     # λ₁: the larger eigenvalue of norm_sign·[[a, b], [b, c]]
-    eigenvalue = (norm_sign * (a + c) + sqrt((a - c) ** 2 + 4 * b**2)) / 2
+    eigenvalue = norm_sign * focal_eigenvalue(conic)
     # The line [λ₁·x, λ₁·y, center_term] passes through the center.
     center_term = norm_sign * (d * x + e * y)
     # Adding the offset moves it to the first focus's side, subtracting it to the

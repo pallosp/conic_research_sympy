@@ -1,7 +1,7 @@
 from sympy import Expr, ImmutableMatrix, acos, sqrt
 
 from lib.central_conic import conic_from_foci_and_radius, shrink_conic_to_zero
-from lib.conic_direction import ConicNormFactor
+from lib.conic_direction import ConicNormFactor, conjugate_eigenvalue
 from lib.distance import point_point_distance
 from lib.matrix import conic_coefficients
 from lib.type_aliases import Conic, FinitePoint
@@ -53,7 +53,7 @@ def asymptote_focal_axis_angle(hyperbola: Conic) -> Expr:
     a, b, c, *_ = conic_coefficients(hyperbola)
     s = sqrt(((a - c) ** 2 + 4 * b**2).factor())
     norm_sign = ConicNormFactor(hyperbola)
-    return acos(sqrt((s - norm_sign * (a + c)) / (2 * s)))
+    return acos(sqrt(-norm_sign * conjugate_eigenvalue(hyperbola) / s))
 
 
 def asymptote_conic(hyperbola: Conic) -> Conic:
