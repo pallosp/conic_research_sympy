@@ -1214,16 +1214,17 @@ Return value by conic type:
   perpendicular lines.
 
 *Identities*:
-- eccentricity = [linear eccentricity](#central_conic.linear_eccentricity) /
-  [primary radius](#central_conic.primary_radius) — for non-degenerate central
+- eccentricity = [linear_eccentricity](#central_conic.linear_eccentricity) /
+  [primary_radius](#central_conic.primary_radius) — for non-degenerate central
   conics
-- eccentricity = [semi-latus rectum](#conic.latus_rectum) /
-  [focal parameter](#conic.focal_parameter) — for non-circular, non-degenerate
+- eccentricity = [latus_rectum](#conic.latus_rectum) / (2 ·
+  [focal_parameter](#conic.focal_parameter)) — for non-circular, non-degenerate
   conics
-- eccentricity = 1 / cos([asymptote angle](#hyperbola.asymptote_focal_axis_angle)) —
-  for hyperbolas
-- eccentricity = [primary radius](#central_conic.primary_radius) /
-  [center-directrix distance](#central_conic.center_directrix_distance) — for
+- eccentricity = 1 /
+  cos([asymptote_focal_axis_angle](#hyperbola.asymptote_focal_axis_angle)) — for
+  hyperbolas
+- eccentricity = [primary_radius](#central_conic.primary_radius) /
+  [center_directrix_distance](#central_conic.center_directrix_distance) — for
   non-degenerate central conics
 
 *Formula*:
@@ -1239,7 +1240,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L193))
+([source](../src/lib/conic.py#L194))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1262,15 +1263,15 @@ Return value by conic type:
 The distances are signed, positive towards the focus. Positive for parabolas.
 
 *Identities*:
-- focal parameter = [latus rectum](#conic.latus_rectum) / (2 ·
+- focal_parameter = [latus_rectum](#conic.latus_rectum) / (2 ·
   [eccentricity](#conic.eccentricity)) — for non-circular conics
-- focal parameter = [secondary radius](#central_conic.secondary_radius)² /
-  [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+- focal_parameter = [secondary_radius](#central_conic.secondary_radius)² /
+  [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
   central conics
-- focal parameter = 2 · [focal length](#conic.focal_length) — for parabolas
-- focal parameter =
-  [center-directrix distance](#central_conic.center_directrix_distance) -
-  [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+- focal_parameter = 2 · [focal_length](#conic.focal_length) — for parabolas
+- focal_parameter =
+  [center_directrix_distance](#central_conic.center_directrix_distance) -
+  [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
   central conics
 
 *Formula*:
@@ -1284,7 +1285,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L241))
+([source](../src/lib/conic.py#L242))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1310,13 +1311,13 @@ vertex. The distances are signed, positive towards the focus. Positive for
 parabolas.
 
 *Identities*:
-- focal length = [focal parameter](#conic.focal_parameter) ·
+- focal_length = [focal_parameter](#conic.focal_parameter) ·
   [eccentricity](#conic.eccentricity) / ([eccentricity](#conic.eccentricity) + 1) —
   for non-circular conics
-- focal length = [primary radius](#central_conic.primary_radius) -
-  [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+- focal_length = [primary_radius](#central_conic.primary_radius) -
+  [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
   central conics
-- focal length = [focal parameter](#conic.focal_parameter) / 2 — for parabolas
+- focal_length = [focal_parameter](#conic.focal_parameter) / 2 — for parabolas
 
 *Formula*:
 [research/conic_properties/focal_length.py](../src/research/conic_properties/focal_length.py)
@@ -1329,7 +1330,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L286))
+([source](../src/lib/conic.py#L287))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1350,10 +1351,10 @@ Return value by conic type:
   that the identities below hold for all non-circular conics.
 
 *Identities*:
-- latus rectum = 2 · [focal parameter](#conic.focal_parameter) ·
+- latus_rectum = 2 · [focal_parameter](#conic.focal_parameter) ·
   [eccentricity](#conic.eccentricity) — for non-circular conics
-- latus rectum = 2 · [secondary radius](#central_conic.secondary_radius)² /
-  [primary radius](#central_conic.primary_radius) — for non-degenerate central
+- latus_rectum = 2 · [secondary_radius](#central_conic.secondary_radius)² /
+  [primary_radius](#central_conic.primary_radius) — for non-degenerate central
   conics
 
 *Formula*:
@@ -1367,7 +1368,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L320))
+([source](../src/lib/conic.py#L321))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1396,7 +1397,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L342))
+([source](../src/lib/conic.py#L343))
 
 Computes the ideal points on a conic section.
 
@@ -1427,7 +1428,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L372))
+([source](../src/lib/conic.py#L373))
 
 Computes the generalized projective center of a conic.
 
@@ -1451,7 +1452,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L390))
+([source](../src/lib/conic.py#L391))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1471,7 +1472,7 @@ relationships.
 def polar_line(conic: Conic, pole_point: Point) -> Line
 ```
 
-([source](../src/lib/conic.py#L404))
+([source](../src/lib/conic.py#L405))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1502,7 +1503,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L430))
+([source](../src/lib/conic.py#L431))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1543,7 +1544,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L464))
+([source](../src/lib/conic.py#L465))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -2374,20 +2375,20 @@ The returned value is:
  - 0 for the other degenerate conics.
 
 *Identities*:
-- primary radius = √([linear eccentricity](#central_conic.linear_eccentricity)² +
-  [secondary radius](#central_conic.secondary_radius)²) — for central conics
-- primary radius = [linear eccentricity](#central_conic.linear_eccentricity) /
+- primary_radius = √([linear_eccentricity](#central_conic.linear_eccentricity)² +
+  [secondary_radius](#central_conic.secondary_radius)²) — for central conics
+- primary_radius = [linear_eccentricity](#central_conic.linear_eccentricity) /
   [eccentricity](#conic.eccentricity) — for non-circular conics
-- primary radius = [linear eccentricity](#central_conic.linear_eccentricity) +
-  [focal length](#conic.focal_length) — for non-degenerate central conics
-- primary radius = 2 · [secondary radius](#central_conic.secondary_radius)² /
-  [latus rectum](#conic.latus_rectum) — for non-degenerate central conics
-- primary radius =
-  √([center-directrix distance](#central_conic.center_directrix_distance) ·
-  [linear eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
+- primary_radius = [linear_eccentricity](#central_conic.linear_eccentricity) +
+  [focal_length](#conic.focal_length) — for non-degenerate central conics
+- primary_radius = 2 · [secondary_radius](#central_conic.secondary_radius)² /
+  [latus_rectum](#conic.latus_rectum) — for non-degenerate central conics
+- primary_radius =
+  √([center_directrix_distance](#central_conic.center_directrix_distance) ·
+  [linear_eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
   non-degenerate central conics
-- primary radius =
-  [center-directrix distance](#central_conic.center_directrix_distance) ·
+- primary_radius =
+  [center_directrix_distance](#central_conic.center_directrix_distance) ·
   [eccentricity](#conic.eccentricity) — for non-circular, non-degenerate central
   conics
 
@@ -2419,13 +2420,13 @@ The returned value is:
  - 0 for the other degenerate conics.
 
 *Identities*:
-- secondary radius = √([primary radius](#central_conic.primary_radius)² -
-  [linear eccentricity](#central_conic.linear_eccentricity)²) — for central conics
-- secondary radius = √([focal parameter](#conic.focal_parameter) ·
-  [linear eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
+- secondary_radius = √([primary_radius](#central_conic.primary_radius)² -
+  [linear_eccentricity](#central_conic.linear_eccentricity)²) — for central conics
+- secondary_radius = √([focal_parameter](#conic.focal_parameter) ·
+  [linear_eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
   non-degenerate central conics
-- secondary radius = √([primary radius](#central_conic.primary_radius) ·
-  [latus rectum](#conic.latus_rectum) / 2) — for non-degenerate central conics
+- secondary_radius = √([primary_radius](#central_conic.primary_radius) ·
+  [latus_rectum](#conic.latus_rectum) / 2) — for non-degenerate central conics
 
 *Formula*:
 [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
@@ -2482,20 +2483,20 @@ Return value by conic type:
 ¹ Real for imaginary ellipses too, as their center and foci are real.
 
 *Identities*:
-- linear eccentricity = √([primary radius](#central_conic.primary_radius)² -
-  [secondary radius](#central_conic.secondary_radius)²) — for central conics
-- linear eccentricity = [primary radius](#central_conic.primary_radius) ·
+- linear_eccentricity = √([primary_radius](#central_conic.primary_radius)² -
+  [secondary_radius](#central_conic.secondary_radius)²) — for central conics
+- linear_eccentricity = [primary_radius](#central_conic.primary_radius) ·
   [eccentricity](#conic.eccentricity)
-- linear eccentricity = [secondary radius](#central_conic.secondary_radius)² /
-  [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
-- linear eccentricity = [primary radius](#central_conic.primary_radius) -
-  [focal length](#conic.focal_length) — for non-degenerate central conics
-- linear eccentricity = [primary radius](#central_conic.primary_radius)² /
-  [center-directrix distance](#central_conic.center_directrix_distance) — for
+- linear_eccentricity = [secondary_radius](#central_conic.secondary_radius)² /
+  [focal_parameter](#conic.focal_parameter) — for non-degenerate central conics
+- linear_eccentricity = [primary_radius](#central_conic.primary_radius) -
+  [focal_length](#conic.focal_length) — for non-degenerate central conics
+- linear_eccentricity = [primary_radius](#central_conic.primary_radius)² /
+  [center_directrix_distance](#central_conic.center_directrix_distance) — for
   non-degenerate central conics
-- linear eccentricity =
-  [center-directrix distance](#central_conic.center_directrix_distance) -
-  [focal parameter](#conic.focal_parameter) — for non-circular, non-degenerate
+- linear_eccentricity =
+  [center_directrix_distance](#central_conic.center_directrix_distance) -
+  [focal_parameter](#conic.focal_parameter) — for non-circular, non-degenerate
   central conics
 
 *Related research*:
@@ -2532,14 +2533,14 @@ Return value by conic type:
 corresponding focus.
 
 *Identities*:
-- center-directrix distance = [primary radius](#central_conic.primary_radius)² /
-  [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+- center_directrix_distance = [primary_radius](#central_conic.primary_radius)² /
+  [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
   central conics
-- center-directrix distance = [primary radius](#central_conic.primary_radius) /
+- center_directrix_distance = [primary_radius](#central_conic.primary_radius) /
   [eccentricity](#conic.eccentricity) — for non-degenerate central conics
-- center-directrix distance =
-  [linear eccentricity](#central_conic.linear_eccentricity) +
-  [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
+- center_directrix_distance =
+  [linear_eccentricity](#central_conic.linear_eccentricity) +
+  [focal_parameter](#conic.focal_parameter) — for non-degenerate central conics
 
 *Formula*:
 [research/conic_properties/center_directrix_distance.py](../src/research/conic_properties/center_directrix_distance.py)
@@ -2971,7 +2972,7 @@ Return values for other conics:
    - conics containing the ideal line: `nan`
 
 *Identities*:
-- asymptote angle = acos(1 / [eccentricity](#conic.eccentricity)) — for hyperbolas
+- asymptote_focal_axis_angle = acos(1 / [eccentricity](#conic.eccentricity))
 
 *Research*:
 [research/conic_properties/asymptote_angle.py](../src/research/conic_properties/asymptote_angle.py)
@@ -3149,8 +3150,8 @@ def parabola_focal_parameter(parabola: Conic) -> Expr
 Computes the parabola's focus-directrix distance.
 
 *Identities*:
-- focal parameter = 2 · [focal length](#parabola.parabola_focal_length) — for
-  parabolas
+- parabola_focal_parameter = 2 ·
+  [parabola_focal_length](#parabola.parabola_focal_length)
 
 *Formula*:
 [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -3169,8 +3170,8 @@ Computes the parabola's focal length, i.e. the distance between its focus
 and vertex. Also known as the periapsis distance.
 
 *Identities*:
-- focal length = [focal parameter](#parabola.parabola_focal_parameter) / 2 — for
-  parabolas
+- parabola_focal_length =
+  [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2
 
 *Proof*: like every point of the parabola, the vertex is equidistant from
 the focus and the directrix. It also lies on the focal axis between them,

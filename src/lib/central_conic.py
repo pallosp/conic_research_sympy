@@ -122,20 +122,20 @@ def primary_radius(conic: Conic) -> Expr:
      - 0 for the other degenerate conics.
 
     *Identities*:
-    - primary radius = √([linear eccentricity](#central_conic.linear_eccentricity)² +
-      [secondary radius](#central_conic.secondary_radius)²) — for central conics
-    - primary radius = [linear eccentricity](#central_conic.linear_eccentricity) /
+    - primary_radius = √([linear_eccentricity](#central_conic.linear_eccentricity)² +
+      [secondary_radius](#central_conic.secondary_radius)²) — for central conics
+    - primary_radius = [linear_eccentricity](#central_conic.linear_eccentricity) /
       [eccentricity](#conic.eccentricity) — for non-circular conics
-    - primary radius = [linear eccentricity](#central_conic.linear_eccentricity) +
-      [focal length](#conic.focal_length) — for non-degenerate central conics
-    - primary radius = 2 · [secondary radius](#central_conic.secondary_radius)² /
-      [latus rectum](#conic.latus_rectum) — for non-degenerate central conics
-    - primary radius =
-      √([center-directrix distance](#central_conic.center_directrix_distance) ·
-      [linear eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
+    - primary_radius = [linear_eccentricity](#central_conic.linear_eccentricity) +
+      [focal_length](#conic.focal_length) — for non-degenerate central conics
+    - primary_radius = 2 · [secondary_radius](#central_conic.secondary_radius)² /
+      [latus_rectum](#conic.latus_rectum) — for non-degenerate central conics
+    - primary_radius =
+      √([center_directrix_distance](#central_conic.center_directrix_distance) ·
+      [linear_eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
       non-degenerate central conics
-    - primary radius =
-      [center-directrix distance](#central_conic.center_directrix_distance) ·
+    - primary_radius =
+      [center_directrix_distance](#central_conic.center_directrix_distance) ·
       [eccentricity](#conic.eccentricity) — for non-circular, non-degenerate central
       conics
 
@@ -161,13 +161,13 @@ def secondary_radius(conic: Conic) -> Expr:
      - 0 for the other degenerate conics.
 
     *Identities*:
-    - secondary radius = √([primary radius](#central_conic.primary_radius)² -
-      [linear eccentricity](#central_conic.linear_eccentricity)²) — for central conics
-    - secondary radius = √([focal parameter](#conic.focal_parameter) ·
-      [linear eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
+    - secondary_radius = √([primary_radius](#central_conic.primary_radius)² -
+      [linear_eccentricity](#central_conic.linear_eccentricity)²) — for central conics
+    - secondary_radius = √([focal_parameter](#conic.focal_parameter) ·
+      [linear_eccentricity](#central_conic.linear_eccentricity)) — for non-circular,
       non-degenerate central conics
-    - secondary radius = √([primary radius](#central_conic.primary_radius) ·
-      [latus rectum](#conic.latus_rectum) / 2) — for non-degenerate central conics
+    - secondary_radius = √([primary_radius](#central_conic.primary_radius) ·
+      [latus_rectum](#conic.latus_rectum) / 2) — for non-degenerate central conics
 
     *Formula*:
     [research/conic_properties/conic_radii.py](../src/research/conic_properties/conic_radii.py)
@@ -231,20 +231,20 @@ def linear_eccentricity(conic: Conic) -> Expr:
     ¹ Real for imaginary ellipses too, as their center and foci are real.
 
     *Identities*:
-    - linear eccentricity = √([primary radius](#central_conic.primary_radius)² -
-      [secondary radius](#central_conic.secondary_radius)²) — for central conics
-    - linear eccentricity = [primary radius](#central_conic.primary_radius) ·
+    - linear_eccentricity = √([primary_radius](#central_conic.primary_radius)² -
+      [secondary_radius](#central_conic.secondary_radius)²) — for central conics
+    - linear_eccentricity = [primary_radius](#central_conic.primary_radius) ·
       [eccentricity](#conic.eccentricity)
-    - linear eccentricity = [secondary radius](#central_conic.secondary_radius)² /
-      [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
-    - linear eccentricity = [primary radius](#central_conic.primary_radius) -
-      [focal length](#conic.focal_length) — for non-degenerate central conics
-    - linear eccentricity = [primary radius](#central_conic.primary_radius)² /
-      [center-directrix distance](#central_conic.center_directrix_distance) — for
+    - linear_eccentricity = [secondary_radius](#central_conic.secondary_radius)² /
+      [focal_parameter](#conic.focal_parameter) — for non-degenerate central conics
+    - linear_eccentricity = [primary_radius](#central_conic.primary_radius) -
+      [focal_length](#conic.focal_length) — for non-degenerate central conics
+    - linear_eccentricity = [primary_radius](#central_conic.primary_radius)² /
+      [center_directrix_distance](#central_conic.center_directrix_distance) — for
       non-degenerate central conics
-    - linear eccentricity =
-      [center-directrix distance](#central_conic.center_directrix_distance) -
-      [focal parameter](#conic.focal_parameter) — for non-circular, non-degenerate
+    - linear_eccentricity =
+      [center_directrix_distance](#central_conic.center_directrix_distance) -
+      [focal_parameter](#conic.focal_parameter) — for non-circular, non-degenerate
       central conics
 
     *Related research*:
@@ -277,14 +277,14 @@ def center_directrix_distance(conic: Conic) -> Expr:
     corresponding focus.
 
     *Identities*:
-    - center-directrix distance = [primary radius](#central_conic.primary_radius)² /
-      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+    - center_directrix_distance = [primary_radius](#central_conic.primary_radius)² /
+      [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
       central conics
-    - center-directrix distance = [primary radius](#central_conic.primary_radius) /
+    - center_directrix_distance = [primary_radius](#central_conic.primary_radius) /
       [eccentricity](#conic.eccentricity) — for non-degenerate central conics
-    - center-directrix distance =
-      [linear eccentricity](#central_conic.linear_eccentricity) +
-      [focal parameter](#conic.focal_parameter) — for non-degenerate central conics
+    - center_directrix_distance =
+      [linear_eccentricity](#central_conic.linear_eccentricity) +
+      [focal_parameter](#conic.focal_parameter) — for non-degenerate central conics
 
     *Formula*:
     [research/conic_properties/center_directrix_distance.py](../src/research/conic_properties/center_directrix_distance.py)

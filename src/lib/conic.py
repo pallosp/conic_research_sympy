@@ -166,16 +166,17 @@ def eccentricity(conic: Conic) -> Expr:
       perpendicular lines.
 
     *Identities*:
-    - eccentricity = [linear eccentricity](#central_conic.linear_eccentricity) /
-      [primary radius](#central_conic.primary_radius) — for non-degenerate central
+    - eccentricity = [linear_eccentricity](#central_conic.linear_eccentricity) /
+      [primary_radius](#central_conic.primary_radius) — for non-degenerate central
       conics
-    - eccentricity = [semi-latus rectum](#conic.latus_rectum) /
-      [focal parameter](#conic.focal_parameter) — for non-circular, non-degenerate
+    - eccentricity = [latus_rectum](#conic.latus_rectum) / (2 ·
+      [focal_parameter](#conic.focal_parameter)) — for non-circular, non-degenerate
       conics
-    - eccentricity = 1 / cos([asymptote angle](#hyperbola.asymptote_focal_axis_angle)) —
-      for hyperbolas
-    - eccentricity = [primary radius](#central_conic.primary_radius) /
-      [center-directrix distance](#central_conic.center_directrix_distance) — for
+    - eccentricity = 1 /
+      cos([asymptote_focal_axis_angle](#hyperbola.asymptote_focal_axis_angle)) — for
+      hyperbolas
+    - eccentricity = [primary_radius](#central_conic.primary_radius) /
+      [center_directrix_distance](#central_conic.center_directrix_distance) — for
       non-degenerate central conics
 
     *Formula*:
@@ -212,15 +213,15 @@ def focal_parameter(conic: Conic) -> Expr:
     The distances are signed, positive towards the focus. Positive for parabolas.
 
     *Identities*:
-    - focal parameter = [latus rectum](#conic.latus_rectum) / (2 ·
+    - focal_parameter = [latus_rectum](#conic.latus_rectum) / (2 ·
       [eccentricity](#conic.eccentricity)) — for non-circular conics
-    - focal parameter = [secondary radius](#central_conic.secondary_radius)² /
-      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+    - focal_parameter = [secondary_radius](#central_conic.secondary_radius)² /
+      [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
       central conics
-    - focal parameter = 2 · [focal length](#conic.focal_length) — for parabolas
-    - focal parameter =
-      [center-directrix distance](#central_conic.center_directrix_distance) -
-      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+    - focal_parameter = 2 · [focal_length](#conic.focal_length) — for parabolas
+    - focal_parameter =
+      [center_directrix_distance](#central_conic.center_directrix_distance) -
+      [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
       central conics
 
     *Formula*:
@@ -263,13 +264,13 @@ def focal_length(conic: Conic) -> Expr:
     parabolas.
 
     *Identities*:
-    - focal length = [focal parameter](#conic.focal_parameter) ·
+    - focal_length = [focal_parameter](#conic.focal_parameter) ·
       [eccentricity](#conic.eccentricity) / ([eccentricity](#conic.eccentricity) + 1) —
       for non-circular conics
-    - focal length = [primary radius](#central_conic.primary_radius) -
-      [linear eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
+    - focal_length = [primary_radius](#central_conic.primary_radius) -
+      [linear_eccentricity](#central_conic.linear_eccentricity) — for non-degenerate
       central conics
-    - focal length = [focal parameter](#conic.focal_parameter) / 2 — for parabolas
+    - focal_length = [focal_parameter](#conic.focal_parameter) / 2 — for parabolas
 
     *Formula*:
     [research/conic_properties/focal_length.py](../src/research/conic_properties/focal_length.py)
@@ -303,10 +304,10 @@ def latus_rectum(conic: Conic) -> Expr:
       that the identities below hold for all non-circular conics.
 
     *Identities*:
-    - latus rectum = 2 · [focal parameter](#conic.focal_parameter) ·
+    - latus_rectum = 2 · [focal_parameter](#conic.focal_parameter) ·
       [eccentricity](#conic.eccentricity) — for non-circular conics
-    - latus rectum = 2 · [secondary radius](#central_conic.secondary_radius)² /
-      [primary radius](#central_conic.primary_radius) — for non-degenerate central
+    - latus_rectum = 2 · [secondary_radius](#central_conic.secondary_radius)² /
+      [primary_radius](#central_conic.primary_radius) — for non-degenerate central
       conics
 
     *Formula*:

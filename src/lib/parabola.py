@@ -143,8 +143,8 @@ def parabola_focal_parameter(parabola: Conic) -> Expr:
     """Computes the parabola's focus-directrix distance.
 
     *Identities*:
-    - focal parameter = 2 · [focal length](#parabola.parabola_focal_length) — for
-      parabolas
+    - parabola_focal_parameter = 2 ·
+      [parabola_focal_length](#parabola.parabola_focal_length)
 
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -158,8 +158,8 @@ def parabola_focal_length(parabola: Conic) -> Expr:
     and vertex. Also known as the periapsis distance.
 
     *Identities*:
-    - focal length = [focal parameter](#parabola.parabola_focal_parameter) / 2 — for
-      parabolas
+    - parabola_focal_length =
+      [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2
 
     *Proof*: like every point of the parabola, the vertex is equidistant from
     the focus and the directrix. It also lies on the focal axis between them,
