@@ -178,6 +178,8 @@ def eccentricity(conic: Conic) -> Expr:
     - eccentricity = [primary_radius](#central_conic.primary_radius) /
       [center_directrix_distance](#central_conic.center_directrix_distance) — for
       non-degenerate central conics
+    - eccentricity² = 1 - [focal_eigenvalue](#conic_direction.focal_eigenvalue) /
+      [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
 
     *Formula*:
     <https://en.wikipedia.org/wiki/Conic_section#Eccentricity_in_terms_of_coefficients><br>

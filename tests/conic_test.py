@@ -55,7 +55,11 @@ from lib.conic_classes import (
     is_point_conic,
     is_rectangular_hyperbola,
 )
-from lib.conic_direction import focal_axis_direction
+from lib.conic_direction import (
+    conjugate_eigenvalue,
+    focal_axis_direction,
+    focal_eigenvalue,
+)
 from lib.degenerate_conic import (
     ZERO_CONIC,
     double_line_conic,
@@ -322,6 +326,13 @@ class TestEccentricity:
     def test_from_center_directrix_distance(self, conic: Conic):
         e = primary_radius(conic) / center_directrix_distance(conic)
         assert eccentricity(conic).equals(e)
+
+    @pytest.mark.parametrize("scale", [1, -2])
+    @pytest.mark.parametrize("conic", sample_conics())
+    def test_from_eigenvalues(self, conic: Conic, scale: int):
+        scaled = conic * scale
+        e2 = 1 - focal_eigenvalue(scaled) / conjugate_eigenvalue(scaled)
+        assert (eccentricity(scaled) ** 2).equals(e2)
 
 
 class TestFocalParameter:

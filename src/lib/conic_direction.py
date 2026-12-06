@@ -271,6 +271,10 @@ def focal_eigenvalue(conic: Conic) -> Expr:
       = a + c
     - focal_eigenvalue · [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
       = a·c - b²
+    - focal_eigenvalue · [ConicNormFactor](#conic_direction.ConicNormFactor)(conic) ≥
+      [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue) ·
+      [ConicNormFactor](#conic_direction.ConicNormFactor)(conic), with equality for
+      circular conics and conics containing the ideal line
     - focal_eigenvalue = [quadratic_form](#matrix.quadratic_form)(conic,
       [focal_axis_direction](#conic_direction.focal_axis_direction) /
       |[focal_axis_direction](#conic_direction.focal_axis_direction)|)<br>
@@ -287,7 +291,8 @@ def conjugate_eigenvalue(conic: Conic) -> Expr:
     """Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
 
     The [conjugate axis direction](#conic_direction.conjugate_axis_direction) is a
-    corresponding eigenvector. The directrices point in this direction too.
+    corresponding eigenvector. The directrices point in this direction too. The other
+    eigenvalue is the [focal eigenvalue](#conic_direction.focal_eigenvalue).
 
     Return value by conic type:
 
@@ -300,10 +305,14 @@ def conjugate_eigenvalue(conic: Conic) -> Expr:
     | circle, imaginary circle | `a = c`                                    |
 
     *Identities*:
-    - [focal_eigenvalue](#conic_direction.focal_eigenvalue) + conjugate_eigenvalue
+    - conjugate_eigenvalue + [focal_eigenvalue](#conic_direction.focal_eigenvalue)
       = a + c
-    - [focal_eigenvalue](#conic_direction.focal_eigenvalue) · conjugate_eigenvalue
+    - conjugate_eigenvalue · [focal_eigenvalue](#conic_direction.focal_eigenvalue)
       = a·c - b²
+    - conjugate_eigenvalue · [ConicNormFactor](#conic_direction.ConicNormFactor)(conic)
+      ≤ [focal_eigenvalue](#conic_direction.focal_eigenvalue) ·
+      [ConicNormFactor](#conic_direction.ConicNormFactor)(conic), with equality for
+      circular conics and conics containing the ideal line
     - conjugate_eigenvalue = [quadratic_form](#matrix.quadratic_form)(conic,
       [conjugate_axis_direction](#conic_direction.conjugate_axis_direction) /
       |[conjugate_axis_direction](#conic_direction.conjugate_axis_direction)|)<br>

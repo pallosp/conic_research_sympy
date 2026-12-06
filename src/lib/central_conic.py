@@ -381,14 +381,15 @@ def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
     # [x, y] points in the focal axis direction. Its length matters, therefore not
     # using focal_axis_direction().
     x, y = sqrt_complex(norm_sign * (a - c + 2 * I * b))
-    # λ₁: the larger eigenvalue of norm_sign·[[a, b], [b, c]]
+    # λ: the larger eigenvalue of norm_sign·[[a, b], [b, c]] (see the identities of
+    # focal_eigenvalue)
     eigenvalue = norm_sign * focal_eigenvalue(conic)
-    # The line [λ₁·x, λ₁·y, center_term] passes through the center.
+    # The line [λ·x, λ·y, center_term] passes through the center.
     center_term = norm_sign * (d * x + e * y)
     # Adding the offset moves it to the first focus's side, subtracting it to the
     # second's (beyond the center for imaginary ellipses).
     offset = sign(a * c - b * b) * sqrt(Abs(conic.det()))
-    # The normals are ∓λ₁²·[x, y], pointing in the focus-to-center direction, so
+    # The normals are ∓λ²·[x, y], pointing in the focus-to-center direction, so
     # that the signed distances match center_directrix_distance and focal_parameter.
     return (
         -eigenvalue * Matrix([eigenvalue * x, eigenvalue * y, center_term + offset]),

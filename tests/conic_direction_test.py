@@ -19,6 +19,7 @@ from sympy.abc import x, y
 from lib.central_conic import conic_from_foci_and_radius, shrink_conic_to_zero
 from lib.circle import UNIT_CIRCLE, circle
 from lib.conic import conic_from_focus_and_directrix, conic_from_poly
+from lib.conic_classes import is_circular
 from lib.conic_direction import (
     ConicNormFactor,
     conjugate_axis_direction,
@@ -29,6 +30,7 @@ from lib.conic_direction import (
 )
 from lib.degenerate_conic import ZERO_CONIC, line_pair_conic, point_conic
 from lib.ellipse import ellipse
+from lib.incidence import conic_contains_line
 from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS, angle_bisector
 from lib.matrix import (
     conic_matrix,
@@ -49,6 +51,7 @@ from tests.sample_conics import (
     PARALLEL_LINES,
     POINT_CONIC,
     ZERO_RADIUS_CIRCLE,
+    sample_conics,
 )
 from tests.utils import are_projective_sets_equal
 
@@ -413,6 +416,18 @@ class TestConjugateEigenvalue:
     def test_product_is_determinant(self, conic: Conic):
         eigenvalue_product = focal_eigenvalue(conic) * conjugate_eigenvalue(conic)
         assert eigenvalue_product == conic[:2, :2].det()
+
+    @pytest.mark.parametrize("scale", [1, -2])
+    @pytest.mark.parametrize("conic", sample_conics())
+    def test_normalized_order(self, conic: Conic, scale: int):
+        scaled = conic * scale
+        norm_sign = ConicNormFactor(scaled)
+        focal = focal_eigenvalue(scaled) * norm_sign
+        conjugate = conjugate_eigenvalue(scaled) * norm_sign
+        if is_circular(conic) or conic_contains_line(conic, IDEAL_LINE):
+            assert focal == conjugate
+        else:
+            assert focal > conjugate
 
     @pytest.mark.parametrize("conic", [CIRCLE, -CIRCLE])
     def test_circle(self, conic: Conic):
