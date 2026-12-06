@@ -1,7 +1,8 @@
 import pytest
-from sympy import Expr, I, Piecewise, S, Symbol, im, re
+from sympy import Abs, Expr, I, Matrix, Piecewise, S, Symbol, im, re
 
 from lib.math import sqrt_complex
+from lib.matrix import outer_product_root
 
 
 class TestSqrtComplex:
@@ -12,6 +13,7 @@ class TestSqrtComplex:
         (S(-4), 2 * I),
         (3 + 4 * I, 2 + I),
         (3 - 4 * I, 2 - I),
+        (-3 - 4 * I, 1 - 2 * I),
     )
 
     @pytest.mark.parametrize(("z", "root"), SQUARE_ROOTS)
@@ -27,3 +29,11 @@ class TestSqrtComplex:
         assert y.has(Piecewise)
         assert x.subs(z, z_value) == re(root)
         assert y.subs(z, z_value) == im(root)
+
+    @pytest.mark.parametrize("z", [z for z, _ in SQUARE_ROOTS])
+    def test_outer_product_root_identity(self, z: Expr):
+        root = Matrix(sqrt_complex(z))
+        x, y = z.as_real_imag()
+        outer_square = Matrix([[Abs(z) + x, y], [y, Abs(z) - x]]) / 2
+        assert outer_square == root * root.T
+        assert outer_product_root(outer_square) == root

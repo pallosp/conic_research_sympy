@@ -299,6 +299,10 @@ Unlike `sqrt(z).as_real_imag()`, which goes through `atan2(im(z), re(z))`,
 it doesn't become `nan` when `z` is substituted with 0 later.
 See https://github.com/sympy/sympy/issues/29000 for more details.
 
+*Identities*:
+- sqrt_complex(z) = [outer_product_root](#matrix.outer_product_root)([[|z| +
+  re(z), im(z)], [im(z), |z| - re(z)]] / 2)
+
 <a id="matrix"></a>
 
 # matrix
