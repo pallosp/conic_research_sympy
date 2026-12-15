@@ -72,6 +72,7 @@
   * [focal\_length](#conic.focal_length)
   * [latus\_rectum](#conic.latus_rectum)
   * [focal\_axis](#conic.focal_axis)
+  * [conjugate\_axis](#conic.conjugate_axis)
   * [ideal\_points](#conic.ideal_points)
   * [projective\_conic\_center](#conic.projective_conic_center)
   * [pole\_point](#conic.pole_point)
@@ -1389,6 +1390,41 @@ Properties:
 - The focal axis of parallel line pairs is their center line; that of
   double lines is the line itself.
 
+<a id="conic.conjugate_axis"></a>
+
+#### conjugate\_axis
+
+```python
+def conjugate_axis(conic: Conic) -> Line
+```
+
+([source](../src/lib/conic.py#L345))
+
+Returns the axis of symmetry through the conic's [generalized center point](
+#conic.projective_conic_center), perpendicular to the focal axis.
+
+It's the [polar line](#conic.polar_line) of the ideal point representing the
+[focal axis direction](#conic_direction.focal_axis_direction).
+
+Result by conic type:
+
+| conic                              | result                           |
+|------------------------------------|----------------------------------|
+| real/imaginary ellipse, not circle | through the center, ⊥ focal axis |
+| hyperbola                          | through the center, ⊥ focal axis |
+| parabola                           | ideal line                       |
+| real/imaginary/zero-radius circle  | `[0, 0, 0]ᵀ`                     |
+| other finite point conic ¹         | through the point, ⊥ focal axis  |
+| crossing lines                     | angle bisector ²                 |
+| other degenerate conic             | `[0, 0, 0]ᵀ`                     |
+
+¹ Point conics constructed by
+[shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
+preserve the conjugate axis of the original real or imaginary ellipse.<br>
+² [angle_bisector](#line.angle_bisector)(l₁, -l₂) for
+[line_pair_conic](#degenerate_conic.line_pair_conic)(l₁, l₂). The
+[focal axis](#conic.focal_axis) is the other angle bisector.
+
 <a id="conic.ideal_points"></a>
 
 #### ideal\_points
@@ -1399,7 +1435,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L345))
+([source](../src/lib/conic.py#L374))
 
 Computes the ideal points on a conic section.
 
@@ -1430,7 +1466,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L375))
+([source](../src/lib/conic.py#L404))
 
 Computes the generalized projective center of a conic.
 
@@ -1454,7 +1490,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L393))
+([source](../src/lib/conic.py#L422))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1474,7 +1510,7 @@ relationships.
 def polar_line(conic: Conic, pole_point: Point) -> Line
 ```
 
-([source](../src/lib/conic.py#L407))
+([source](../src/lib/conic.py#L436))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1505,7 +1541,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L433))
+([source](../src/lib/conic.py#L462))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1546,7 +1582,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L467))
+([source](../src/lib/conic.py#L496))
 
 Computes the two tangent lines of a conic through a point.
 

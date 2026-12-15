@@ -342,6 +342,35 @@ def focal_axis(conic: Conic) -> Line:
     return polar_line(conic, (-y, x, 0))
 
 
+def conjugate_axis(conic: Conic) -> Line:
+    """Returns the axis of symmetry through the conic's [generalized center point](
+    #conic.projective_conic_center), perpendicular to the focal axis.
+
+    It's the [polar line](#conic.polar_line) of the ideal point representing the
+    [focal axis direction](#conic_direction.focal_axis_direction).
+
+    Result by conic type:
+
+    | conic                              | result                           |
+    |------------------------------------|----------------------------------|
+    | real/imaginary ellipse, not circle | through the center, ⊥ focal axis |
+    | hyperbola                          | through the center, ⊥ focal axis |
+    | parabola                           | ideal line                       |
+    | real/imaginary/zero-radius circle  | `[0, 0, 0]ᵀ`                     |
+    | other finite point conic ¹         | through the point, ⊥ focal axis  |
+    | crossing lines                     | angle bisector ²                 |
+    | other degenerate conic             | `[0, 0, 0]ᵀ`                     |
+
+    ¹ Point conics constructed by
+    [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
+    preserve the conjugate axis of the original real or imaginary ellipse.<br>
+    ² [angle_bisector](#line.angle_bisector)(l₁, -l₂) for
+    [line_pair_conic](#degenerate_conic.line_pair_conic)(l₁, l₂). The
+    [focal axis](#conic.focal_axis) is the other angle bisector.
+    """
+    return polar_line(conic, focal_axis_direction(conic))
+
+
 def ideal_points(
     conic: Conic,
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]:

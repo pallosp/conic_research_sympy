@@ -34,6 +34,7 @@ from lib.conic import (
     conic_from_focus_and_directrix,
     conic_from_poly,
     conic_through_points,
+    conjugate_axis,
     eccentricity,
     focal_axis,
     focal_length,
@@ -91,6 +92,12 @@ from lib.type_aliases import Conic
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
+    DOUBLE_LINE,
+    ELLIPSE,
+    HYPERBOLA,
+    IDEAL_POINT_CONIC,
+    IMAGINARY_ELLIPSE,
+    LINE_AND_IDEAL_LINE,
     PARABOLA,
     PARALLEL_LINES,
     POINT_CONIC,
@@ -606,6 +613,60 @@ class TestFocalAxis:
         expected = line_through_point((6, 5), direction=r1_direction)
         assert is_nonzero_multiple(focal_axis(point), expected)
         assert is_nonzero_multiple(focal_axis(-point), expected)
+
+
+class TestConjugateAxis:
+    def test_symbolic_circle(self):
+        symbolic_circle = circle(symbols("x y"), r=Symbol("r"))
+        assert conjugate_axis(symbolic_circle).is_zero_matrix
+
+    def test_ellipse(self):
+        rotated_ellipse = ellipse((6, 5), 4, 3, r1_direction=(2, 1))
+        expected = line_through_point((6, 5), direction=(-1, 2))
+        assert is_nonzero_multiple(conjugate_axis(rotated_ellipse), expected)
+
+    def test_hyperbola(self):
+        rotated_hyperbola = ellipse((6, 5), 4, 3 * I, r1_direction=(2, 1))
+        expected = line_through_point((6, 5), direction=(-1, 2))
+        assert is_nonzero_multiple(conjugate_axis(rotated_hyperbola), expected)
+
+    def test_parabola(self):
+        assert is_nonzero_multiple(conjugate_axis(PARABOLA), IDEAL_LINE)
+
+    @pytest.mark.parametrize(
+        "conic",
+        [ELLIPSE, HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA, POINT_CONIC, CROSSING_LINES],
+    )
+    def test_intersects_focal_axis_at_center(self, conic: Conic):
+        intersection = line_x_line(focal_axis(conic), conjugate_axis(conic))
+        assert is_nonzero_multiple(intersection, projective_conic_center(conic))
+
+    def test_point_conic(self):
+        rotated_ellipse = ellipse((6, 5), 4, 3, r1_direction=(2, 1))
+        point = shrink_conic_to_zero(rotated_ellipse)
+        expected = conjugate_axis(rotated_ellipse)
+        assert is_nonzero_multiple(conjugate_axis(point), expected)
+        assert is_nonzero_multiple(conjugate_axis(-point), expected)
+
+    def test_line_pair(self):
+        # Normal vectors of integer length keep the conjugate axis rational.
+        line1 = Matrix([3, 4, 5])
+        line2 = Matrix([5, 12, 6])
+        assert is_nonzero_multiple(
+            conjugate_axis(line_pair_conic(line1, line2)),
+            angle_bisector(line1, -line2),
+        )
+
+    def test_parallel_lines(self):
+        assert conjugate_axis(PARALLEL_LINES).is_zero_matrix
+        assert conjugate_axis(-PARALLEL_LINES).is_zero_matrix
+        assert conjugate_axis(DOUBLE_LINE).is_zero_matrix
+
+    def test_ideal_point_conic(self):
+        assert conjugate_axis(IDEAL_POINT_CONIC).is_zero_matrix
+
+    def test_conic_containing_ideal_line(self):
+        assert conjugate_axis(LINE_AND_IDEAL_LINE).is_zero_matrix
 
 
 class TestIdealPoints:
