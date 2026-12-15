@@ -2219,6 +2219,12 @@ Properties:
 - The focal axis of parallel line pairs and double lines is parallel to
   the lines.
 
+*Identities*:
+- x² : y² : x·y = ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - c)
+  : ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - a) : b<br>
+  where [x, y, 0]ᵀ = focal_axis_direction(conic)
+  ([proof](../src/research/conic_properties/focal_axis_direction_squares.py))
+
 *Formula*:
 [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
 
@@ -2233,7 +2239,7 @@ Properties:
 def conjugate_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L228))
+([source](../src/lib/conic_direction.py#L234))
 
 Returns the ideal point representing the direction of a conic's conjugate axis.
 
@@ -2260,7 +2266,7 @@ Properties:
 def focal_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L252))
+([source](../src/lib/conic_direction.py#L258))
 
 Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
 
@@ -2302,7 +2308,7 @@ Return value by conic type:
 def conjugate_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L290))
+([source](../src/lib/conic_direction.py#L296))
 
 Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
 

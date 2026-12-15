@@ -213,6 +213,12 @@ def focal_axis_direction(conic: Conic) -> PointVector:
     - The focal axis of parallel line pairs and double lines is parallel to
       the lines.
 
+    *Identities*:
+    - x² : y² : x·y = ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - c)
+      : ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - a) : b<br>
+      where [x, y, 0]ᵀ = focal_axis_direction(conic)
+      ([proof](../src/research/conic_properties/focal_axis_direction_squares.py))
+
     *Formula*:
     [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
 
