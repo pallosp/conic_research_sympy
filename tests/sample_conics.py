@@ -22,7 +22,7 @@ from sympy import I, Matrix
 from lib.central_conic import shrink_conic_to_zero
 from lib.circle import circle
 from lib.conic import conic_from_focus_and_directrix
-from lib.degenerate_conic import line_pair_conic, point_conic
+from lib.degenerate_conic import double_line_conic, line_pair_conic, point_conic
 from lib.ellipse import ellipse
 from lib.line import IDEAL_LINE
 from lib.point import ideal_point
@@ -39,10 +39,12 @@ CIRCLE = circle((1, 2), r=3)
 IMAGINARY_CIRCLE = circle((1, 2), r=3 * I)
 ZERO_RADIUS_CIRCLE = circle((1, 2), r=0)
 POINT_CONIC = shrink_conic_to_zero(ELLIPSE)
-CROSSING_LINES = line_pair_conic(Matrix([1, 2, 3]), Matrix([4, -5, 6]))
-PARALLEL_LINES = line_pair_conic(Matrix([1, 2, 3]), Matrix([1, 2, -4]))
-IDEAL_POINT_CONIC = point_conic(ideal_point(1, 2))
-LINE_AND_IDEAL_LINE = line_pair_conic(Matrix([1, 2, 3]), IDEAL_LINE)
+# Line normals and directions are Pythagorean (lengths 5, 13) to avoid radicals.
+CROSSING_LINES = line_pair_conic(Matrix([3, 4, 5]), Matrix([5, -12, 6]))
+PARALLEL_LINES = line_pair_conic(Matrix([3, 4, 5]), Matrix([3, 4, -6]))
+DOUBLE_LINE = double_line_conic(Matrix([3, 4, 5]))
+IDEAL_POINT_CONIC = point_conic(ideal_point(3, 4))
+LINE_AND_IDEAL_LINE = line_pair_conic(Matrix([3, 4, 5]), IDEAL_LINE)
 
 # (id, conic, central, degenerate, circular)
 _SAMPLES = [
@@ -56,6 +58,7 @@ _SAMPLES = [
     ("zero-radius circle", ZERO_RADIUS_CIRCLE, True, True, True),
     ("crossing lines", CROSSING_LINES, True, True, False),
     ("parallel lines", PARALLEL_LINES, False, True, False),
+    ("double line", DOUBLE_LINE, False, True, False),
     ("ideal point conic", IDEAL_POINT_CONIC, False, True, False),
     ("line and ideal line", LINE_AND_IDEAL_LINE, False, True, False),
 ]
