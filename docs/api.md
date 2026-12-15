@@ -2223,7 +2223,7 @@ Properties:
 - x² : y² : x·y = ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - c)
   : ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - a) : b<br>
   where [x, y, 0]ᵀ = focal_axis_direction(conic)
-  ([proof](../src/research/conic_properties/focal_axis_direction_squares.py))
+  ([proof](../src/research/conic_properties/axis_direction_eigenvalue_identities.py))
 
 *Formula*:
 [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
