@@ -214,8 +214,13 @@ def focal_axis_direction(conic: Conic) -> PointVector:
       the lines.
 
     *Identities*:
-    - x² : y² : x·y = ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - c)
-      : ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - a) : b<br>
+    - x² : y² : x·y<br>
+      &emsp;= ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - c)
+      : ([focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic) - a) :
+      b<br>
+      &emsp;= (a - [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)(conic))
+      : (c - [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)(conic)) :
+      b<br>
       where [x, y, 0]ᵀ = focal_axis_direction(conic)
       ([proof](../src/research/conic_properties/axis_direction_eigenvalue_identities.py))
 
@@ -248,6 +253,17 @@ def conjugate_axis_direction(conic: Conic) -> PointVector:
     - Line pair conics constructed by
       [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
       have no such property.
+
+    *Identities*:
+    - x² : y² : x·y<br>
+      &emsp;= ([conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)(conic) - c)
+      : ([conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)(conic) - a) :
+      b<br>
+      &emsp;= (a - [focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic))
+      : (c - [focal_eigenvalue](#conic_direction.focal_eigenvalue)(conic)) :
+      b<br>
+      where [x, y, 0]ᵀ = conjugate_axis_direction(conic)
+      ([proof](../src/research/conic_properties/axis_direction_eigenvalue_identities.py))
     """
     a, b, c, *_ = conic_coefficients(conic)
     norm_sign = ConicNormFactor(conic)
