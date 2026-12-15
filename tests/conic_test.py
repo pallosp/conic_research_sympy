@@ -23,6 +23,8 @@ from sympy.abc import x, y
 
 from lib.central_conic import (
     center_directrix_distance,
+    central_conic_directrices,
+    central_conic_foci,
     conic_from_center_and_points,
     linear_eccentricity,
     primary_radius,
@@ -35,6 +37,7 @@ from lib.conic import (
     conic_from_poly,
     conic_through_points,
     conjugate_axis,
+    directrix_pair_conic,
     eccentricity,
     focal_axis,
     focal_length,
@@ -67,6 +70,7 @@ from lib.degenerate_conic import (
     extract_point,
     line_pair_conic,
     point_conic,
+    split_to_lines,
 )
 from lib.distance import point_line_distance
 from lib.ellipse import ellipse
@@ -85,8 +89,10 @@ from lib.line import (
 from lib.matrix import (
     conic_matrix,
     is_nonzero_multiple,
+    is_real_matrix,
     quadratic_form,
 )
+from lib.parabola import parabola_directrix
 from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
 from lib.type_aliases import Conic
 from tests.sample_conics import (
@@ -96,6 +102,7 @@ from tests.sample_conics import (
     ELLIPSE,
     HYPERBOLA,
     IDEAL_POINT_CONIC,
+    IMAGINARY_CIRCLE,
     IMAGINARY_ELLIPSE,
     LINE_AND_IDEAL_LINE,
     PARABOLA,
@@ -667,6 +674,54 @@ class TestConjugateAxis:
 
     def test_conic_containing_ideal_line(self):
         assert conjugate_axis(LINE_AND_IDEAL_LINE).is_zero_matrix
+
+
+class TestDirectrixPairConic:
+    @pytest.mark.parametrize("conic", [ELLIPSE, HYPERBOLA, IMAGINARY_ELLIPSE])
+    def test_polars_of_foci(self, conic: Conic):
+        focus1, focus2 = central_conic_foci(conic)
+        polars = line_pair_conic(polar_line(conic, focus1), polar_line(conic, focus2))
+        assert is_nonzero_multiple(directrix_pair_conic(conic), polars)
+
+    @pytest.mark.parametrize("conic", sample_conics(central=True))
+    def test_central_conic_directrices(self, conic: Conic):
+        directrices = line_pair_conic(*central_conic_directrices(conic))
+        assert is_nonzero_multiple(directrix_pair_conic(conic), directrices)
+
+    def test_imaginary_ellipse_real_directrices(self):
+        directrix1, directrix2 = split_to_lines(directrix_pair_conic(IMAGINARY_ELLIPSE))
+        assert is_explicit_matrix(directrix1)
+        assert is_explicit_matrix(directrix2)
+        assert is_real_matrix(directrix1) is True
+        assert is_real_matrix(directrix2) is True
+
+    def test_parabola(self):
+        expected = line_pair_conic(parabola_directrix(PARABOLA), IDEAL_LINE)
+        assert is_nonzero_multiple(directrix_pair_conic(PARABOLA), expected)
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            CIRCLE,
+            IMAGINARY_CIRCLE,
+            PARALLEL_LINES,
+            IDEAL_POINT_CONIC,
+            LINE_AND_IDEAL_LINE,
+        ],
+    )
+    def test_double_ideal_line(self, conic: Conic):
+        expected = double_line_conic(IDEAL_LINE)
+        assert is_nonzero_multiple(directrix_pair_conic(conic), expected)
+
+    @pytest.mark.parametrize("scale", [1, -1])
+    @pytest.mark.parametrize("conic", [POINT_CONIC, CROSSING_LINES])
+    def test_double_conjugate_axis(self, conic: Conic, scale: int):
+        expected = double_line_conic(conjugate_axis(scale * conic))
+        assert is_nonzero_multiple(directrix_pair_conic(scale * conic), expected)
+
+    @pytest.mark.parametrize("conic", [ZERO_RADIUS_CIRCLE, DOUBLE_LINE, ZERO_CONIC])
+    def test_zero_matrix(self, conic: Conic):
+        assert directrix_pair_conic(conic).is_zero_matrix
 
 
 class TestIdealPoints:

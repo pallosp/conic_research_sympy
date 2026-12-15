@@ -7,6 +7,7 @@ from sympy import (
     Rational,
     Symbol,
     abc,
+    diag,
     sqrt,
 )
 
@@ -369,6 +370,37 @@ def conjugate_axis(conic: Conic) -> Line:
     [focal axis](#conic.focal_axis) is the other angle bisector.
     """
     return polar_line(conic, focal_axis_direction(conic))
+
+
+def directrix_pair_conic(conic: Conic) -> Conic:
+    """Computes the line pair conic formed by the directrices of a conic.
+
+    For non-degenerate conics, each directrix is the [polar](#conic.polar_line) of its
+    focus. By
+    [Plücker's definition](https://en.wikipedia.org/wiki/Focus_(geometry)#Generalizations),
+    the foci are where the tangents through the circular points meet, so a circle's
+    center is a double focus. A parabola's second focus is its ideal point, as a
+    limiting case. Both points have the ideal line as their polar.
+
+    Result by conic type:
+
+    | conic                                        | result                 |
+    |----------------------------------------------|------------------------|
+    | real/imaginary ellipse, not circle           | two real directrices   |
+    | hyperbola                                    | two real directrices   |
+    | parabola                                     | directrix ∪ ideal line |
+    | non-circular finite point conic              | 2x conjugate axis      |
+    | crossing lines                               | 2x conjugate axis      |
+    | circle, imaginary circle                     | 2x ideal line          |
+    | parallel lines                               | 2x ideal line          |
+    | ideal point conic                            | 2x ideal line          |
+    | finite ∪ ideal line                          | 2x ideal line          |
+    | zero-radius circle, double line, zero matrix | zero matrix            |
+
+    *Research*:
+    [research/conic_properties/directrix_pair_conic.py](../src/research/conic_properties/directrix_pair_conic.py)
+    """
+    return conic * diag(1, 1, 0) * conic - conjugate_eigenvalue(conic) * conic
 
 
 def ideal_points(
