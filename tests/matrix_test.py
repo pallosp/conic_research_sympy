@@ -238,6 +238,14 @@ class TestSkewMatrix:
         )
         assert skew.subs(v, Matrix([1, 2, 3])) == skew_matrix(Matrix([1, 2, 3]))
 
+    def test_scaled_matrix_expr(self):
+        k = Symbol("k")
+        v = MatrixSymbol("v", 3, 1)
+        u = Matrix([1, 2, 3])
+        # SymPy's stubs type MatrixExpr * Expr as Expr (fix upstream).
+        skew = skew_matrix(k * v).subs(v, u)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
+        assert skew.as_explicit() == skew_matrix(k * u)
+
     def test_invalid_shape(self):
         with pytest.raises(ShapeError, match="3D column vector"):
             skew_matrix(Matrix([1, 2]))

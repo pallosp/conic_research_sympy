@@ -284,7 +284,7 @@ class SkewMatrix(MatrixFunction):
         if i == j:
             return S.Zero
         # Same layout as Matrix.hat()
-        element = self.matrix[int(3 - i - j)]
+        element = self.matrix[int(3 - i - j), 0]
         return element if (i - j) % 3 == 1 else -element
 
 
