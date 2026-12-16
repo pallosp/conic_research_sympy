@@ -2108,7 +2108,7 @@ Since `C` is symmetric, these cross products are the columns of `adj(C)`.
 class ConicNormFactor(DefinedFunction)
 ```
 
-([source](../src/lib/conic_direction.py#L22))
+([source](../src/lib/conic_direction.py#L24))
 
 Computes a normalization factor (±1) for a conic matrix `C`.
 
@@ -2180,7 +2180,7 @@ def __new__(cls,
             evaluate: bool | None = None) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L86))
+([source](../src/lib/conic_direction.py#L88))
 
 Creates the factor, simplifying the polynomials with `simplifier`.
 
@@ -2192,7 +2192,7 @@ Creates the factor, simplifying the polynomials with `simplifier`.
 def doit(**hints: object) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L123))
+([source](../src/lib/conic_direction.py#L127))
 
 Retries the evaluation, simplifying with the `simplifier` hint.
 
@@ -2204,7 +2204,7 @@ Retries the evaluation, simplifying with the `simplifier` hint.
 def hyperbola_sign(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L169))
+([source](../src/lib/conic_direction.py#L173))
 
 Returns -1 for conics with `b² > a·c`, 1 otherwise.
 
@@ -2231,7 +2231,7 @@ an unsigned focal parameter would need a minus sign for hyperbolas.
 def focal_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L191))
+([source](../src/lib/conic_direction.py#L195))
 
 Returns the ideal point representing the direction of a conic's focal axis.
 
@@ -2282,7 +2282,7 @@ Properties:
 def conjugate_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L239))
+([source](../src/lib/conic_direction.py#L243))
 
 Returns the ideal point representing the direction of a conic's conjugate axis.
 
@@ -2320,7 +2320,7 @@ Properties:
 def focal_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L274))
+([source](../src/lib/conic_direction.py#L278))
 
 Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
 
@@ -2362,7 +2362,7 @@ Return value by conic type:
 def conjugate_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L312))
+([source](../src/lib/conic_direction.py#L316))
 
 Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
 

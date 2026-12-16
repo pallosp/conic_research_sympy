@@ -4,6 +4,8 @@ from sympy import (
     Expr,
     I,
     Integer,
+    MatrixBase,
+    MatrixExpr,
     Piecewise,
     S,
     sign,
@@ -95,7 +97,9 @@ class ConicNormFactor(DefinedFunction):
         # `simplifier`, so the evaluation happens here.
         if evaluate is None:
             evaluate = global_parameters.evaluate
-        if not evaluate:
+        # SymPy may rebuild the function with a substituted non-matrix argument,
+        # e.g. a Dummy in solve() or decompogen().
+        if not evaluate or not isinstance(conic, MatrixBase | MatrixExpr):
             return super().__new__(cls, conic, evaluate=False)
 
         det = simplifier(conic.det())

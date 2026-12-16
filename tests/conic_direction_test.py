@@ -11,6 +11,7 @@ from sympy import (
     factor,
     pi,
     sign,
+    solve,
     sqrt,
     symbols,
 )
@@ -148,6 +149,14 @@ class TestConicNormFactor:
     def test_undecidable(self):
         conic = conic_matrix(*symbols("a:f", real=True))
         assert isinstance(ConicNormFactor(conic), ConicNormFactor)
+
+    def test_solve_does_not_crash(self):
+        # solve() replaces the matrix with a scalar Dummy (subclass of Symbol),
+        # and calls ConicNormFactor with it.
+        k = Symbol("k", real=True)
+        factor = ConicNormFactor(Matrix.diag(1, 1, k))
+        # The factor is ±1, so only k - 1 can be 0.
+        assert solve(factor * (k - 1), k) == [1]
 
     def test_function_properties(self):
         conic = conic_matrix(*symbols("a:f", real=True))
