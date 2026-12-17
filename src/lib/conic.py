@@ -1,6 +1,7 @@
 from sympy import (
     Abs,
     Expr,
+    KroneckerDelta,
     Matrix,
     MatrixExpr,
     Poly,
@@ -8,6 +9,7 @@ from sympy import (
     Symbol,
     abc,
     diag,
+    sign,
     sqrt,
 )
 
@@ -19,6 +21,7 @@ from lib.conic_direction import (
 )
 from lib.matrix import (
     conic_coefficients,
+    outer_product_root,
     pivot_column_and_row,
     quadratic_form,
     skew_matrix,
@@ -401,6 +404,88 @@ def directrix_pair_conic(conic: Conic) -> Conic:
     [research/conic_properties/directrix_pair_conic.py](../src/research/conic_properties/directrix_pair_conic.py)
     """
     return conic * diag(1, 1, 0) * conic - conjugate_eigenvalue(conic) * conic
+
+
+def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]:
+    """Computes the directrices of a conic.
+
+    For central conics, the `n`th directrix belongs to the `n`th focus returned by
+    [central_conic_foci](#central_conic.central_conic_foci), so the first directrix
+    belongs to the focus in the
+    [focal axis direction](#conic_direction.focal_axis_direction) from the center. For
+    non-degenerate conics, each directrix is its focus's
+    [polar line](#conic.polar_line) up to scale.
+
+    A parabola's directrices are its [directrix](#parabola.parabola_directrix) and the
+    ideal line, the polar of its ideal point. Use
+    [parabola_directrix](#parabola.parabola_directrix) for the finite directrix alone.
+
+    Result by conic type:
+
+    | conic                                    | result                              |
+    |------------------------------------------|-------------------------------------|
+    | hyperbola, ellipse (not circle)          | two real directrices in focus order |
+    | imaginary ellipse (not circle)           | two real directrices in focus order |
+    | parabola                                 | directrix, ideal line in any order  |
+    | circle, imaginary circle                 | 2x ideal line                       |
+    | zero-radius circle                       | 2x `[0, 0, 0]ᵀ`                     |
+    | other finite point conic, crossing lines | 2x conjugate axis                   |
+    | parallel lines, ideal point conic        | 2x ideal line                       |
+    | finite ∪ ideal line                      | 2x ideal line                       |
+    | double line, zero matrix                 | 2x `[0, 0, 0]ᵀ`                     |
+
+    For symbolic conics the lines may be unevaluated `MatrixExpr`s, like for
+    [split_to_lines](#degenerate_conic.split_to_lines). For central conics,
+    [central_conic_directrices](#central_conic.central_conic_directrices) always
+    returns explicit matrices.
+
+    *Sign*: each directrix's [normal vector](#line.line_normal) points in the
+    direction from its focus to the center. Hence an ellipse lies on the
+    [positive side](#distance.point_line_distance) of both directrices, each
+    hyperbola branch on the negative side of its own directrix, and a parabola on
+    the positive side of its directrix, like for
+    [parabola_directrix](#parabola.parabola_directrix). The orientation of ideal
+    lines and coinciding directrices is unspecified.
+
+    *Identities* for all central conics:
+    - [point_line_distance](#distance.point_line_distance)(center, directrixᵢ) =
+      [center_directrix_distance](#central_conic.center_directrix_distance)(conic)
+    - [point_line_distance](#distance.point_line_distance)(focusᵢ, directrixᵢ) =
+      [focal_parameter](#conic.focal_parameter)(conic)
+
+    *Algorithm*: splits [directrix_pair_conic](#conic.directrix_pair_conic) like
+    [split_to_lines](#degenerate_conic.split_to_lines), but chooses the sign of the
+    lines' intersection point to put them in the order above, then orients them.
+    Like there, the only branches are the pivot selections.
+
+    *Formula*:
+    [research/conic_properties/directrix_pair_conic.py](../src/research/conic_properties/directrix_pair_conic.py)
+    """
+    # For central conics, [x, y] points from the center to the first focus.
+    x, y, _ = focal_axis_direction(conic)
+
+    directrix_pair = directrix_pair_conic(conic)
+    # The directrices' intersection up to sign, see split_to_lines.
+    q = outer_product_root(-directrix_pair.adjugate())
+    # The sign of q sets the order of the lines. Make q a positive multiple of
+    # [-y, x, 0].
+    q *= sign(x * q[1] - y * q[0])
+    # Flip it for hyperbolas, whose directrix pair conic has a negative scale.
+    q *= hyperbola_sign(conic)
+    # SymPy's stubs type q (the result of Matrix *= Expr) as Expr (fix upstream).
+    line1, line2 = pivot_column_and_row(directrix_pair - skew_matrix(q))  # pyright: ignore[reportCallIssue, reportArgumentType]
+
+    def sign_or_one(real_value: Expr) -> Expr:
+        return sign(real_value) + KroneckerDelta(real_value, 0)
+
+    # Flip the lines whose normals point against the focus-to-center directions,
+    # -[x, y] for line1 and [x, y] for line2. Ideal lines have zero normals; keep
+    # them as they are.
+    # SymPy's stubs type MatrixExpr * Expr as Expr (fix upstream).
+    return (  # pyright: ignore[reportReturnType]
+        line1 * sign_or_one(-(line1[0] * x + line1[1] * y)),
+        line2 * sign_or_one(line2[0] * x + line2[1] * y),
+    )
 
 
 def ideal_points(

@@ -23,9 +23,13 @@ from sympy.abc import x, y
 
 from lib.central_conic import (
     center_directrix_distance,
+    central_conic_covertices,
     central_conic_directrices,
     central_conic_foci,
+    central_conic_vertices,
+    conic_center,
     conic_from_center_and_points,
+    conic_from_foci_and_radius,
     linear_eccentricity,
     primary_radius,
     secondary_radius,
@@ -37,6 +41,7 @@ from lib.conic import (
     conic_from_poly,
     conic_through_points,
     conjugate_axis,
+    directrices,
     directrix_pair_conic,
     eccentricity,
     focal_axis,
@@ -81,21 +86,24 @@ from lib.line import (
     IDEAL_LINE,
     X_AXIS,
     Y_AXIS,
+    ZERO_LINE,
     angle_bisector,
     horizontal_line,
     line_between,
     line_through_point,
     perpendicular_line,
+    vertical_line,
 )
 from lib.matrix import (
     conic_matrix,
     is_nonzero_multiple,
+    is_positive_multiple,
     is_real_matrix,
     quadratic_form,
 )
 from lib.parabola import parabola_directrix
 from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
-from lib.type_aliases import Conic
+from lib.type_aliases import Conic, Line, Scalar
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
@@ -682,6 +690,156 @@ class TestConjugateAxis:
 
     def test_conic_containing_ideal_line(self):
         assert conjugate_axis(LINE_AND_IDEAL_LINE).is_zero_matrix
+
+
+def focal_conic_case(
+    focus1: tuple[int, int],
+    focus2: tuple[int, int],
+    radius: Scalar,
+    scale: int,
+    id_: str,
+):
+    """Builds a test case from `conic_from_foci_and_radius`, scaled by `scale`."""
+    conic = conic_from_foci_and_radius(focus1, focus2, radius) * scale
+    return pytest.param(conic, id=id_)
+
+
+class TestDirectrices:
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            focal_conic_case((1, 2), (4, -2), 5, -2, "ellipse, slope < 0"),
+            focal_conic_case((-3, 2), (5, 2), 5, 1, "horizontal ellipse"),
+            focal_conic_case((1, -2), (1, 6), 5, -2, "vertical ellipse"),
+            *sample_conics(central=True),
+        ],
+    )
+    def test_directrix_of_each_focus(self, conic: Conic):
+        """The signed distances of each directrix from the center and its focus
+        are the center-directrix distance and the focal parameter.
+
+        This holds for circles (`zoo`), point conics and crossing lines (0), and
+        the zero-radius circle (`nan`) too.
+        """
+        center = conic_center(conic)
+        foci = central_conic_foci(conic)
+        lines = directrices(conic)
+        for f, d in zip(foci, lines, strict=True):
+            assert point_line_distance(center, d) == center_directrix_distance(conic)
+            assert point_line_distance(f, d) == focal_parameter(conic)
+
+    @pytest.mark.parametrize("conic", [ELLIPSE, HYPERBOLA, IMAGINARY_ELLIPSE])
+    def test_polars_of_foci(self, conic: Conic):
+        focus1, focus2 = central_conic_foci(conic)
+        directrix1, directrix2 = directrices(conic)
+        assert is_nonzero_multiple(directrix1, polar_line(conic, focus1))
+        assert is_nonzero_multiple(directrix2, polar_line(conic, focus2))
+
+    def test_symbolic_center(self):
+        cx, cy = symbols("cx cy", real=True)
+        r1, r2 = 5, 3
+        c = sqrt(r1**2 - r2**2)
+        directrix1, directrix2 = directrices(ellipse((cx, cy), r1, r2))
+        assert is_nonzero_multiple(directrix1, vertical_line(cx + r1**2 / c))
+        assert is_nonzero_multiple(directrix2, vertical_line(cx - r1**2 / c))
+
+    def test_imaginary_ellipse_directrices_are_real(self):
+        directrix1, directrix2 = directrices(IMAGINARY_ELLIPSE)
+        assert is_real_matrix(directrix1) is True
+        assert is_real_matrix(directrix2) is True
+
+    @pytest.mark.parametrize("scale", [1, -1])
+    @pytest.mark.parametrize("conic", [FINITE_POINT_CONIC, CROSSING_LINES])
+    def test_double_conjugate_axis(self, conic: Conic, scale: int):
+        expected = conjugate_axis(scale * conic)
+        directrix1, directrix2 = directrices(scale * conic)
+        assert is_nonzero_multiple(directrix1, expected)
+        assert is_nonzero_multiple(directrix2, expected)
+
+    def test_ellipse_on_positive_side(self):
+        points = [
+            *central_conic_vertices(ELLIPSE),
+            *central_conic_covertices(ELLIPSE),
+        ]
+        directrix1, directrix2 = directrices(ELLIPSE)
+        for point in points:
+            assert point_line_distance(point, directrix1).is_positive
+            assert point_line_distance(point, directrix2).is_positive
+
+    def test_hyperbola_branches(self):
+        vertex1, vertex2 = central_conic_vertices(HYPERBOLA)
+        directrix1, directrix2 = directrices(HYPERBOLA)
+        assert point_line_distance(vertex1, directrix1).is_negative
+        assert point_line_distance(vertex2, directrix1).is_positive
+        assert point_line_distance(vertex2, directrix2).is_negative
+        assert point_line_distance(vertex1, directrix2).is_positive
+
+    @pytest.mark.parametrize(
+        ("focus", "directrix"),
+        [
+            ((1, 2), horizontal_line(4)),  # opens downward
+            ((1, 2), horizontal_line(0)),  # opens upward
+            ((1, 2), vertical_line(3)),  # opens to the left
+            ((1, 2), vertical_line(0)),  # opens to the right
+            ((1, 2), Matrix([3, 4, 5])),
+            ((1, 2), Matrix([4, -3, 5])),
+            ((-1, -2), Matrix([3, 4, -5])),
+            ((-1, -2), Matrix([4, -3, -5])),
+        ],
+    )
+    def test_parabola(self, focus: tuple[int, int], directrix: Line):
+        parabola = conic_from_focus_and_directrix(focus, directrix, 1)
+        directrix1, directrix2 = directrices(parabola)
+        # The order is unspecified.
+        if is_nonzero_multiple(directrix1, IDEAL_LINE):
+            directrix1, directrix2 = directrix2, directrix1
+        assert is_positive_multiple(directrix1, parabola_directrix(parabola))
+        assert is_nonzero_multiple(directrix2, IDEAL_LINE)
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            CIRCLE,
+            IMAGINARY_CIRCLE,
+            PARALLEL_LINES,
+            IDEAL_POINT_CONIC,
+            LINE_AND_IDEAL_LINE,
+        ],
+    )
+    def test_double_ideal_line_directrix(self, conic: Conic):
+        directrix1, directrix2 = directrices(conic)
+        assert is_nonzero_multiple(directrix1, IDEAL_LINE)
+        assert is_nonzero_multiple(directrix2, IDEAL_LINE)
+
+    @pytest.mark.parametrize("conic", [ELLIPSE, HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA])
+    def test_symbolic_scale(self, conic: Conic):
+        # The scale may be 0, so the lines stay unevaluated.
+        scale = Symbol("k", real=True)
+        lines = directrices(scale * conic)
+        assert not is_explicit_matrix(lines[0])
+        assert not is_explicit_matrix(lines[1])
+
+        negative_scale = -2
+        directrix1, directrix2 = (
+            line.subs(scale, negative_scale).doit() for line in lines
+        )
+        assert is_explicit_matrix(directrix1)
+        assert is_explicit_matrix(directrix2)
+        expected1, expected2 = directrices(conic)
+        assert is_positive_multiple(directrix1, expected1)
+        assert is_positive_multiple(directrix2, expected2)
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            ZERO_RADIUS_CIRCLE,
+            DOUBLE_FINITE_LINE,
+            DOUBLE_IDEAL_LINE,
+            ZERO_CONIC,
+        ],
+    )
+    def test_zero_lines(self, conic: Conic):
+        assert directrices(conic) == (ZERO_LINE, ZERO_LINE)
 
 
 class TestDirectrixPairConic:

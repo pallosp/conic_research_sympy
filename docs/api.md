@@ -74,6 +74,7 @@
   * [focal\_axis](#conic.focal_axis)
   * [conjugate\_axis](#conic.conjugate_axis)
   * [directrix\_pair\_conic](#conic.directrix_pair_conic)
+  * [directrices](#conic.directrices)
   * [ideal\_points](#conic.ideal_points)
   * [projective\_conic\_center](#conic.projective_conic_center)
   * [pole\_point](#conic.pole_point)
@@ -1094,7 +1095,7 @@ def conic_from_poly(poly: Expr | Poly,
                     y: Symbol = abc.y) -> Conic
 ```
 
-([source](../src/lib/conic.py#L30))
+([source](../src/lib/conic.py#L33))
 
 Constructs a conic matrix from a two-variable quadratic polynomial.
 
@@ -1116,7 +1117,7 @@ def conic_through_points(p1: Point, p2: Point, p3: Point, p4: Point,
                          p5: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L57))
+([source](../src/lib/conic.py#L60))
 
 Computes the conic that goes through the given points.
 
@@ -1136,7 +1137,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L83))
+([source](../src/lib/conic.py#L86))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1184,7 +1185,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L132))
+([source](../src/lib/conic.py#L135))
 
 Computes the eccentricity of a conic section.
 
@@ -1251,7 +1252,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L197))
+([source](../src/lib/conic.py#L200))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1296,7 +1297,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L245))
+([source](../src/lib/conic.py#L248))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1341,7 +1342,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L290))
+([source](../src/lib/conic.py#L293))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1379,7 +1380,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L324))
+([source](../src/lib/conic.py#L327))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1406,7 +1407,7 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L346))
+([source](../src/lib/conic.py#L349))
 
 Returns the axis of symmetry through the conic's [generalized center point](
 #conic.projective_conic_center), perpendicular to the focal axis.
@@ -1441,7 +1442,7 @@ preserve the conjugate axis of the original real or imaginary ellipse.<br>
 def directrix_pair_conic(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/conic.py#L375))
+([source](../src/lib/conic.py#L378))
 
 Computes the line pair conic formed by the directrices of a conic.
 
@@ -1470,6 +1471,70 @@ Result by conic type:
 *Research*:
 [research/conic_properties/directrix_pair_conic.py](../src/research/conic_properties/directrix_pair_conic.py)
 
+<a id="conic.directrices"></a>
+
+#### directrices
+
+```python
+def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
+```
+
+([source](../src/lib/conic.py#L409))
+
+Computes the directrices of a conic.
+
+For central conics, the `n`th directrix belongs to the `n`th focus returned by
+[central_conic_foci](#central_conic.central_conic_foci), so the first directrix
+belongs to the focus in the
+[focal axis direction](#conic_direction.focal_axis_direction) from the center. For
+non-degenerate conics, each directrix is its focus's
+[polar line](#conic.polar_line) up to scale.
+
+A parabola's directrices are its [directrix](#parabola.parabola_directrix) and the
+ideal line, the polar of its ideal point. Use
+[parabola_directrix](#parabola.parabola_directrix) for the finite directrix alone.
+
+Result by conic type:
+
+| conic                                    | result                              |
+|------------------------------------------|-------------------------------------|
+| hyperbola, ellipse (not circle)          | two real directrices in focus order |
+| imaginary ellipse (not circle)           | two real directrices in focus order |
+| parabola                                 | directrix, ideal line in any order  |
+| circle, imaginary circle                 | 2x ideal line                       |
+| zero-radius circle                       | 2x `[0, 0, 0]ᵀ`                     |
+| other finite point conic, crossing lines | 2x conjugate axis                   |
+| parallel lines, ideal point conic        | 2x ideal line                       |
+| finite ∪ ideal line                      | 2x ideal line                       |
+| double line, zero matrix                 | 2x `[0, 0, 0]ᵀ`                     |
+
+For symbolic conics the lines may be unevaluated `MatrixExpr`s, like for
+[split_to_lines](#degenerate_conic.split_to_lines). For central conics,
+[central_conic_directrices](#central_conic.central_conic_directrices) always
+returns explicit matrices.
+
+*Sign*: each directrix's [normal vector](#line.line_normal) points in the
+direction from its focus to the center. Hence an ellipse lies on the
+[positive side](#distance.point_line_distance) of both directrices, each
+hyperbola branch on the negative side of its own directrix, and a parabola on
+the positive side of its directrix, like for
+[parabola_directrix](#parabola.parabola_directrix). The orientation of ideal
+lines and coinciding directrices is unspecified.
+
+*Identities* for all central conics:
+- [point_line_distance](#distance.point_line_distance)(center, directrixᵢ) =
+  [center_directrix_distance](#central_conic.center_directrix_distance)(conic)
+- [point_line_distance](#distance.point_line_distance)(focusᵢ, directrixᵢ) =
+  [focal_parameter](#conic.focal_parameter)(conic)
+
+*Algorithm*: splits [directrix_pair_conic](#conic.directrix_pair_conic) like
+[split_to_lines](#degenerate_conic.split_to_lines), but chooses the sign of the
+lines' intersection point to put them in the order above, then orients them.
+Like there, the only branches are the pivot selections.
+
+*Formula*:
+[research/conic_properties/directrix_pair_conic.py](../src/research/conic_properties/directrix_pair_conic.py)
+
 <a id="conic.ideal_points"></a>
 
 #### ideal\_points
@@ -1480,7 +1545,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L406))
+([source](../src/lib/conic.py#L491))
 
 Computes the ideal points on a conic section.
 
@@ -1511,7 +1576,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L436))
+([source](../src/lib/conic.py#L521))
 
 Computes the generalized projective center of a conic.
 
@@ -1535,7 +1600,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L454))
+([source](../src/lib/conic.py#L539))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1555,7 +1620,7 @@ relationships.
 def polar_line(conic: Conic, pole_point: Point) -> Line
 ```
 
-([source](../src/lib/conic.py#L468))
+([source](../src/lib/conic.py#L553))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1586,7 +1651,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L494))
+([source](../src/lib/conic.py#L579))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1627,7 +1692,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L528))
+([source](../src/lib/conic.py#L613))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -2728,7 +2793,8 @@ The `i`th directrix belongs to the `i`th focus returned by
 conics, it's the focus's [polar line](#conic.polar_line) up to scale.
 
 This function is only meaningful for central conics. For parabolas, use
-[parabola_directrix](#parabola.parabola_directrix) instead.
+[parabola_directrix](#parabola.parabola_directrix) instead, or
+[directrices](#conic.directrices) for any conic.
 
 Result by conic type:
 
@@ -2744,15 +2810,14 @@ Result by conic type:
 *Sign*: each directrix's [normal vector](#line.line_normal) points in the
 direction from its focus to the center. Hence an ellipse lies on the
 [positive side](#distance.point_line_distance) of both directrices, and each
-hyperbola branch on the negative side of its own directrix.
+hyperbola branch on the negative side of its own directrix. The orientation of
+coinciding directrices is unspecified.
 
-*Identities* for all central conics, where `C` is the
-[center](#central_conic.conic_center), and `Fᵢ` and `Dᵢ` are the `i`th focus and
-directrix:
-- [point_line_distance](#distance.point_line_distance)(C, Dᵢ) =
-  [center_directrix_distance](#central_conic.center_directrix_distance)
-- [point_line_distance](#distance.point_line_distance)(Fᵢ, Dᵢ) =
-  [focal_parameter](#conic.focal_parameter)
+*Identities* for all central conics:
+- [point_line_distance](#distance.point_line_distance)(center, directrixᵢ) =
+  [center_directrix_distance](#central_conic.center_directrix_distance)(conic)
+- [point_line_distance](#distance.point_line_distance)(focusᵢ, directrixᵢ) =
+  [focal_parameter](#conic.focal_parameter)(conic)
 
 *Formula*:
 [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)

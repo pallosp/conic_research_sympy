@@ -347,7 +347,8 @@ def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
     conics, it's the focus's [polar line](#conic.polar_line) up to scale.
 
     This function is only meaningful for central conics. For parabolas, use
-    [parabola_directrix](#parabola.parabola_directrix) instead.
+    [parabola_directrix](#parabola.parabola_directrix) instead, or
+    [directrices](#conic.directrices) for any conic.
 
     Result by conic type:
 
@@ -363,15 +364,14 @@ def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
     *Sign*: each directrix's [normal vector](#line.line_normal) points in the
     direction from its focus to the center. Hence an ellipse lies on the
     [positive side](#distance.point_line_distance) of both directrices, and each
-    hyperbola branch on the negative side of its own directrix.
+    hyperbola branch on the negative side of its own directrix. The orientation of
+    coinciding directrices is unspecified.
 
-    *Identities* for all central conics, where `C` is the
-    [center](#central_conic.conic_center), and `Fᵢ` and `Dᵢ` are the `i`th focus and
-    directrix:
-    - [point_line_distance](#distance.point_line_distance)(C, Dᵢ) =
-      [center_directrix_distance](#central_conic.center_directrix_distance)
-    - [point_line_distance](#distance.point_line_distance)(Fᵢ, Dᵢ) =
-      [focal_parameter](#conic.focal_parameter)
+    *Identities* for all central conics:
+    - [point_line_distance](#distance.point_line_distance)(center, directrixᵢ) =
+      [center_directrix_distance](#central_conic.center_directrix_distance)(conic)
+    - [point_line_distance](#distance.point_line_distance)(focusᵢ, directrixᵢ) =
+      [focal_parameter](#conic.focal_parameter)(conic)
 
     *Formula*:
     [research/conic_properties/focus_directrix_eccentricity.py](../src/research/conic_properties/focus_directrix_eccentricity.py)
