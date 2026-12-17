@@ -1,4 +1,4 @@
-from sympy import Expr, sqrt
+from sympy import Expr, Matrix, MatrixBase, MatrixExpr, sqrt
 
 from lib.line import are_parallel
 from lib.point import point_to_vec3, point_to_xy
@@ -20,7 +20,7 @@ def point_point_distance(
     return sqrt((x2 * z1 - x1 * z2) ** 2 + (y2 * z1 - y1 * z2) ** 2) / (z1 * z2)
 
 
-def point_line_distance(point: FinitePoint, line: Line) -> Expr:
+def point_line_distance(point: FinitePoint, line: Line | MatrixExpr) -> Expr:
     """Computes the signed distance between a point and a projective line.
 
     *Sign*: positive on the side the line's [normal vector](#line.line_normal)
@@ -31,6 +31,8 @@ def point_line_distance(point: FinitePoint, line: Line) -> Expr:
        infinity)
      - the distance between ideal points and any line is `nan`
     """
+    if not isinstance(line, MatrixBase):
+        line = Matrix(line)
     x, y = point_to_xy(point)
     a, b, c = line.flat()
     return (a * x + b * y + c) / sqrt(a * a + b * b)

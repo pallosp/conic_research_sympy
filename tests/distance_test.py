@@ -1,5 +1,5 @@
 import pytest
-from sympy import Matrix, Rational, nan, symbols
+from sympy import Matrix, MatrixSymbol, Rational, nan, sqrt, symbols
 
 from lib.distance import (
     parallel_line_distance,
@@ -14,7 +14,7 @@ from lib.line import (
     line_through_point,
     vertical_line,
 )
-from lib.point import ideal_point
+from lib.point import ORIGIN, ideal_point
 
 
 class TestPointPointDistance:
@@ -52,6 +52,12 @@ class TestPointLineDistance:
 
     def test_ideal_point_ideal_line(self):
         assert point_line_distance(ideal_point(1, 2), IDEAL_LINE) == nan
+
+    def test_matrix_expression(self):
+        line = MatrixSymbol("l", 3, 1)
+        assert point_line_distance(ORIGIN, line) == line[2] / sqrt(
+            line[0] ** 2 + line[1] ** 2
+        )
 
 
 class TestParallelLineDistance:

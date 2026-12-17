@@ -3519,7 +3519,7 @@ Special cases:
 #### point\_line\_distance
 
 ```python
-def point_line_distance(point: FinitePoint, line: Line) -> Expr
+def point_line_distance(point: FinitePoint, line: Line | MatrixExpr) -> Expr
 ```
 
 ([source](../src/lib/distance.py#L23))
@@ -3542,7 +3542,7 @@ Special cases:
 def parallel_line_distance(line1: Line, line2: Line) -> Expr
 ```
 
-([source](../src/lib/distance.py#L39))
+([source](../src/lib/distance.py#L41))
 
 Computes the signed distance between two parallel lines.
 
