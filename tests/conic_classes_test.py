@@ -22,7 +22,13 @@ from lib.conic_classes import (
     is_point_conic,
     is_rectangular_hyperbola,
 )
-from lib.degenerate_conic import ZERO_CONIC, line_pair_conic, point_conic
+from lib.degenerate_conic import (
+    DOUBLE_IDEAL_LINE,
+    ZERO_CONIC,
+    double_line_conic,
+    line_pair_conic,
+    point_conic,
+)
 from lib.ellipse import ellipse, ellipse_from_foci_and_point
 from lib.hyperbola import UNIT_HYPERBOLA
 from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS
@@ -31,12 +37,13 @@ from lib.point import ORIGIN
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
+    DOUBLE_FINITE_LINE,
     ELLIPSE,
+    FINITE_POINT_CONIC,
     HYPERBOLA,
     IMAGINARY_ELLIPSE,
     PARABOLA,
     PARALLEL_LINES,
-    POINT_CONIC,
     ZERO_RADIUS_CIRCLE,
 )
 
@@ -196,7 +203,7 @@ class TestIsEllipse:
         assert is_ellipse(IMAGINARY_UNIT_CIRCLE) is False
         assert is_ellipse(-IMAGINARY_UNIT_CIRCLE) is False
         assert is_ellipse(ZERO_RADIUS_CIRCLE) is False
-        assert is_ellipse(POINT_CONIC) is False
+        assert is_ellipse(FINITE_POINT_CONIC) is False
 
     def test_undecidable(self):
         assert is_ellipse(conic_matrix(*symbols("a:f"))) is None
@@ -232,8 +239,7 @@ class TestIsCircle:
         imaginary_circle = circle((x, y), r=Symbol("r", positive=True) * I)
         assert is_circle(imaginary_circle) is False
 
-        double_ideal_line = line_pair_conic(IDEAL_LINE, IDEAL_LINE)
-        assert is_circle(double_ideal_line) is False
+        assert is_circle(DOUBLE_IDEAL_LINE) is False
 
     def test_symbolic_ellipse(self):
         x, y = symbols("x y", real=True)
@@ -360,11 +366,12 @@ class TestIsCircular:
         assert is_circular(ZERO_RADIUS_CIRCLE) is True
         assert is_circular(ELLIPSE) is False
         assert is_circular(HYPERBOLA) is False
-        assert is_circular(POINT_CONIC) is False
+        assert is_circular(FINITE_POINT_CONIC) is False
         assert is_circular(CROSSING_LINES) is False
-        assert is_circular(line_pair_conic(X_AXIS, X_AXIS)) is False
+        assert is_circular(double_line_conic(X_AXIS)) is False
+        assert is_circular(DOUBLE_FINITE_LINE) is False
         assert is_circular(line_pair_conic(IDEAL_LINE, X_AXIS)) is False
-        assert is_circular(line_pair_conic(IDEAL_LINE, IDEAL_LINE)) is False
+        assert is_circular(DOUBLE_IDEAL_LINE) is False
 
     def test_symbolic_ideal_point_conic(self):
         ideal_point_conic = point_conic([*symbols("x y", positive=True), 0])
@@ -393,9 +400,9 @@ class TestIsLinePair:
     def test_numeric(self):
         assert is_line_pair(CROSSING_LINES) is True
         assert is_line_pair(PARALLEL_LINES) is True
-        assert is_line_pair(line_pair_conic(X_AXIS, X_AXIS)) is True
+        assert is_line_pair(DOUBLE_FINITE_LINE) is True
         assert is_line_pair(line_pair_conic(X_AXIS, IDEAL_LINE)) is True
-        assert is_line_pair(line_pair_conic(IDEAL_LINE, IDEAL_LINE)) is True
+        assert is_line_pair(DOUBLE_IDEAL_LINE) is True
         assert is_line_pair(conic_from_poly(x * x - y * y)) is True
         assert is_line_pair(HYPERBOLA) is False
         assert is_line_pair(conic_from_poly(x * y - 1)) is False
@@ -425,8 +432,8 @@ class TestIsLinePair:
 
 class TestIsDoubleLine:
     def test_numeric(self):
-        assert is_double_line(line_pair_conic(X_AXIS, X_AXIS)) is True
-        assert is_double_line(line_pair_conic(IDEAL_LINE, IDEAL_LINE)) is True
+        assert is_double_line(DOUBLE_FINITE_LINE) is True
+        assert is_double_line(DOUBLE_IDEAL_LINE) is True
         assert is_double_line(CROSSING_LINES) is False
         assert is_double_line(PARALLEL_LINES) is False
         assert is_double_line(line_pair_conic(X_AXIS, IDEAL_LINE)) is False
@@ -514,7 +521,7 @@ class TestIsIdealPointConic:
         assert is_ideal_point_conic(PARALLEL_LINES) is False
         assert is_ideal_point_conic(conic_from_poly(y * y)) is False
         assert is_ideal_point_conic(CIRCLE) is False
-        assert is_ideal_point_conic(POINT_CONIC) is False
+        assert is_ideal_point_conic(FINITE_POINT_CONIC) is False
         assert is_ideal_point_conic(ZERO_CONIC) is False
 
     def test_zero_radius_circle(self):

@@ -14,6 +14,10 @@ from lib.type_aliases import Conic, Line, Point, PointVector
 #: The zero matrix. Every point satisfies its equation.
 ZERO_CONIC: ImmutableMatrix = ImmutableMatrix.zeros(3, 3)
 
+#: The ideal line taken twice, with equation `z² = 0`.
+#: It contains no finite points.
+DOUBLE_IDEAL_LINE: ImmutableMatrix = ImmutableMatrix.diag(0, 0, 1)
+
 
 def line_pair_conic(line1: Line, line2: Line) -> Conic:
     """Constructs a degenerate conic consisting of two lines.

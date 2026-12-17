@@ -1,19 +1,13 @@
 """Sample conics, one per conic type, for tests where only the type matters.
 
-Use them for type-level facts (e.g. a parabola's eccentricity is 1) and for the
-identities between conic properties. A sample's type is its name plus the
-central, degenerate and circular flags below. Never assert anything that depends
-on the particular instance, such as a center, a radius, or whether a hyperbola
-is rectangular: changing a sample conic must not break any test. Construct such
-conics in the test.
+A sample's type is its name, its central, degenerate and circular flags, and a
+real matrix. Assert only type-level facts and identities, never instance values
+like a center, a radius, or whether a hyperbola is rectangular: changing a
+sample must not break any test.
+`sample_conics()` selects samples by flags for `pytest.mark.parametrize`.
 
-`sample_conics()` selects the ones matching the conditions of an identity, for
-`pytest.mark.parametrize`.
-
-The conics are in general position (off the origin, not axis-aligned), so that
-the tests don't pass by coincidence. Their properties are small integers or
-rationals (or imaginary multiples of them), which keeps the identity checks
-fast and exact.
+The samples are in general position (off the origin, not axis-aligned) and have
+small rational properties (or imaginary multiples), for fast, exact checks.
 """
 
 import pytest
@@ -38,11 +32,11 @@ PARABOLA = conic_from_focus_and_directrix((1, 2), Matrix([3, 4, 5]), 1)
 CIRCLE = circle((1, 2), r=3)
 IMAGINARY_CIRCLE = circle((1, 2), r=3 * I)
 ZERO_RADIUS_CIRCLE = circle((1, 2), r=0)
-POINT_CONIC = shrink_conic_to_zero(ELLIPSE)
+FINITE_POINT_CONIC = shrink_conic_to_zero(ELLIPSE)
 # Line normals and directions are Pythagorean (lengths 5, 13) to avoid radicals.
 CROSSING_LINES = line_pair_conic(Matrix([3, 4, 5]), Matrix([5, -12, 6]))
 PARALLEL_LINES = line_pair_conic(Matrix([3, 4, 5]), Matrix([3, 4, -6]))
-DOUBLE_LINE = double_line_conic(Matrix([3, 4, 5]))
+DOUBLE_FINITE_LINE = double_line_conic(Matrix([3, 4, 5]))
 IDEAL_POINT_CONIC = point_conic(ideal_point(3, 4))
 LINE_AND_IDEAL_LINE = line_pair_conic(Matrix([3, 4, 5]), IDEAL_LINE)
 
@@ -54,11 +48,11 @@ _SAMPLES = [
     ("parabola", PARABOLA, False, False, False),
     ("circle", CIRCLE, True, False, True),
     ("imaginary circle", IMAGINARY_CIRCLE, True, False, True),
-    ("point conic", POINT_CONIC, True, True, False),
+    ("finite point conic", FINITE_POINT_CONIC, True, True, False),
     ("zero-radius circle", ZERO_RADIUS_CIRCLE, True, True, True),
     ("crossing lines", CROSSING_LINES, True, True, False),
     ("parallel lines", PARALLEL_LINES, False, True, False),
-    ("double line", DOUBLE_LINE, False, True, False),
+    ("double finite line", DOUBLE_FINITE_LINE, False, True, False),
     ("ideal point conic", IDEAL_POINT_CONIC, False, True, False),
     ("line and ideal line", LINE_AND_IDEAL_LINE, False, True, False),
 ]

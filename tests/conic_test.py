@@ -65,6 +65,7 @@ from lib.conic_direction import (
     focal_eigenvalue,
 )
 from lib.degenerate_conic import (
+    DOUBLE_IDEAL_LINE,
     ZERO_CONIC,
     double_line_conic,
     extract_point,
@@ -98,8 +99,9 @@ from lib.type_aliases import Conic
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
-    DOUBLE_LINE,
+    DOUBLE_FINITE_LINE,
     ELLIPSE,
+    FINITE_POINT_CONIC,
     HYPERBOLA,
     IDEAL_POINT_CONIC,
     IMAGINARY_CIRCLE,
@@ -107,7 +109,6 @@ from tests.sample_conics import (
     LINE_AND_IDEAL_LINE,
     PARABOLA,
     PARALLEL_LINES,
-    POINT_CONIC,
     ZERO_RADIUS_CIRCLE,
     sample_conics,
 )
@@ -229,10 +230,10 @@ class TestConicFromFocusAndDirectrix:
         assert conic == ZERO_CONIC
 
         conic = conic_from_focus_and_directrix(focus, IDEAL_LINE, 2)
-        assert is_nonzero_multiple(conic, double_line_conic(IDEAL_LINE))
+        assert is_nonzero_multiple(conic, DOUBLE_IDEAL_LINE)
 
         conic = conic_from_focus_and_directrix(focus, IDEAL_LINE, 2 * I)
-        assert is_nonzero_multiple(conic, double_line_conic(IDEAL_LINE))
+        assert is_nonzero_multiple(conic, DOUBLE_IDEAL_LINE)
 
     def test_ideal_focus(self):
         focus = ideal_point(1, 1)
@@ -323,8 +324,8 @@ class TestEccentricity:
         assert eccentricity(-PARALLEL_LINES) == 1
 
     def test_double_line(self):
-        assert eccentricity(double_line_conic(X_AXIS)) == 1
-        assert eccentricity(-double_line_conic(X_AXIS)) == 1
+        assert eccentricity(DOUBLE_FINITE_LINE) == 1
+        assert eccentricity(-DOUBLE_FINITE_LINE) == 1
 
     @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
     def test_from_linear_eccentricity(self, conic: Conic):
@@ -382,7 +383,7 @@ class TestFocalParameter:
         assert focal_parameter(IMAGINARY_UNIT_CIRCLE) == zoo
 
     def test_degenerate_conic(self):
-        assert focal_parameter(POINT_CONIC) == 0
+        assert focal_parameter(FINITE_POINT_CONIC) == 0
         assert focal_parameter(point_conic((2, 1, 0))) == 0
         assert focal_parameter(CROSSING_LINES) == 0
         assert focal_parameter(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
@@ -441,14 +442,14 @@ class TestFocalLength:
         assert focal_length(IMAGINARY_UNIT_CIRCLE) == I
 
     def test_point_conic(self):
-        assert focal_length(POINT_CONIC) == 0
+        assert focal_length(FINITE_POINT_CONIC) == 0
         assert focal_length(point_conic((2, 1, 0))) == 0
         assert focal_length(ZERO_RADIUS_CIRCLE) == 0
 
     def test_line_pair_conic(self):
         assert focal_length(CROSSING_LINES) == 0
         assert focal_length(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
-        assert focal_length(double_line_conic(IDEAL_LINE)) == nan
+        assert focal_length(DOUBLE_IDEAL_LINE) == nan
 
     @pytest.mark.parametrize("conic", sample_conics(circular=False))
     def test_from_focal_parameter(self, conic: Conic):
@@ -522,7 +523,7 @@ class TestLatusRectum:
         assert latus_rectum(IMAGINARY_UNIT_CIRCLE) == 2 * I
 
     def test_point_conic(self):
-        assert latus_rectum(POINT_CONIC) == 0
+        assert latus_rectum(FINITE_POINT_CONIC) == 0
         assert latus_rectum(point_conic((2, 1, 0))) == 0
         assert latus_rectum(ZERO_RADIUS_CIRCLE) == 0
 
@@ -533,11 +534,11 @@ class TestLatusRectum:
         assert latus_rectum(PARALLEL_LINES) == 0
 
     def test_double_line(self):
-        assert latus_rectum(double_line_conic(Matrix([1, 2, 3]))) == 0
+        assert latus_rectum(DOUBLE_FINITE_LINE) == 0
 
     def test_conic_containing_ideal_line(self):
         assert latus_rectum(line_pair_conic(X_AXIS, IDEAL_LINE)) == nan
-        assert latus_rectum(double_line_conic(IDEAL_LINE)) == nan
+        assert latus_rectum(DOUBLE_IDEAL_LINE) == nan
         assert latus_rectum(ZERO_CONIC) == nan
 
     @pytest.mark.parametrize("conic", sample_conics(central=True, degenerate=False))
@@ -642,7 +643,14 @@ class TestConjugateAxis:
 
     @pytest.mark.parametrize(
         "conic",
-        [ELLIPSE, HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA, POINT_CONIC, CROSSING_LINES],
+        [
+            ELLIPSE,
+            HYPERBOLA,
+            IMAGINARY_ELLIPSE,
+            PARABOLA,
+            FINITE_POINT_CONIC,
+            CROSSING_LINES,
+        ],
     )
     def test_intersects_focal_axis_at_center(self, conic: Conic):
         intersection = line_x_line(focal_axis(conic), conjugate_axis(conic))
@@ -667,7 +675,7 @@ class TestConjugateAxis:
     def test_parallel_lines(self):
         assert conjugate_axis(PARALLEL_LINES).is_zero_matrix
         assert conjugate_axis(-PARALLEL_LINES).is_zero_matrix
-        assert conjugate_axis(DOUBLE_LINE).is_zero_matrix
+        assert conjugate_axis(DOUBLE_FINITE_LINE).is_zero_matrix
 
     def test_ideal_point_conic(self):
         assert conjugate_axis(IDEAL_POINT_CONIC).is_zero_matrix
@@ -710,16 +718,18 @@ class TestDirectrixPairConic:
         ],
     )
     def test_double_ideal_line(self, conic: Conic):
-        expected = double_line_conic(IDEAL_LINE)
-        assert is_nonzero_multiple(directrix_pair_conic(conic), expected)
+        assert is_nonzero_multiple(directrix_pair_conic(conic), DOUBLE_IDEAL_LINE)
 
     @pytest.mark.parametrize("scale", [1, -1])
-    @pytest.mark.parametrize("conic", [POINT_CONIC, CROSSING_LINES])
+    @pytest.mark.parametrize("conic", [FINITE_POINT_CONIC, CROSSING_LINES])
     def test_double_conjugate_axis(self, conic: Conic, scale: int):
         expected = double_line_conic(conjugate_axis(scale * conic))
         assert is_nonzero_multiple(directrix_pair_conic(scale * conic), expected)
 
-    @pytest.mark.parametrize("conic", [ZERO_RADIUS_CIRCLE, DOUBLE_LINE, ZERO_CONIC])
+    @pytest.mark.parametrize(
+        "conic",
+        [ZERO_RADIUS_CIRCLE, DOUBLE_FINITE_LINE, ZERO_CONIC],
+    )
     def test_zero_matrix(self, conic: Conic):
         assert directrix_pair_conic(conic).is_zero_matrix
 
@@ -933,8 +943,7 @@ class TestTangentPairConic:
         assert tangent_pair_conic(conic, ORIGIN) == ZERO_CONIC
 
     def test_double_line_conic(self):
-        conic = double_line_conic(X_AXIS)
-        assert tangent_pair_conic(conic, (1, 2)) == ZERO_CONIC
+        assert tangent_pair_conic(DOUBLE_FINITE_LINE, (1, 2)) == ZERO_CONIC
 
     def test_zero_conic(self):
         assert tangent_pair_conic(ZERO_CONIC, (1, 2)) == ZERO_CONIC
@@ -1012,8 +1021,8 @@ class TestTangentsThroughPoint:
         assert tangents_through_point(conic, ORIGIN) == (ZERO_POINT, ZERO_POINT)
 
     def test_double_line_conic(self):
-        conic = line_pair_conic(X_AXIS, X_AXIS)
-        assert tangents_through_point(conic, (1, 2)) == (ZERO_POINT, ZERO_POINT)
+        tangents = tangents_through_point(DOUBLE_FINITE_LINE, (1, 2))
+        assert tangents == (ZERO_POINT, ZERO_POINT)
 
     def test_zero_conic(self):
         assert tangents_through_point(ZERO_CONIC, (1, 2)) == (ZERO_POINT, ZERO_POINT)

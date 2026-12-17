@@ -17,7 +17,12 @@ from sympy.abc import x, y
 
 from lib.circle import IMAGINARY_UNIT_CIRCLE, UNIT_CIRCLE, circle
 from lib.conic import conic_from_focus_and_directrix, conic_from_poly
-from lib.degenerate_conic import double_line_conic, line_pair_conic, point_conic
+from lib.degenerate_conic import (
+    DOUBLE_IDEAL_LINE,
+    double_line_conic,
+    line_pair_conic,
+    point_conic,
+)
 from lib.ellipse import ellipse
 from lib.incidence import (
     are_cocircular,
@@ -48,7 +53,7 @@ from lib.polar_conic import (
     hyperbola_to_polar_matrix,
 )
 from lib.transform import scale, transform_polar_conic, translate
-from tests.sample_conics import CIRCLE, HYPERBOLA, PARABOLA
+from tests.sample_conics import CIRCLE, DOUBLE_FINITE_LINE, HYPERBOLA, PARABOLA
 
 if TYPE_CHECKING:
     from lib.type_aliases import Point
@@ -217,9 +222,8 @@ class TestIsTangent:
         assert is_tangent(conic, Y_AXIS) is False
 
     def test_double_line(self):
-        conic = line_pair_conic(X_AXIS, X_AXIS)
-        assert is_tangent(conic, Y_AXIS) is True
-        assert is_tangent(conic, Matrix([1, 2, 3])) is True
+        assert is_tangent(DOUBLE_FINITE_LINE, Y_AXIS) is True
+        assert is_tangent(DOUBLE_FINITE_LINE, Matrix([1, 2, 3])) is True
 
     def test_symbolic(self):
         r = Symbol("r", positive=True)
@@ -319,10 +323,9 @@ class TestIsInsideIsOutside:
         assert is_inside(parabola, ORIGIN) is True
 
     def test_symbolic_double_ideal_line(self):
-        conic = double_line_conic(IDEAL_LINE)
         x, y = symbols("x y")
-        assert is_outside(conic, (x, y)) is True
-        assert is_outside(conic, (x, y, 0)) is False
+        assert is_outside(DOUBLE_IDEAL_LINE, (x, y)) is True
+        assert is_outside(DOUBLE_IDEAL_LINE, (x, y, 0)) is False
 
 
 class TestLineContainsPoint:

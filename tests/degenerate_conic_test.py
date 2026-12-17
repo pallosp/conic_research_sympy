@@ -5,6 +5,7 @@ from lib.circle import circle
 from lib.conic import conic_from_poly, ideal_points
 from lib.conic_classes import is_degenerate, is_finite_conic
 from lib.degenerate_conic import (
+    DOUBLE_IDEAL_LINE,
     ZERO_CONIC,
     double_line_conic,
     extract_point,
@@ -33,11 +34,7 @@ class TestLinePair:
             line_pair_conic(Matrix([1, 2, 3]).T, Matrix([1, 2, 3]))
 
     def test_numeric_line_pair(self):
-        double_ideal = conic_matrix(0, 0, 0, 0, 0, 1)
-        assert is_nonzero_multiple(
-            line_pair_conic(IDEAL_LINE, IDEAL_LINE),
-            double_ideal,
-        )
+        assert line_pair_conic(IDEAL_LINE, IDEAL_LINE) == DOUBLE_IDEAL_LINE
         plus = conic_matrix(0, 1, 0, 0, 0, 0)
         assert is_nonzero_multiple(line_pair_conic(X_AXIS, Y_AXIS), plus)
 
@@ -49,6 +46,9 @@ class TestDoubleLine:
 
     def test_numeric_line_pair(self):
         assert double_line_conic(X_AXIS) == conic_from_poly(Symbol("y") ** 2)
+
+    def test_double_ideal_line(self):
+        assert double_line_conic(IDEAL_LINE) == DOUBLE_IDEAL_LINE
 
 
 class TestPointConic:

@@ -2,7 +2,7 @@ import pytest
 from sympy import Matrix, factor, gcd, symbols
 
 from lib.conic import conic_from_focus_and_directrix, polar_line
-from lib.degenerate_conic import double_line_conic, line_pair_conic, point_conic
+from lib.degenerate_conic import DOUBLE_IDEAL_LINE, line_pair_conic, point_conic
 from lib.distance import point_line_distance, point_point_distance
 from lib.incidence import line_contains_point
 from lib.line import IDEAL_LINE, are_perpendicular, line_normal
@@ -19,7 +19,13 @@ from lib.parabola import (
 from lib.point import ORIGIN, centroid, perpendicular_foot
 from lib.transform import scale, transform_conic
 from lib.type_aliases import Conic
-from tests.sample_conics import CIRCLE, HYPERBOLA, PARABOLA, PARALLEL_LINES
+from tests.sample_conics import (
+    CIRCLE,
+    DOUBLE_FINITE_LINE,
+    HYPERBOLA,
+    PARABOLA,
+    PARALLEL_LINES,
+)
 
 
 class TestParabolaFocusAndDirectrix:
@@ -35,18 +41,11 @@ class TestParabolaFocusAndDirectrix:
         assert is_nonzero_multiple(parabola_directrix(PARALLEL_LINES), IDEAL_LINE)
 
     def test_numeric_double_line(self):
-        finite_line_pair = double_line_conic(Matrix([1, 2, 3]))
-        assert parabola_focus(finite_line_pair).is_zero_matrix
-        assert parabola_directrix(finite_line_pair).is_zero_matrix
+        assert parabola_focus(DOUBLE_FINITE_LINE).is_zero_matrix
+        assert parabola_directrix(DOUBLE_FINITE_LINE).is_zero_matrix
 
-        ideal_line_pair = double_line_conic(IDEAL_LINE)
-        assert parabola_focus(ideal_line_pair).is_zero_matrix
-        assert parabola_directrix(ideal_line_pair).is_zero_matrix
-
-    def test_numeric_double_ideal_line(self):
-        line_pair = line_pair_conic(IDEAL_LINE, IDEAL_LINE)
-        assert parabola_focus(line_pair).is_zero_matrix
-        assert parabola_directrix(line_pair).is_zero_matrix
+        assert parabola_focus(DOUBLE_IDEAL_LINE).is_zero_matrix
+        assert parabola_directrix(DOUBLE_IDEAL_LINE).is_zero_matrix
 
     def test_numeric_real_plus_ideal_line(self):
         line_pair = line_pair_conic(Matrix([1, 2, 3]), IDEAL_LINE)

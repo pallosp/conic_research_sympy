@@ -3,7 +3,7 @@ from sympy import I, Matrix, MatrixBase, MatrixSymbol, Rational, nan, symbols, z
 
 from lib.circle import circle
 from lib.conic_classes import is_circular
-from lib.degenerate_conic import double_line_conic, point_conic
+from lib.degenerate_conic import DOUBLE_IDEAL_LINE, double_line_conic, point_conic
 from lib.incidence import conic_contains_point
 from lib.line import IDEAL_LINE, X_AXIS
 from lib.matrix import is_nonzero_multiple, pivot_column
@@ -145,7 +145,7 @@ class TestCircularPoints:
 
     @pytest.mark.parametrize("point", [CIRCULAR_POINT_I, CIRCULAR_POINT_J])
     def test_on_double_ideal_line(self, point: MatrixBase) -> None:
-        assert conic_contains_point(double_line_conic(IDEAL_LINE), point)
+        assert conic_contains_point(DOUBLE_IDEAL_LINE, point)
 
     @pytest.mark.parametrize("point", [CIRCULAR_POINT_I, CIRCULAR_POINT_J])
     def test_not_on_non_circular_point_conic(self, point: MatrixBase) -> None:

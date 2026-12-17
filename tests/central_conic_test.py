@@ -51,7 +51,6 @@ from lib.conic import (
 from lib.conic_classes import is_ellipse, is_hyperbola, is_point_conic
 from lib.degenerate_conic import (
     ZERO_CONIC,
-    double_line_conic,
     line_pair_conic,
     point_conic,
 )
@@ -75,13 +74,14 @@ from lib.type_aliases import Conic, Scalar
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
+    DOUBLE_FINITE_LINE,
     ELLIPSE,
+    FINITE_POINT_CONIC,
     HYPERBOLA,
     IMAGINARY_CIRCLE,
     IMAGINARY_ELLIPSE,
     PARABOLA,
     PARALLEL_LINES,
-    POINT_CONIC,
     ZERO_RADIUS_CIRCLE,
     sample_conics,
 )
@@ -439,7 +439,7 @@ class TestCenterDirectrixDistance:
         assert center_directrix_distance(PARABOLA) == zoo
 
     def test_degenerate_conic(self):
-        assert center_directrix_distance(POINT_CONIC) == 0
+        assert center_directrix_distance(FINITE_POINT_CONIC) == 0
         assert center_directrix_distance(CROSSING_LINES) == 0
         assert center_directrix_distance(ZERO_RADIUS_CIRCLE) == nan
         assert center_directrix_distance(PARALLEL_LINES) == nan
@@ -487,7 +487,7 @@ class TestCenterToFocusVector:
         assert center_to_focus_vector(-parabola) == Matrix([nan, zoo])
 
     def test_finite_point_conic(self):
-        assert center_to_focus_vector(POINT_CONIC) == Matrix([0, 0])
+        assert center_to_focus_vector(FINITE_POINT_CONIC) == Matrix([0, 0])
 
     def test_ideal_point_conic(self):
         assert center_to_focus_vector(point_conic([2, 1, 0])) == Matrix([nan, nan])
@@ -715,9 +715,9 @@ class TestVertices:
         )
 
     def test_finite_point_conic(self):
-        assert center_to_vertex_vector(POINT_CONIC) == Matrix([0, 0])
-        center = conic_center(POINT_CONIC)
-        assert central_conic_vertices(POINT_CONIC) == (center, center)
+        assert center_to_vertex_vector(FINITE_POINT_CONIC) == Matrix([0, 0])
+        center = conic_center(FINITE_POINT_CONIC)
+        assert central_conic_vertices(FINITE_POINT_CONIC) == (center, center)
 
     def test_zero_radius_circle(self):
         nan_vector = Matrix([nan, nan])
@@ -740,7 +740,7 @@ class TestVertices:
         conics = [
             conic_from_poly(y * y - 1),
             conic_from_poly(y * y + 1),
-            double_line_conic(X_AXIS),
+            DOUBLE_FINITE_LINE,
             line_pair_conic(X_AXIS, IDEAL_LINE),
             ZERO_CONIC,
         ]
@@ -778,9 +778,9 @@ class TestCovertices:
         assert central_conic_covertices(CROSSING_LINES) == (center, center)
 
     def test_finite_point_conic(self):
-        assert center_to_covertex_vector(POINT_CONIC) == Matrix([0, 0])
-        center = conic_center(POINT_CONIC)
-        assert central_conic_covertices(POINT_CONIC) == (center, center)
+        assert center_to_covertex_vector(FINITE_POINT_CONIC) == Matrix([0, 0])
+        center = conic_center(FINITE_POINT_CONIC)
+        assert central_conic_covertices(FINITE_POINT_CONIC) == (center, center)
 
     def test_zero_radius_circle(self):
         nan_vector = Matrix([nan, nan])
@@ -803,7 +803,7 @@ class TestCovertices:
         conics = [
             conic_from_poly(y * y - 1),
             conic_from_poly(y * y + 1),
-            double_line_conic(X_AXIS),
+            DOUBLE_FINITE_LINE,
             line_pair_conic(X_AXIS, IDEAL_LINE),
             ZERO_CONIC,
         ]

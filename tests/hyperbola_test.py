@@ -9,7 +9,7 @@ from lib.conic import (
     projective_conic_center,
 )
 from lib.conic_direction import focal_axis_direction
-from lib.degenerate_conic import line_pair_conic, point_conic
+from lib.degenerate_conic import DOUBLE_IDEAL_LINE, line_pair_conic, point_conic
 from lib.ellipse import ellipse
 from lib.hyperbola import (
     UNIT_HYPERBOLA,
@@ -23,10 +23,10 @@ from lib.point import ORIGIN, ideal_point
 from lib.transform import rotate, transform_line, transform_point
 from tests.sample_conics import (
     CIRCLE,
+    FINITE_POINT_CONIC,
     HYPERBOLA,
     PARABOLA,
     PARALLEL_LINES,
-    POINT_CONIC,
     ZERO_RADIUS_CIRCLE,
 )
 from tests.utils import are_projective_sets_equal
@@ -86,12 +86,11 @@ class TestFocalAxisAsymptoteAngle:
         assert asymptote_focal_axis_angle(line_pair) == nan
         assert asymptote_focal_axis_angle(-line_pair) == nan
 
-        double_ideal_line = line_pair_conic(IDEAL_LINE, IDEAL_LINE)
-        assert asymptote_focal_axis_angle(double_ideal_line) == nan
+        assert asymptote_focal_axis_angle(DOUBLE_IDEAL_LINE) == nan
 
     def test_finite_point_conic(self):
         assert asymptote_focal_axis_angle(ZERO_RADIUS_CIRCLE).is_infinite
-        assert asymptote_focal_axis_angle(POINT_CONIC).evalf().is_imaginary
+        assert asymptote_focal_axis_angle(FINITE_POINT_CONIC).evalf().is_imaginary
 
     def test_ideal_point_conic(self):
         ideal_point_conic = point_conic((1, 2, 0))

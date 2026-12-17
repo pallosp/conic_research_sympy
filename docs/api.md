@@ -99,6 +99,7 @@
   * [is\_ideal\_point\_conic](#conic_classes.is_ideal_point_conic)
 * [degenerate\_conic](#degenerate_conic)
   * [ZERO\_CONIC](#degenerate_conic.ZERO_CONIC)
+  * [DOUBLE\_IDEAL\_LINE](#degenerate_conic.DOUBLE_IDEAL_LINE)
   * [line\_pair\_conic](#degenerate_conic.line_pair_conic)
   * [double\_line\_conic](#degenerate_conic.double_line_conic)
   * [point\_conic](#degenerate_conic.point_conic)
@@ -1957,6 +1958,13 @@ Returns `None` if undecidable.
 
 The zero matrix. Every point satisfies its equation.
 
+<a id="degenerate_conic.DOUBLE_IDEAL_LINE"></a>
+
+#### DOUBLE\_IDEAL\_LINE
+
+The ideal line taken twice, with equation `z² = 0`.
+It contains no finite points.
+
 <a id="degenerate_conic.line_pair_conic"></a>
 
 #### line\_pair\_conic
@@ -1965,7 +1973,7 @@ The zero matrix. Every point satisfies its equation.
 def line_pair_conic(line1: Line, line2: Line) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L18))
+([source](../src/lib/degenerate_conic.py#L22))
 
 Constructs a degenerate conic consisting of two lines.
 
@@ -1989,7 +1997,7 @@ the two gives the same quadratic form with the symmetric matrix
 def double_line_conic(line: Line) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L38))
+([source](../src/lib/degenerate_conic.py#L42))
 
 Constructs a degenerate conic consisting of two coincident lines.
 
@@ -2001,7 +2009,7 @@ Constructs a degenerate conic consisting of two coincident lines.
 def point_conic(point: Point) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L45))
+([source](../src/lib/degenerate_conic.py#L49))
 
 Constructs a conic that degenerates to a single point.
 
@@ -2035,7 +2043,7 @@ def split_to_lines(
         conic: Conic) -> tuple[Line | PivotColumn, Line | TransposedPivotRow]
 ```
 
-([source](../src/lib/degenerate_conic.py#L73))
+([source](../src/lib/degenerate_conic.py#L77))
 
 Splits a degenerate conic into two lines.
 
@@ -2075,7 +2083,7 @@ be their intersection point.
 def extract_point(degenerate_conic: Conic) -> PointVector | PivotColumn
 ```
 
-([source](../src/lib/degenerate_conic.py#L111))
+([source](../src/lib/degenerate_conic.py#L115))
 
 Extracts the point from a point conic or the intersection of the
 lines from a line pair conic.

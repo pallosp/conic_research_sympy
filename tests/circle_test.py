@@ -12,11 +12,11 @@ from lib.circle import (
     director_circle,
 )
 from lib.conic import conic_from_focus_and_directrix, conic_from_poly
-from lib.degenerate_conic import double_line_conic, line_pair_conic, point_conic
+from lib.degenerate_conic import DOUBLE_IDEAL_LINE, line_pair_conic, point_conic
 from lib.ellipse import ellipse
 from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS
 from lib.matrix import is_nonzero_multiple, quadratic_form
-from tests.sample_conics import ZERO_RADIUS_CIRCLE
+from tests.sample_conics import DOUBLE_FINITE_LINE, ZERO_RADIUS_CIRCLE
 
 
 def test_unit_circle():
@@ -64,9 +64,7 @@ class TestCircle:
         assert circle((1, 0, 0), point=(1, 2)).has(nan, zoo)
 
     def test_ideal_point(self):
-        assert is_nonzero_multiple(
-            circle((1, 2), point=(1, 3, 0)), double_line_conic(IDEAL_LINE)
-        )
+        assert is_nonzero_multiple(circle((1, 2), point=(1, 3, 0)), DOUBLE_IDEAL_LINE)
         assert circle((1, 0, 0), point=(1, 3, 0)).has(nan, zoo)
 
 
@@ -139,7 +137,7 @@ class TestDirectorCircle:
 
     def test_ideal_point_conic(self):
         result = director_circle(point_conic((1, 2, 0)))
-        assert is_nonzero_multiple(result, double_line_conic(IDEAL_LINE))
+        assert is_nonzero_multiple(result, DOUBLE_IDEAL_LINE)
 
     def test_intersecting_line_pair(self):
         perpendicular = line_pair_conic(X_AXIS, Matrix([1, 0, -1]))
@@ -150,16 +148,16 @@ class TestDirectorCircle:
     def test_parallel_line_pair(self):
         line_pair = line_pair_conic(Y_AXIS, Matrix([1, 0, -1]))
         result = director_circle(line_pair)
-        assert is_nonzero_multiple(result, double_line_conic(IDEAL_LINE))
+        assert is_nonzero_multiple(result, DOUBLE_IDEAL_LINE)
 
     def test_line_pair_with_ideal_line(self):
         line_pair = line_pair_conic(X_AXIS, IDEAL_LINE)
         result = director_circle(line_pair)
-        assert is_nonzero_multiple(result, double_line_conic(IDEAL_LINE))
+        assert is_nonzero_multiple(result, DOUBLE_IDEAL_LINE)
 
     def test_double_line(self):
-        assert director_circle(double_line_conic(X_AXIS)).is_zero_matrix
-        assert director_circle(double_line_conic(IDEAL_LINE)).is_zero_matrix
+        assert director_circle(DOUBLE_FINITE_LINE).is_zero_matrix
+        assert director_circle(DOUBLE_IDEAL_LINE).is_zero_matrix
 
     def test_zero_matrix(self):
         assert director_circle(Matrix.zeros(3, 3)).is_zero_matrix
