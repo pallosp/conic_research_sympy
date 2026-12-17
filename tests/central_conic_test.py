@@ -24,6 +24,7 @@ from lib.central_conic import (
     center_to_covertex_vector,
     center_to_focus_vector,
     center_to_vertex_vector,
+    central_conic_covertices,
     central_conic_directrices,
     central_conic_foci,
     central_conic_vertices,
@@ -748,10 +749,11 @@ class TestVertices:
             assert central_conic_vertices(conic) == (nan_vector, nan_vector)
 
 
-class TestCenterToCovertexVector:
+class TestCovertices:
     def test_ellipse(self):
         h_ellipse = ellipse((5, 4), 3, 2, r1_direction=(1, 0))
         assert center_to_covertex_vector(h_ellipse) == Matrix([0, 2])
+        assert central_conic_covertices(h_ellipse) == (Matrix([5, 6]), Matrix([5, 2]))
 
         v_ellipse = ellipse((5, 4), 3, 2, r1_direction=(0, 1))
         assert center_to_covertex_vector(v_ellipse) == Matrix([-2, 0])
@@ -759,26 +761,43 @@ class TestCenterToCovertexVector:
     def test_hyperbola(self):
         assert center_to_covertex_vector(UNIT_HYPERBOLA) == Matrix([0, I])
         assert center_to_covertex_vector(conic_from_poly(x * y - 1)) == Matrix([-I, I])
+        assert central_conic_covertices(UNIT_HYPERBOLA) == (
+            Matrix([0, I]),
+            Matrix([0, -I]),
+        )
 
     def test_circle(self):
         assert center_to_covertex_vector(CIRCLE) == Matrix([nan, nan])
         assert center_to_covertex_vector(IMAGINARY_UNIT_CIRCLE) == Matrix([nan, nan])
+        nan_vector = Matrix([nan, nan])
+        assert central_conic_covertices(CIRCLE) == (nan_vector, nan_vector)
 
     def test_crossing_lines(self):
         assert center_to_covertex_vector(CROSSING_LINES) == Matrix([0, 0])
+        center = conic_center(CROSSING_LINES)
+        assert central_conic_covertices(CROSSING_LINES) == (center, center)
 
     def test_finite_point_conic(self):
         assert center_to_covertex_vector(POINT_CONIC) == Matrix([0, 0])
+        center = conic_center(POINT_CONIC)
+        assert central_conic_covertices(POINT_CONIC) == (center, center)
 
     def test_zero_radius_circle(self):
-        assert center_to_covertex_vector(ZERO_RADIUS_CIRCLE) == Matrix([nan, nan])
+        nan_vector = Matrix([nan, nan])
+        assert center_to_covertex_vector(ZERO_RADIUS_CIRCLE) == nan_vector
+        assert central_conic_covertices(ZERO_RADIUS_CIRCLE) == (nan_vector, nan_vector)
 
     def test_parabola(self):
         parabola = conic_from_poly(x * x - y)
         assert center_to_covertex_vector(parabola) == Matrix([zoo, nan])
+        nan_vector = Matrix([nan, nan])
+        assert central_conic_covertices(parabola) == (nan_vector, nan_vector)
 
     def test_ideal_point_conic(self):
-        assert center_to_covertex_vector(point_conic([2, 1, 0])) == Matrix([nan, nan])
+        conic = point_conic([2, 1, 0])
+        nan_vector = Matrix([nan, nan])
+        assert center_to_covertex_vector(conic) == nan_vector
+        assert central_conic_covertices(conic) == (nan_vector, nan_vector)
 
     def test_other_degenerate_conics(self):
         conics = [
@@ -788,8 +807,10 @@ class TestCenterToCovertexVector:
             line_pair_conic(X_AXIS, IDEAL_LINE),
             ZERO_CONIC,
         ]
+        nan_vector = Matrix([nan, nan])
         for conic in conics:
-            assert center_to_covertex_vector(conic) == Matrix([nan, nan])
+            assert center_to_covertex_vector(conic) == nan_vector
+            assert central_conic_covertices(conic) == (nan_vector, nan_vector)
 
 
 class TestShrinkToZero:

@@ -126,6 +126,7 @@
   * [center\_to\_vertex\_vector](#central_conic.center_to_vertex_vector)
   * [central\_conic\_vertices](#central_conic.central_conic_vertices)
   * [center\_to\_covertex\_vector](#central_conic.center_to_covertex_vector)
+  * [central\_conic\_covertices](#central_conic.central_conic_covertices)
   * [shrink\_conic\_to\_zero](#central_conic.shrink_conic_to_zero)
 * [circle](#circle)
   * [circle](#circle.circle)
@@ -2836,6 +2837,37 @@ Result by conic type:
 | line pair crossing at a finite point | `[0, 0]ᵀ`                        |
 | other degenerate conic               | `[nan, nan]ᵀ`                    |
 
+<a id="central_conic.central_conic_covertices"></a>
+
+#### central\_conic\_covertices
+
+```python
+def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]
+```
+
+([source](../src/lib/central_conic.py#L474))
+
+Computes the covertices of a central conic.
+
+The covertices are the endpoints of the minor axis of an ellipse. For
+hyperbolas, they are complex points.
+
+Returns a pair of 2D column vectors.
+
+Result by conic type:
+
+| conic                                | covertices                         |
+|--------------------------------------|------------------------------------|
+| non-circular ellipse                 | real                               |
+| non-circular imaginary ellipse       | complex: center ± imaginary vector |
+| real or imaginary circle             | `[nan, nan]ᵀ`, twice               |
+| hyperbola                            | complex: center ± imaginary vector |
+| parabola                             | `[nan, nan]ᵀ`, twice               |
+| zero-radius circle                   | `[nan, nan]ᵀ`, twice               |
+| other finite point conic             | the center, twice                  |
+| line pair crossing at a finite point | the center, twice                  |
+| other degenerate conic               | `[nan, nan]ᵀ`, twice               |
+
 <a id="central_conic.shrink_conic_to_zero"></a>
 
 #### shrink\_conic\_to\_zero
@@ -2844,7 +2876,7 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L474))
+([source](../src/lib/central_conic.py#L501))
 
 Scales a conic section from its center with a factor of zero.
 

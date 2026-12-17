@@ -471,6 +471,33 @@ def center_to_covertex_vector(conic: Conic) -> Matrix:
     return Matrix([x, y]) * secondary_radius(conic) / sqrt(x**2 + y**2)
 
 
+def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]:
+    """Computes the covertices of a central conic.
+
+    The covertices are the endpoints of the minor axis of an ellipse. For
+    hyperbolas, they are complex points.
+
+    Returns a pair of 2D column vectors.
+
+    Result by conic type:
+
+    | conic                                | covertices                         |
+    |--------------------------------------|------------------------------------|
+    | non-circular ellipse                 | real                               |
+    | non-circular imaginary ellipse       | complex: center ± imaginary vector |
+    | real or imaginary circle             | `[nan, nan]ᵀ`, twice               |
+    | hyperbola                            | complex: center ± imaginary vector |
+    | parabola                             | `[nan, nan]ᵀ`, twice               |
+    | zero-radius circle                   | `[nan, nan]ᵀ`, twice               |
+    | other finite point conic             | the center, twice                  |
+    | line pair crossing at a finite point | the center, twice                  |
+    | other degenerate conic               | `[nan, nan]ᵀ`, twice               |
+    """
+    center = conic_center(conic)
+    ccv = center_to_covertex_vector(conic)
+    return (center + ccv, center - ccv)
+
+
 def shrink_conic_to_zero(conic: Conic) -> Conic:
     """Scales a conic section from its center with a factor of zero.
 
