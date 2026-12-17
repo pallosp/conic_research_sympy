@@ -144,6 +144,14 @@ class TestIsPositiveMultiple:
         assert is_positive_multiple(Matrix([1, 2]), [2, 3]) is False
         assert is_positive_multiple([1, 2], Matrix([2, 3])) is False
 
+    def test_matrix_expressions(self):
+        v = MatrixSymbol("v", 2, 1)
+        w = MatrixSymbol("w", 2, 1)
+        assert is_positive_multiple(v, w) is None
+        row = Transpose(ImmutableMatrix([1, 2]))
+        assert is_positive_multiple(row, Matrix([[2, 4]])) is True
+        assert is_positive_multiple(row, Matrix([[-2, -4]])) is False
+
     def test_symbolic(self):
         x = Symbol("x", real=True)
         assert is_positive_multiple([x, 1], [-x, -1]) is False
