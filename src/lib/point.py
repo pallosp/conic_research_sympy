@@ -67,7 +67,7 @@ def point_to_vec3(point: Point | MatrixExpr) -> PointVector | MatrixExpr:
     """Computes the homogeneous coordinates of a projective point.
 
     Returns 3D column vectors as they are, without copying, and transposes 3D
-    row vectors to columns. Accepts unevaluated `MatrixExpr` vectors too.
+    row vectors to columns.
     """
     if isinstance(point, (tuple, list)):
         if len(point) == 2:

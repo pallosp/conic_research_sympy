@@ -395,8 +395,8 @@ Use case: when `sym_matrix` and `vector` represent a conic and a projective
 point, respectively, the quadratic form is zero iff the point is on the
 conic.
 
-Accepts unevaluated `MatrixExpr` arguments, whose elements appear as
-`MatrixElement`s in the result.
+The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the
+result.
 
 *Formula*: `vᵀ·M·v`
 
@@ -684,7 +684,7 @@ def point_to_vec3(point: Point | MatrixExpr) -> PointVector | MatrixExpr
 Computes the homogeneous coordinates of a projective point.
 
 Returns 3D column vectors as they are, without copying, and transposes 3D
-row vectors to columns. Accepts unevaluated `MatrixExpr` vectors too.
+row vectors to columns.
 
 <a id="point.centroid"></a>
 
@@ -3577,7 +3577,7 @@ Tells whether `point` is on `line`.
 
 Takes an optional `simplifier` callback that simplifies the incidence
 polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable. Accepts unevaluated `MatrixExpr` arguments.
+undecidable.
 
 <a id="incidence.conic_contains_point"></a>
 
@@ -3596,7 +3596,7 @@ Checks if a point lies on a conic.
 
 Takes an optional `simplifier` callback that simplifies the incidence
 polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable. Accepts unevaluated `MatrixExpr` arguments.
+undecidable.
 
 <a id="incidence.conic_contains_line"></a>
 
@@ -3643,7 +3643,7 @@ Special cases:
 
 Takes an optional `simplifier` callback that simplifies the tangency
 polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable. Accepts unevaluated `MatrixExpr` lines.
+undecidable.
 
 *Formula*: `lᵀ·adj(C)·l = 0`, i.e. the line is on the dual conic.
 

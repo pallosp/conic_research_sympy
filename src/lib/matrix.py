@@ -178,8 +178,8 @@ def quadratic_form(
     point, respectively, the quadratic form is zero iff the point is on the
     conic.
 
-    Accepts unevaluated `MatrixExpr` arguments, whose elements appear as
-    `MatrixElement`s in the result.
+    The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the
+    result.
 
     *Formula*: `vᵀ·M·v`
     """

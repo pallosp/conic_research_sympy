@@ -20,7 +20,7 @@ def line_contains_point(
 
     Takes an optional `simplifier` callback that simplifies the incidence
     polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable. Accepts unevaluated `MatrixExpr` arguments.
+    undecidable.
     """
     # SymPy's stubs type MatrixExpr products as Expr (fix upstream).
     incidence = (line.T * point_to_vec3(point))[0, 0]  # pyright: ignore[reportIndexIssue]
@@ -37,7 +37,7 @@ def conic_contains_point(
 
     Takes an optional `simplifier` callback that simplifies the incidence
     polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable. Accepts unevaluated `MatrixExpr` arguments.
+    undecidable.
     """
     return simplifier(quadratic_form(conic, point_to_vec3(point))).is_zero
 
@@ -77,7 +77,7 @@ def is_tangent(
 
     Takes an optional `simplifier` callback that simplifies the tangency
     polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable. Accepts unevaluated `MatrixExpr` lines.
+    undecidable.
 
     *Formula*: `lᵀ·adj(C)·l = 0`, i.e. the line is on the dual conic.
     """
