@@ -417,11 +417,14 @@ def outer_product_root(
     return OuterProductRoot(matrix)
 
 
-def is_real_matrix(matrix: MatrixBase) -> bool | None:
+def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None:
     """Checks if all elements of a matrix are real.
 
-    Returns a bool or `None` if undecidable.
+    Checks unevaluated matrix expressions element-wise. Returns a bool or `None`
+    if undecidable.
     """
+    if not isinstance(matrix, MatrixBase):
+        matrix = Matrix(matrix)
     return fuzzy_and(el.is_real for el in matrix.flat())
 
 

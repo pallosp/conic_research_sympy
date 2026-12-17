@@ -537,14 +537,15 @@ to be non-zero.
 #### is\_real\_matrix
 
 ```python
-def is_real_matrix(matrix: MatrixBase) -> bool | None
+def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None
 ```
 
 ([source](../src/lib/matrix.py#L420))
 
 Checks if all elements of a matrix are real.
 
-Returns a bool or `None` if undecidable.
+Checks unevaluated matrix expressions element-wise. Returns a bool or `None`
+if undecidable.
 
 <a id="matrix.is_definite_matrix"></a>
 
@@ -557,7 +558,7 @@ def is_definite_matrix(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L428))
+([source](../src/lib/matrix.py#L431))
 
 Checks if a real matrix is either positive or negative definite.
 
@@ -575,7 +576,7 @@ def is_full_rank(matrix: MatrixBase,
                  simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L467))
+([source](../src/lib/matrix.py#L470))
 
 Tells whether a matrix has full rank.
 

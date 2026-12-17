@@ -371,6 +371,11 @@ class TestIsRealMatrix:
         assert is_real_matrix(Matrix([Symbol("x")])) is None
         assert is_real_matrix(Matrix([Symbol("x", nonzero=True) * I])) is False
 
+    def test_matrix_expression(self):
+        assert is_real_matrix(Identity(2)) is True
+        assert is_real_matrix(Transpose(ImmutableMatrix([I, 0]))) is False
+        assert is_real_matrix(MatrixSymbol("M", 2, 2)) is None
+
 
 class TestIsDefinite:
     def test_non_square(self):
