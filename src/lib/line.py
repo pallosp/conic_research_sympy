@@ -1,4 +1,4 @@
-from sympy import ImmutableMatrix, Matrix, sign, sqrt
+from sympy import ImmutableMatrix, Matrix, MatrixBase, MatrixExpr, sign, sqrt
 
 from lib.point import direction_to_xy, ideal_point, point_to_vec3, point_to_xy
 from lib.type_aliases import Direction, FinitePoint, Line, Point, PointVector, Scalar
@@ -125,7 +125,7 @@ def perpendicular_bisector(
 
 
 def line_normal(
-    line: Line,
+    line: Line | MatrixExpr,
     *,
     toward: Point | None = None,
 ) -> PointVector:
@@ -144,6 +144,8 @@ def line_normal(
     - line_normal([line_through_point](#line.line_through_point)(p, normal=(x, y))) =
       [x, y, 0]ᵀ
     """
+    if not isinstance(line, MatrixBase):
+        line = Matrix(line)
     normal = ideal_point(line[0], line[1])
     if toward is None:
         return normal

@@ -875,7 +875,9 @@ Constructs the perpendicular bisector of two points.
 #### line\_normal
 
 ```python
-def line_normal(line: Line, *, toward: Point | None = None) -> PointVector
+def line_normal(line: Line | MatrixExpr,
+                *,
+                toward: Point | None = None) -> PointVector
 ```
 
 ([source](../src/lib/line.py#L127))
@@ -903,7 +905,7 @@ Special cases:
 def are_parallel(line1: Line, line2: Line) -> bool | None
 ```
 
-([source](../src/lib/line.py#L153))
+([source](../src/lib/line.py#L155))
 
 Tells whether line1 and line2 are parallel.
 
@@ -918,7 +920,7 @@ Considers the ideal line parallel to everything.
 def are_perpendicular(line1: Line, line2: Line) -> bool | None
 ```
 
-([source](../src/lib/line.py#L164))
+([source](../src/lib/line.py#L166))
 
 Tells whether line1 and line2 are perpendicular.
 

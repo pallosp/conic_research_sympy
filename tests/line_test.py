@@ -1,5 +1,5 @@
 import pytest
-from sympy import Matrix, Rational, symbols
+from sympy import Matrix, MatrixSymbol, Rational, symbols
 from sympy.abc import x, y
 
 from lib.incidence import line_contains_point
@@ -157,6 +157,10 @@ class TestLineNormal:
         assert line_normal(line, toward=(-5, -5, -1)) == ideal_point(-1, -2)
         assert line_normal(line, toward=(-1, 0)) == ideal_point(1, 2)
         assert line_normal(line, toward=(-1, 0, 0)) == ideal_point(-1, -2)
+
+    def test_matrix_expression(self):
+        line = MatrixSymbol("l", 3, 1)
+        assert line_normal(line) == ideal_point(*line[:2])
 
 
 class TestAreParallel:
