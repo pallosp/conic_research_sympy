@@ -1095,7 +1095,7 @@ def conic_from_poly(poly: Expr | Poly,
                     y: Symbol = abc.y) -> Conic
 ```
 
-([source](../src/lib/conic.py#L33))
+([source](../src/lib/conic.py#L35))
 
 Constructs a conic matrix from a two-variable quadratic polynomial.
 
@@ -1117,7 +1117,7 @@ def conic_through_points(p1: Point, p2: Point, p3: Point, p4: Point,
                          p5: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L60))
+([source](../src/lib/conic.py#L62))
 
 Computes the conic that goes through the given points.
 
@@ -1137,7 +1137,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L86))
+([source](../src/lib/conic.py#L88))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1185,7 +1185,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L135))
+([source](../src/lib/conic.py#L137))
 
 Computes the eccentricity of a conic section.
 
@@ -1252,7 +1252,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L200))
+([source](../src/lib/conic.py#L202))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1297,7 +1297,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L248))
+([source](../src/lib/conic.py#L250))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1342,7 +1342,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L293))
+([source](../src/lib/conic.py#L295))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1380,7 +1380,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L327))
+([source](../src/lib/conic.py#L329))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1407,7 +1407,7 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L349))
+([source](../src/lib/conic.py#L351))
 
 Returns the axis of symmetry through the conic's [generalized center point](
 #conic.projective_conic_center), perpendicular to the focal axis.
@@ -1442,7 +1442,7 @@ preserve the conjugate axis of the original real or imaginary ellipse.<br>
 def directrix_pair_conic(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/conic.py#L378))
+([source](../src/lib/conic.py#L380))
 
 Computes the line pair conic formed by the directrices of a conic.
 
@@ -1479,7 +1479,7 @@ Result by conic type:
 def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L409))
+([source](../src/lib/conic.py#L411))
 
 Computes the directrices of a conic.
 
@@ -1545,7 +1545,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L491))
+([source](../src/lib/conic.py#L493))
 
 Computes the ideal points on a conic section.
 
@@ -1576,7 +1576,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L521))
+([source](../src/lib/conic.py#L523))
 
 Computes the generalized projective center of a conic.
 
@@ -1600,7 +1600,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L539))
+([source](../src/lib/conic.py#L541))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1617,10 +1617,11 @@ relationships.
 #### polar\_line
 
 ```python
-def polar_line(conic: Conic, pole_point: Point) -> Line
+def polar_line(conic: Conic,
+               pole_point: Point | MatrixExpr) -> Line | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L553))
+([source](../src/lib/conic.py#L559))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1651,7 +1652,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L579))
+([source](../src/lib/conic.py#L585))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1692,7 +1693,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L613))
+([source](../src/lib/conic.py#L619))
 
 Computes the two tangent lines of a conic through a point.
 

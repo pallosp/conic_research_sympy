@@ -3,6 +3,7 @@ from sympy import (
     Expr,
     I,
     Matrix,
+    MatrixSymbol,
     Poly,
     Rational,
     S,
@@ -103,7 +104,7 @@ from lib.matrix import (
 )
 from lib.parabola import parabola_directrix
 from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
-from lib.type_aliases import Conic, Line, Scalar
+from lib.type_aliases import Conic, Line, Point, Scalar
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
@@ -992,10 +993,17 @@ class TestPolePolar:
 
     def test_point_on_polar(self):
         conic = conic_matrix(*symbols("a:f"))
-        pole = symbols("x:z")
+        pole: Point = symbols("x:z")
         polar = polar_line(conic, pole)
         point_on_polar = line_x_line(polar, Matrix(symbols("p:r")))
         assert line_contains_point(polar_line(conic, point_on_polar), pole)
+
+    def test_matrix_expr_pole(self):
+        conic = conic_matrix(*symbols("a:f"))
+        pole = MatrixSymbol("p", 3, 1)
+        polar = polar_line(conic, pole)
+        assert not is_explicit_matrix(polar)
+        assert polar.as_explicit() == conic * pole.as_explicit()
 
     def test_polar_of_circle_center(self):
         center = (2, 3)

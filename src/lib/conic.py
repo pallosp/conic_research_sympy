@@ -1,3 +1,5 @@
+from typing import overload
+
 from sympy import (
     Abs,
     Expr,
@@ -550,7 +552,11 @@ def pole_point(conic: Conic, polar_line: Line) -> PointVector:
     return conic.adjugate() * polar_line
 
 
-def polar_line(conic: Conic, pole_point: Point) -> Line:
+@overload
+def polar_line(conic: Conic, pole_point: Point) -> Line: ...
+@overload
+def polar_line(conic: Conic, pole_point: MatrixExpr) -> Line | MatrixExpr: ...
+def polar_line(conic: Conic, pole_point: Point | MatrixExpr) -> Line | MatrixExpr:
     """Computes the polar line of a conic for a given pole point.
 
     Example pole/polar relationships:
