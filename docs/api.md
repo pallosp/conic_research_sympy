@@ -3773,9 +3773,12 @@ Tells whether a line is tangent to a conic, i.e. it intersects the conic
 at two coinciding points.
 
 Special cases:
- - Line pair conics: lines through the intersection of the pair are
-   tangent, including the lines of the pair.
- - Double line conics: every line is tangent.
+- Line pair conics: lines through the intersection of the pair are
+  tangent, including the lines of the pair.
+- Double line conics: every line is tangent.
+- Ideal line: tangent iff the conic is not
+  [central](#conic_classes.is_central_conic), e.g. parabolas, parallel
+  line pairs, and line pairs containing the ideal line.
 
 Takes an optional `simplifier` callback that simplifies the tangency
 polynomial before it gets compared to zero. Returns `None` if the result is
@@ -3794,7 +3797,7 @@ def is_inside(conic: Conic,
               simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L87))
+([source](../src/lib/incidence.py#L90))
 
 Tells whether a point is inside a conic.
 
@@ -3830,7 +3833,7 @@ def is_outside(conic: Conic,
                simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L120))
+([source](../src/lib/incidence.py#L123))
 
 Tells whether a point is outside a conic.
 
@@ -3870,7 +3873,7 @@ def polar_conic_contains_point(polar_conic: PolarConic,
                                simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L157))
+([source](../src/lib/incidence.py#L160))
 
 Checks if a point lies on a conic that is specified in polar form.
 
@@ -3892,7 +3895,7 @@ def is_inside_polar_conic(polar_conic: PolarConic,
                           simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L175))
+([source](../src/lib/incidence.py#L178))
 
 Tells whether a point is [inside](#incidence.is_inside) a conic that is
 specified in polar form.
@@ -3922,7 +3925,7 @@ def is_outside_polar_conic(polar_conic: PolarConic,
                            simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L206))
+([source](../src/lib/incidence.py#L209))
 
 Tells whether a point is [outside](#incidence.is_outside) a conic that
 is specified in polar form.
@@ -3951,7 +3954,7 @@ def are_collinear(points: Sequence[Point],
                   simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L245))
+([source](../src/lib/incidence.py#L248))
 
 Tells whether n points are collinear.
 
@@ -3968,7 +3971,7 @@ def are_concurrent(lines: Sequence[Line],
                    simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L262))
+([source](../src/lib/incidence.py#L265))
 
 Tells whether n lines are concurrent, i.e. go through the same point.
 
@@ -3989,7 +3992,7 @@ def are_on_same_conic(points: Sequence[Point],
                       simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L282))
+([source](../src/lib/incidence.py#L285))
 
 Tells whether up to 6 points lie on the same conic section.
 
@@ -4012,7 +4015,7 @@ def are_cocircular(points: Sequence[Point],
                    simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L311))
+([source](../src/lib/incidence.py#L314))
 
 Tells whether n points lie on the same circle.
 

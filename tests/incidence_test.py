@@ -1,6 +1,7 @@
 import itertools
 from typing import TYPE_CHECKING
 
+import pytest
 from sympy import (
     I,
     Matrix,
@@ -54,7 +55,12 @@ from lib.polar_conic import (
     hyperbola_to_polar_matrix,
 )
 from lib.transform import scale, transform_polar_conic, translate
-from tests.sample_conics import CIRCLE, DOUBLE_FINITE_LINE, HYPERBOLA, PARABOLA
+from lib.type_aliases import Conic
+from tests.sample_conics import (
+    CIRCLE,
+    DOUBLE_FINITE_LINE,
+    sample_conics,
+)
 
 if TYPE_CHECKING:
     from lib.type_aliases import Point
@@ -203,10 +209,13 @@ class TestIsTangent:
         assert is_tangent(conic, horizontal_line(6)) is False
         assert is_tangent(conic, horizontal_line(-1)) is True
 
-    def test_ideal_line(self):
-        assert is_tangent(PARABOLA, IDEAL_LINE) is True
-        assert is_tangent(HYPERBOLA, IDEAL_LINE) is False
-        assert is_tangent(CIRCLE, IDEAL_LINE) is False
+    @pytest.mark.parametrize("conic", sample_conics(central=True))
+    def test_ideal_line_central_conic(self, conic: Conic):
+        assert is_tangent(conic, IDEAL_LINE) is False
+
+    @pytest.mark.parametrize("conic", sample_conics(central=False))
+    def test_ideal_line_non_central_conic(self, conic: Conic):
+        assert is_tangent(conic, IDEAL_LINE) is True
 
     def test_hyperbola_asymptote(self):
         assert is_tangent(conic_from_poly(x * y - 6), X_AXIS) is True

@@ -71,9 +71,12 @@ def is_tangent(
     at two coinciding points.
 
     Special cases:
-     - Line pair conics: lines through the intersection of the pair are
-       tangent, including the lines of the pair.
-     - Double line conics: every line is tangent.
+    - Line pair conics: lines through the intersection of the pair are
+      tangent, including the lines of the pair.
+    - Double line conics: every line is tangent.
+    - Ideal line: tangent iff the conic is not
+      [central](#conic_classes.is_central_conic), e.g. parabolas, parallel
+      line pairs, and line pairs containing the ideal line.
 
     Takes an optional `simplifier` callback that simplifies the tangency
     polynomial before it gets compared to zero. Returns `None` if the result is
