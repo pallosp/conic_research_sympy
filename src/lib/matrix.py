@@ -47,12 +47,11 @@ def _is_nonzero_multiple(a: list[Expr], b: list[Expr]) -> bool | None:
     """Tells whether two vectors of the same length are non-zero scalar multiples
     of each other.
     """
-    a_is_zero = fuzzy_and(e.is_zero for e in a)
-    b_is_zero = fuzzy_and(e.is_zero for e in b)
-    if a_is_zero and b_is_zero:
-        return True
-    if a_is_zero or b_is_zero:
-        return False
+    # A zero vector is only a multiple of the zero vector.
+    if fuzzy_and(e.is_zero for e in a):
+        return _is_zero_vector(b)
+    if fuzzy_and(e.is_zero for e in b):
+        return _is_zero_vector(a)
 
     # The vectors are proportional iff all 2x2 minors of [a | b] vanish.
     # Unlike the Lagrange identity |a|²|b|² - (a·b)² = Σ minor², this also
@@ -85,6 +84,11 @@ def _is_nonzero_multiple(a: list[Expr], b: list[Expr]) -> bool | None:
     return None
 
 
+def _is_zero_vector(v: list[Expr]) -> bool | None:
+    """Checks whether all elements of a vector are zero."""
+    return fuzzy_and(_is_zero(e) for e in v)
+
+
 def _is_zero(expr: Expr) -> bool | None:
     """Checks whether an expression is zero, trying the cheap `expand` first."""
     is_zero = expr.expand().is_zero
@@ -114,11 +118,11 @@ def is_positive_multiple(
     if m1.shape != m2.shape:
         return False
 
-    if m1.is_zero_matrix and m2.is_zero_matrix:
-        return True
-
     a = m1.flat()
     b = m2.flat()
+    # A zero vector is only a multiple of the zero vector, regardless of sign.
+    if any(fuzzy_and(e.is_zero for e in v) for v in (a, b)):
+        return _is_nonzero_multiple(a, b)
 
     # If b = λ·a, then λ = b[k] / a[k] for any a[k] ≠ 0, and 1/λ = a[k] / b[k]
     # for any b[k] ≠ 0. Both have the same sign, and checking it is cheap, so do

@@ -44,6 +44,17 @@ class TestIsNonZeroMultiple:
         assert is_nonzero_multiple(Matrix([1, 2]), Matrix([0, 0])) is False
         assert is_nonzero_multiple(Matrix([0, 0]), Matrix([1, 2])) is False
 
+    def test_zero_vs_undecidable_zero(self):
+        x = Symbol("x")
+        assert is_nonzero_multiple([x, 0, 0], [0, 0, 0]) is None
+        assert is_nonzero_multiple([0, 0, 0], [x, 0, 0]) is None
+
+    def test_zero_vs_zero_after_expansion(self):
+        x = Symbol("x")
+        zero_expr = (x + 1) ** 2 - x**2 - 2 * x - 1
+        assert is_nonzero_multiple([zero_expr, 0], [0, 0]) is True
+        assert is_nonzero_multiple([0, 0], [zero_expr + 1, 0]) is False
+
     def test_matrices(self):
         matrix_1234 = Matrix([[1, 2], [3, 4]])
         assert is_nonzero_multiple(Matrix([[1, 2]]), Matrix([[1], [2]])) is False
@@ -122,6 +133,17 @@ class TestIsPositiveMultiple:
         assert is_positive_multiple(Matrix([0, 0]), Matrix([0, 0])) is True
         assert is_positive_multiple(Matrix([1, 2]), Matrix([0, 0])) is False
         assert is_positive_multiple(Matrix([0, 0]), Matrix([1, 2])) is False
+
+    def test_zero_vs_undecidable_zero(self):
+        x = Symbol("x")
+        assert is_positive_multiple([x, 0, 0], [0, 0, 0]) is None
+        assert is_positive_multiple([0, 0, 0], [x, 0, 0]) is None
+
+    def test_zero_vs_zero_after_expansion(self):
+        x = Symbol("x")
+        zero_expr = (x + 1) ** 2 - x**2 - 2 * x - 1
+        assert is_positive_multiple([zero_expr, 0], [0, 0]) is True
+        assert is_positive_multiple([0, 0], [zero_expr + 1, 0]) is False
 
     def test_matrices(self):
         matrix_1234 = Matrix([[1, 2], [3, 4]])
