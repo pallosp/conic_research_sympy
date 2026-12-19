@@ -61,3 +61,5 @@ A symbolic 2D projective and Euclidean geometry toolkit built on **SymPy**.
   expected values from the inputs or from named library functions, or give
   constants descriptive names. Use the predicates in `lib.matrix` (e.g.
   `is_real_matrix`, `is_nonzero_multiple`) instead of hand-written checks.
+- **Commits**: One-line commit messages. Attribute the model without an email
+  address.
