@@ -76,13 +76,58 @@ def conic_through_points(
     section 10.1
     """
     p1, p2, p3, p4, p5 = [point_to_vec3(p) for p in [p1, p2, p3, p4, p5]]
-    g1 = p1.cross(p3)
-    g2 = p2.cross(p4)
+    # Two pairs of opposite sides of the quadrilateral p₁p₂p₃p₄.
+    g1 = p1.cross(p2)
+    g2 = p3.cross(p4)
+    h1 = p1.cross(p4)
+    h2 = p2.cross(p3)
+    # Two line pair conics built from the opposite sides of the quadrilateral.
+    # Both of them, as well as their linear combinations contain all of p₁…p₄.
+    g = g1 * g2.T + g2 * g1.T
+    h = h1 * h2.T + h2 * h1.T
+    # The coefficients make p₅ᵀ·(λ·g + μ·h)·p₅ vanish.
+    return g * p5.dot(h1) * p5.dot(h2) - h * p5.dot(g1) * p5.dot(g2)
+
+
+def conics_from_points_and_tangent(
+    p1: Point,
+    p2: Point,
+    p3: Point,
+    p4: Point,
+    tangent: Line,
+) -> tuple[Conic, Conic]:
+    """Computes the two conics that go through four points and touch a line.
+
+    For real input the conics are real iff
+    `(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄] ≥ 0`,
+    where `t` is the tangent and `[pᵢ pⱼ pₖ]` is the determinant of three
+    points. Otherwise the returned matrices are complex. The two conics
+    coincide if this product is zero, i.e. if a point lies on the tangent or
+    three points are collinear.
+
+    *Formula*:
+    [research/construction/conics_from_points_and_tangent.py](../src/research/construction/conics_from_points_and_tangent.py)
+    """
+    p1, p2, p3, p4 = [point_to_vec3(p) for p in [p1, p2, p3, p4]]
+    # Same pencil of conics as in conic_through_points.
+    g1 = p1.cross(p2)
+    g2 = p3.cross(p4)
     h1 = p1.cross(p4)
     h2 = p2.cross(p3)
     g = g1 * g2.T + g2 * g1.T
     h = h1 * h2.T + h2 * h1.T
-    return g * p5.dot(h1) * p5.dot(h2) - h * p5.dot(g1) * p5.dot(g2)
+    # λ·g + μ·h touches the tangent t iff λ:μ = (√m ± √n)² : u², where
+    # m = [t g₁ h₁]·[t g₂ h₂], n = [t g₁ h₂]·[t g₂ h₁], u = [t g₁ g₂]. The second
+    # solution equals v² : (√m + √n)² with v = [t h₁ h₂], which stays non-zero
+    # when t goes through g₁×g₂, i.e. when u = 0.
+    sqrt_m = sqrt(tangent.dot(g1.cross(h1)) * tangent.dot(g2.cross(h2)))
+    sqrt_n = sqrt(tangent.dot(g1.cross(h2)) * tangent.dot(g2.cross(h1)))
+    u = tangent.dot(g1.cross(g2))
+    v = tangent.dot(h1.cross(h2))
+    return (
+        g * (sqrt_m + sqrt_n) ** 2 + h * u**2,
+        g * v**2 + h * (sqrt_m + sqrt_n) ** 2,
+    )
 
 
 def conic_from_focus_and_directrix(

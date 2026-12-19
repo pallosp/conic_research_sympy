@@ -41,6 +41,7 @@ from lib.conic import (
     conic_from_focus_and_directrix,
     conic_from_poly,
     conic_through_points,
+    conics_from_points_and_tangent,
     conjugate_axis,
     directrices,
     directrix_pair_conic,
@@ -150,15 +151,57 @@ class TestConicThroughPoints:
         conic = conic_through_points(p1, p2, p3, p4, p5)
         assert is_nonzero_multiple(conic, line_pair_conic(X_AXIS, Y_AXIS))
 
-    def four_collinear_points(self):
+    def test_four_collinear_points(self):
         p1, p2, p3, p4, p5 = (0, 0), (1, 0), (2, 0), (3, 0), (0, 1)
         conic = conic_through_points(p1, p2, p3, p4, p5)
         assert conic.is_zero_matrix
 
-    def coincident_points(self):
+    def test_coincident_points(self):
         p1, p2, p3, p4, p5 = (0, 0), (0, 0), (1, 0), (0, 1), (1, 1)
         conic = conic_through_points(p1, p2, p3, p4, p5)
         assert conic.is_zero_matrix
+
+
+class TestConicsFromPointsAndTangent:
+    # The vertices of a convex quadrilateral, no three of them collinear.
+    points = (0, 0), (4, 1), (5, 6), (1, 3)
+
+    def assert_solutions(self, conics: tuple[Conic, Conic], tangent: Line):
+        for conic in conics:
+            for p in self.points:
+                assert conic_contains_point(conic, p)
+            assert is_tangent(conic, tangent)
+
+    def test_all_points_on_one_side(self):
+        tangent = Matrix([1, 1, 1])  # x + y + 1 = 0
+        conics = conics_from_points_and_tangent(*self.points, tangent)
+        self.assert_solutions(conics, tangent)
+        assert is_real_matrix(conics[0])
+        assert is_real_matrix(conics[1])
+        assert is_nonzero_multiple(*conics) is False
+
+    def test_tangent_separates_points(self):
+        tangent = Matrix([1, 1, -1])  # x + y = 1, only (0, 0) on the negative side
+        conics = conics_from_points_and_tangent(*self.points, tangent)
+        self.assert_solutions(conics, tangent)
+        assert is_real_matrix(conics[0].expand()) is False
+        assert is_real_matrix(conics[1].expand()) is False
+
+    def test_tangent_through_point(self):
+        tangent = line_through_point(self.points[0], direction=(1, 0))
+        conics = conics_from_points_and_tangent(*self.points, tangent)
+        self.assert_solutions(conics, tangent)
+        assert conics[0].is_zero_matrix is False
+        assert is_nonzero_multiple(*conics)
+
+    def test_tangent_through_intersection_of_opposite_sides(self):
+        p1, p2, p3, p4 = self.points
+        side_intersection = line_x_line(line_between(p1, p2), line_between(p3, p4))
+        tangent = line_between(side_intersection, (0, 1))
+        conics = conics_from_points_and_tangent(*self.points, tangent)
+        self.assert_solutions(conics, tangent)
+        assert conics[0].is_zero_matrix is False
+        assert conics[1].is_zero_matrix is False
 
 
 class TestConicFromFocusAndDirectrix:
