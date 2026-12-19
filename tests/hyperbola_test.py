@@ -1,5 +1,5 @@
 import pytest
-from sympy import I, Matrix, MatrixBase, Rational, acos, nan, pi, sqrt, symbols
+from sympy import Expr, I, Matrix, MatrixBase, Rational, acos, nan, pi, sqrt, symbols
 from sympy.abc import x, y
 
 from lib.conic import (
@@ -41,6 +41,14 @@ class TestHyperbolaFromFociAndPoint:
         hyperbola = hyperbola_from_foci_and_point(f1, f2, p)
         x, y = symbols("x y")
         assert is_nonzero_multiple(hyperbola, conic_from_poly(x * y - 4))
+
+    @pytest.mark.parametrize("scale", [-1, I])
+    def test_independent_of_point_scaling(self, scale: Expr):
+        f1, f2, p = Matrix([1, 2, 1]), Matrix([3, 4, 1]), Matrix([0, 3, 1])
+        expected = hyperbola_from_foci_and_point(f1, f2, p)
+        assert hyperbola_from_foci_and_point(f1 * scale, f2, p) == expected
+        assert hyperbola_from_foci_and_point(f1, f2 * scale, p) == expected
+        assert hyperbola_from_foci_and_point(f1, f2, p * scale) == expected
 
 
 class TestFocalAxisAsymptoteAngle:

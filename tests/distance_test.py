@@ -1,5 +1,5 @@
 import pytest
-from sympy import Matrix, MatrixSymbol, Rational, nan, sqrt, symbols
+from sympy import Expr, I, Matrix, MatrixSymbol, Rational, nan, sqrt, symbols
 
 from lib.distance import (
     parallel_line_distance,
@@ -21,7 +21,14 @@ class TestPointPointDistance:
     def test_two_euclidean_points(self):
         assert point_point_distance((2, 3), (5, 7)) == 5
         assert point_point_distance((2, 3, 1), (5, 7, 1)) == 5
-        assert point_point_distance((-2, -3, -1), (5, 7, 1)) == -5
+
+    @pytest.mark.parametrize("scale", [-1, I])
+    def test_independent_of_scaling(self, scale: Expr):
+        point1 = Matrix([2, 3, 1])
+        point2 = Matrix([5, 7, 1])
+        distance = point_point_distance(point1, point2)
+        assert point_point_distance(point1 * scale, point2) == distance
+        assert point_point_distance(point1, point2 * scale) == distance
 
     def test_one_ideal_point(self):
         assert point_point_distance((1, 2), ideal_point(3, 4)).is_infinite

@@ -9,7 +9,10 @@ def point_point_distance(
     point1: Point,
     point2: Point,
 ) -> Expr:
-    """Computes the signed distance between two points.
+    """Computes the distance between two points.
+
+    The result doesn't depend on the points' homogeneous scaling. For complex
+    points it's the principal square root of the squared distance.
 
     Special cases:
      - the distance between finite and ideal points is infinity
@@ -17,7 +20,9 @@ def point_point_distance(
     """
     x1, y1, z1 = point_to_vec3(point1).flat()
     x2, y2, z2 = point_to_vec3(point2).flat()
-    return sqrt((x2 * z1 - x1 * z2) ** 2 + (y2 * z1 - y1 * z2) ** 2) / (z1 * z2)
+    return sqrt(
+        ((x2 * z1 - x1 * z2) ** 2 + (y2 * z1 - y1 * z2) ** 2) / (z1 * z2) ** 2,
+    )
 
 
 def point_line_distance(point: FinitePoint, line: Line | MatrixExpr) -> Expr:

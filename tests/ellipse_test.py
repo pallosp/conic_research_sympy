@@ -1,5 +1,5 @@
 import pytest
-from sympy import Matrix, Symbol, factor, nan, pi, simplify, symbols
+from sympy import Expr, I, Matrix, Symbol, factor, nan, pi, simplify, symbols
 
 from lib.central_conic import conic_center, primary_radius, secondary_radius
 from lib.circle import UNIT_CIRCLE, circle
@@ -76,6 +76,14 @@ class TestEllipseFromFociAndPoint:
         center = [coord.simplify() for coord in conic_center(ellipse).flat()]
         assert center == [2, 3]
         assert conic_contains_point(ellipse, p)
+
+    @pytest.mark.parametrize("scale", [-1, I])
+    def test_independent_of_point_scaling(self, scale: Expr):
+        f1, f2, p = Matrix([1, 2, 1]), Matrix([3, 4, 1]), Matrix([0, 0, 1])
+        expected = ellipse_from_foci_and_point(f1, f2, p)
+        assert ellipse_from_foci_and_point(f1 * scale, f2, p) == expected
+        assert ellipse_from_foci_and_point(f1, f2 * scale, p) == expected
+        assert ellipse_from_foci_and_point(f1, f2, p * scale) == expected
 
     def test_collinear_points(self):
         f1 = (1, 2)

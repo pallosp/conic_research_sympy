@@ -3620,7 +3620,10 @@ def point_point_distance(point1: Point, point2: Point) -> Expr
 
 ([source](../src/lib/distance.py#L8))
 
-Computes the signed distance between two points.
+Computes the distance between two points.
+
+The result doesn't depend on the points' homogeneous scaling. For complex
+points it's the principal square root of the squared distance.
 
 Special cases:
  - the distance between finite and ideal points is infinity
@@ -3634,7 +3637,7 @@ Special cases:
 def point_line_distance(point: FinitePoint, line: Line | MatrixExpr) -> Expr
 ```
 
-([source](../src/lib/distance.py#L23))
+([source](../src/lib/distance.py#L28))
 
 Computes the signed distance between a point and a projective line.
 
@@ -3654,7 +3657,7 @@ Special cases:
 def parallel_line_distance(line1: Line, line2: Line) -> Expr
 ```
 
-([source](../src/lib/distance.py#L41))
+([source](../src/lib/distance.py#L46))
 
 Computes the signed distance between two parallel lines.
 
