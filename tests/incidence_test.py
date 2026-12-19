@@ -45,8 +45,9 @@ from lib.line import (
     Y_AXIS,
     horizontal_line,
     line_through_point,
+    vertical_line,
 )
-from lib.point import ORIGIN
+from lib.point import CIRCULAR_POINT_I, CIRCULAR_POINT_J, ORIGIN
 from lib.polar_conic import (
     POLAR_UNIT_CIRCLE,
     conic_from_polar_matrix,
@@ -372,6 +373,13 @@ class TestAreCollinear:
         assert are_collinear([(1, 2), (3, 4), (5, 6), (7, 8)]) is True
         assert are_collinear([(1, 2), (3, 4), (5, 6), (7, 9)]) is False
 
+    def test_three_complex_points(self):
+        assert are_collinear([(0, 0), (1, 0), (0, I)]) is False
+
+    def test_four_complex_points(self):
+        # M·Mᵀ singular, although the points are not collinear
+        assert are_collinear([(1, 1), (-1, 1), (I, 0), (-I, 0)]) is False
+
 
 class TestAreConcurrent:
     def test_symbolic_lines(self):
@@ -398,6 +406,11 @@ class TestAreConcurrent:
         assert are_concurrent([horiz1, horiz2, X_AXIS, Y_AXIS]) is False
         # This is actually False, but Sympy 1.14 can't prove it.
         assert are_concurrent([horiz1, horiz2, horiz3, Y_AXIS]) is None
+
+    def test_four_complex_lines(self):
+        parallels = [vertical_line(-1), vertical_line(1)]
+        complex_lines = [Matrix([I, 1, 1]), Matrix([-I, 1, 1])]
+        assert are_concurrent([*parallels, *complex_lines]) is False
 
 
 class TestAreOnSameConic:
@@ -445,6 +458,15 @@ class TestAreCocircular:
         assert are_cocircular([(1, 0), (0, 1), (-1, 0), (0, -2)]) is False
         x = Symbol("x")
         assert are_cocircular([(1, 0), (0, 1), (-1, 0), (0, x)]) is None
+
+    def test_three_symbolic_two_circular_points(self):
+        p1, p2, p3 = symbols("x1 y1"), symbols("x2 y2"), symbols("x3 y3")
+        assert are_cocircular([p1, p2, p3, CIRCULAR_POINT_I, CIRCULAR_POINT_J]) is True
+
+    def test_complex_point_off_the_circle(self):
+        square_corners = [(0, 0), (1, 0), (0, 1), (1, 1)]
+        assert are_cocircular([*square_corners[:3], (1, I)]) is False
+        assert are_cocircular([*square_corners, (1, I)]) is False
 
     def test_five_cocircular_points(self):
         cocircular_points = [(2, 0), (0, 2), (-2, 0), (0, -2), (sqrt(2), sqrt(2))]

@@ -3,8 +3,10 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Self, cast, overload
 
 from sympy import (
+    Dummy,
     Expr,
     Function,
+    I,
     ImmutableMatrix,
     Integer,
     Matrix,
@@ -482,16 +484,36 @@ def is_full_rank(
     Takes an optional `simplifier` callback that simplifies the determinant
     before it gets compared to zero. Returns `None` if the result is
     undecidable.
+
+    *Algorithm*: checks whether the determinant of the matrix, or of its
+    [Gram matrix](https://en.wikipedia.org/wiki/Gram_matrix) if it's not
+    square, is nonzero.
     """
     rows, cols = matrix.shape
+    # is_Rational is only True for rational numbers, not for rational symbols.
     if all(el.is_Rational for el in matrix.flat()):
         return matrix.rank() == min(rows, cols)
 
-    if cols < rows:
-        matrix = matrix.T * matrix
-    elif cols > rows:
-        matrix = matrix * matrix.T
+    def is_nonzero_det(m: MatrixBase) -> bool | None:
+        # The Laplace method is usually faster for symbolic matrices than the
+        # default Bareiss algorithm.
+        # is_nonzero would also require the determinant to be real.
+        return fuzzy_not(simplifier(m.det("laplace")).is_zero)
 
-    # The Laplace method is usually faster for symbolic matrices than the
-    # default Bareiss algorithm.
-    return simplifier(matrix.det("laplace")).is_nonzero
+    def gram_matrix(m: MatrixBase) -> MatrixBase:
+        return m.H * m if cols < rows else m * m.H
+
+    if rows == cols:
+        return is_nonzero_det(matrix)
+
+    full_rank = is_nonzero_det(gram_matrix(matrix))
+    complex_symbols = [s for s in matrix.free_symbols if s.is_real is not True]
+    if full_rank is not None or not complex_symbols:
+        return full_rank
+
+    # conjugate(x) terms often make the sign undecidable. Replacing x with
+    # u + 𝑖·v, where u and v are real, turns them into |x|² = u² + v².
+    for symbol in complex_symbols:
+        re, im = Dummy(real=True), Dummy(real=True)
+        matrix = matrix.subs(symbol, re + I * im)
+    return is_nonzero_det(gram_matrix(matrix))

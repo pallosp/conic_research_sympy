@@ -276,9 +276,7 @@ def are_concurrent(
     if len(lines) <= 2:
         return True
     lines_as_matrix = MatrixBase.hstack(*lines)
-    if len(lines) == 3:
-        return lines_as_matrix.det().is_zero
-    return simplifier((lines_as_matrix * lines_as_matrix.T).det()).is_zero
+    return fuzzy_not(is_full_rank(lines_as_matrix, simplifier=simplifier))
 
 
 def are_on_same_conic(

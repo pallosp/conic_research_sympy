@@ -479,6 +479,18 @@ class TestIsFullRank:
         assert is_full_rank(Matrix([[1, 2, 3], [2, 4, 6]])) is False
         assert is_full_rank(Matrix([[1, 2, 3], [2, 4, 6]]).T) is False
 
+    def test_complex_matrix(self):
+        # Full rank, despite Mᵀ·M = 1² + 𝑖² = 0
+        assert is_full_rank(Matrix([1, I])) is True
+
+    def test_complex_square_matrix(self):
+        assert is_full_rank(Matrix.diag(1, I)) is True
+        assert is_full_rank(Matrix([[1, I], [I, -1]])) is False
+
+    def test_symbolic_complex_matrix(self):
+        # Nonzero for every x, despite Mᵀ·M = x² vanishing at x = 0
+        assert is_full_rank(Matrix([1, I, Symbol("x")])) is True
+
     def test_symbolic_square_matrix(self):
         x = Symbol("x")
         assert is_full_rank(Matrix([[x, x + 1], [x + 1, x + 2]])) is True
