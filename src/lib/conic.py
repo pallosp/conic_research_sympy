@@ -383,8 +383,9 @@ def directrix_pair_conic(conic: Conic) -> Conic:
     For non-degenerate conics, each directrix is the [polar](#conic.polar_line) of its
     focus. By
     [Plücker's definition](https://en.wikipedia.org/wiki/Focus_(geometry)#Generalizations),
-    the foci are where the tangents through the circular points meet, so a circle's
-    center is a double focus. A parabola's second focus is its ideal point, as a
+    the foci are where the tangents through the
+    [circular points](#point.CIRCULAR_POINTS) meet, so a circle's center is a double
+    focus. A parabola's second focus is its ideal point, as a
     limiting case. Both points have the ideal line as their polar.
 
     Result by conic type:

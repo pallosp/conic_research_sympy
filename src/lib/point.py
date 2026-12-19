@@ -11,16 +11,15 @@ ZERO_POINT: ImmutableMatrix = ImmutableMatrix([0, 0, 0])
 #: The point at (0, 0)
 ORIGIN: ImmutableMatrix = ImmutableMatrix([0, 0, 1])
 
-#: The circular point at infinity `(1 : i : 0)`, also known as a cyclic or
-#: isotropic point. Every circle passes through it.
+#: The circular points at infinity `(1 : i : 0)` and `(1 : -i : 0)`, also
+#: known as cyclic or isotropic points. They are complex conjugates of each
+#: other, and every circle passes through both of them.
 #:
 #: https://en.wikipedia.org/wiki/Circular_points_at_infinity
-CIRCULAR_POINT_I: ImmutableMatrix = ImmutableMatrix([1, I, 0])
-
-#: The circular point at infinity `(1 : -i : 0)`, also known as a cyclic or
-#: isotropic point. It is the complex conjugate of `CIRCULAR_POINT_I`.
-#: Every circle passes through it.
-CIRCULAR_POINT_J: ImmutableMatrix = ImmutableMatrix([1, -I, 0])
+CIRCULAR_POINTS: tuple[ImmutableMatrix, ImmutableMatrix] = (
+    ImmutableMatrix([1, I, 0]),
+    ImmutableMatrix([1, -I, 0]),
+)
 
 
 def ideal_point(x: Scalar, y: Scalar) -> PointVector:

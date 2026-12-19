@@ -30,8 +30,7 @@
 * [point](#point)
   * [ZERO\_POINT](#point.ZERO_POINT)
   * [ORIGIN](#point.ORIGIN)
-  * [CIRCULAR\_POINT\_I](#point.CIRCULAR_POINT_I)
-  * [CIRCULAR\_POINT\_J](#point.CIRCULAR_POINT_J)
+  * [CIRCULAR\_POINTS](#point.CIRCULAR_POINTS)
   * [ideal\_point](#point.ideal_point)
   * [ideal\_point\_on\_line](#point.ideal_point_on_line)
   * [point\_to\_xy](#point.point_to_xy)
@@ -614,22 +613,15 @@ return it when the resulting point is undefined.
 
 The point at (0, 0)
 
-<a id="point.CIRCULAR_POINT_I"></a>
+<a id="point.CIRCULAR_POINTS"></a>
 
-#### CIRCULAR\_POINT\_I
+#### CIRCULAR\_POINTS
 
-The circular point at infinity `(1 : i : 0)`, also known as a cyclic or
-isotropic point. Every circle passes through it.
+The circular points at infinity `(1 : i : 0)` and `(1 : -i : 0)`, also
+known as cyclic or isotropic points. They are complex conjugates of each
+other, and every circle passes through both of them.
 
 https://en.wikipedia.org/wiki/Circular_points_at_infinity
-
-<a id="point.CIRCULAR_POINT_J"></a>
-
-#### CIRCULAR\_POINT\_J
-
-The circular point at infinity `(1 : -i : 0)`, also known as a cyclic or
-isotropic point. It is the complex conjugate of `CIRCULAR_POINT_I`.
-Every circle passes through it.
 
 <a id="point.ideal_point"></a>
 
@@ -639,7 +631,7 @@ Every circle passes through it.
 def ideal_point(x: Scalar, y: Scalar) -> PointVector
 ```
 
-([source](../src/lib/point.py#L26))
+([source](../src/lib/point.py#L25))
 
 Creates an ideal point at the given direction.
 
@@ -651,7 +643,7 @@ Creates an ideal point at the given direction.
 def ideal_point_on_line(line: Line) -> PointVector
 ```
 
-([source](../src/lib/point.py#L31))
+([source](../src/lib/point.py#L30))
 
 Returns the coordinates of the ideal point on the line.
 
@@ -668,7 +660,7 @@ If the line is the ideal line, returns `[0, 0, 0]ᵀ`.
 def point_to_xy(point: FinitePoint) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L42))
+([source](../src/lib/point.py#L41))
 
 Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
 
@@ -680,7 +672,7 @@ Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
 def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L51))
+([source](../src/lib/point.py#L50))
 
 Returns the components of a 2D direction vector or an ideal point.
 
@@ -692,7 +684,7 @@ Returns the components of a 2D direction vector or an ideal point.
 def point_to_vec3(point: Point | MatrixExpr) -> PointVector | MatrixExpr
 ```
 
-([source](../src/lib/point.py#L66))
+([source](../src/lib/point.py#L65))
 
 Computes the homogeneous coordinates of a projective point.
 
@@ -707,7 +699,7 @@ row vectors to columns.
 def centroid(*points: FinitePoint) -> Matrix
 ```
 
-([source](../src/lib/point.py#L86))
+([source](../src/lib/point.py#L85))
 
 Computes the centroid of a set of points.
 
@@ -721,7 +713,7 @@ Returns the point's coordinates as a 2D column vector.
 def perpendicular_foot(point: FinitePoint, line: Line) -> Matrix
 ```
 
-([source](../src/lib/point.py#L103))
+([source](../src/lib/point.py#L102))
 
 Computes the foot of the perpendicular through a point to a line.
 
@@ -1457,8 +1449,9 @@ Computes the line pair conic formed by the directrices of a conic.
 For non-degenerate conics, each directrix is the [polar](#conic.polar_line) of its
 focus. By
 [Plücker's definition](https://en.wikipedia.org/wiki/Focus_(geometry)#Generalizations),
-the foci are where the tangents through the circular points meet, so a circle's
-center is a double focus. A parabola's second focus is its ideal point, as a
+the foci are where the tangents through the
+[circular points](#point.CIRCULAR_POINTS) meet, so a circle's center is a double
+focus. A parabola's second focus is its ideal point, as a
 limiting case. Both points have the ideal line as their polar.
 
 Result by conic type:
@@ -1487,7 +1480,7 @@ Result by conic type:
 def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L411))
+([source](../src/lib/conic.py#L412))
 
 Computes the directrices of a conic.
 
@@ -1553,7 +1546,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L493))
+([source](../src/lib/conic.py#L494))
 
 Computes the ideal points on a conic section.
 
@@ -1584,7 +1577,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L523))
+([source](../src/lib/conic.py#L524))
 
 Computes the generalized projective center of a conic.
 
@@ -1608,7 +1601,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L541))
+([source](../src/lib/conic.py#L542))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1629,7 +1622,7 @@ def polar_line(conic: Conic,
                pole_point: Point | MatrixExpr) -> Line | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L559))
+([source](../src/lib/conic.py#L560))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1660,7 +1653,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L585))
+([source](../src/lib/conic.py#L586))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1701,7 +1694,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L619))
+([source](../src/lib/conic.py#L620))
 
 Computes the two tangent lines of a conic through a point.
 

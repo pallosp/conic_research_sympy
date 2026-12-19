@@ -8,8 +8,7 @@ from lib.incidence import conic_contains_point
 from lib.line import IDEAL_LINE, X_AXIS
 from lib.matrix import is_nonzero_multiple, pivot_column
 from lib.point import (
-    CIRCULAR_POINT_I,
-    CIRCULAR_POINT_J,
+    CIRCULAR_POINTS,
     ZERO_POINT,
     centroid,
     direction_to_xy,
@@ -137,22 +136,22 @@ class TestPerpendicularFoot:
 
 
 class TestCircularPoints:
-    @pytest.mark.parametrize("point", [CIRCULAR_POINT_I, CIRCULAR_POINT_J])
+    @pytest.mark.parametrize("point", CIRCULAR_POINTS)
     def test_on_circles(self, point: MatrixBase) -> None:
         assert conic_contains_point(circle((3, -2), r=5), point)
         assert conic_contains_point(circle((3, -2), r=0), point)
         assert conic_contains_point(circle((3, -2), r=2 * I), point)
 
-    @pytest.mark.parametrize("point", [CIRCULAR_POINT_I, CIRCULAR_POINT_J])
+    @pytest.mark.parametrize("point", CIRCULAR_POINTS)
     def test_on_double_ideal_line(self, point: MatrixBase) -> None:
         assert conic_contains_point(DOUBLE_IDEAL_LINE, point)
 
-    @pytest.mark.parametrize("point", [CIRCULAR_POINT_I, CIRCULAR_POINT_J])
+    @pytest.mark.parametrize("point", CIRCULAR_POINTS)
     def test_not_on_non_circular_point_conic(self, point: MatrixBase) -> None:
         conic = point_conic((3, -2))
         assert is_circular(conic) is False
         assert conic_contains_point(conic, point) is False
 
-    @pytest.mark.parametrize("point", [CIRCULAR_POINT_I, CIRCULAR_POINT_J])
+    @pytest.mark.parametrize("point", CIRCULAR_POINTS)
     def test_not_on_double_real_line(self, point: MatrixBase) -> None:
         assert conic_contains_point(double_line_conic(X_AXIS), point) is False

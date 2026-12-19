@@ -7,7 +7,7 @@ from typing import cast
 from sympy import Determinant, Expr, Matrix, S, factor, sqrt, symbols
 
 from lib.incidence import are_on_same_conic
-from lib.point import CIRCULAR_POINT_I, CIRCULAR_POINT_J, point_to_xy
+from lib.point import CIRCULAR_POINTS, point_to_xy
 from research.pretty_print import println_indented
 
 
@@ -24,8 +24,7 @@ def richter_gebert_poly(p1: Matrix, p2: Matrix, p3: Matrix, p4: Matrix) -> Expr:
         poly = p
         return p
 
-    circular_points = [CIRCULAR_POINT_I, CIRCULAR_POINT_J]
-    are_on_same_conic([p1, p2, p3, p4, *circular_points], simplifier=save_poly)
+    are_on_same_conic([p1, p2, p3, p4, *CIRCULAR_POINTS], simplifier=save_poly)
     # are_on_same_conic() calls save_poly for 6 points, which pyright can't know.
     return cast("Expr", poly)
 

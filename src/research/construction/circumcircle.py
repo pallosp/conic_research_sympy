@@ -3,7 +3,7 @@
 from sympy import I, cancel, gcd, symbols
 
 from lib.conic import conic_through_points, projective_conic_center
-from lib.point import CIRCULAR_POINT_I, CIRCULAR_POINT_J
+from lib.point import CIRCULAR_POINTS
 from research.poly_as_det import normalize_det3, poly_as_det3
 from research.pretty_print import println_indented
 
@@ -13,7 +13,7 @@ p3 = x3, y3, z3 = symbols("x3 y3 z3")
 
 print("\nCircumcircle as conic matrix:\n")
 
-circumcircle = conic_through_points(p1, p2, p3, CIRCULAR_POINT_I, CIRCULAR_POINT_J)
+circumcircle = conic_through_points(p1, p2, p3, *CIRCULAR_POINTS)
 circumcircle /= -2 * I
 
 println_indented(circumcircle.applyfunc(lambda e: normalize_det3(poly_as_det3(e))))

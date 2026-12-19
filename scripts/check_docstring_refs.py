@@ -27,6 +27,8 @@ def extract_anchors_from_tree(module: str, tree: ast.Module) -> Iterator[str]:
             for target in node.targets:
                 if isinstance(target, ast.Name):
                     yield f"{module}.{target.id}"
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            yield f"{module}.{node.target.id}"
 
 
 def collect_anchors(trees: dict[Path, ast.Module]) -> Iterator[str]:

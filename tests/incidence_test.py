@@ -47,7 +47,7 @@ from lib.line import (
     line_through_point,
     vertical_line,
 )
-from lib.point import CIRCULAR_POINT_I, CIRCULAR_POINT_J, ORIGIN
+from lib.point import CIRCULAR_POINTS, ORIGIN
 from lib.polar_conic import (
     POLAR_UNIT_CIRCLE,
     conic_from_polar_matrix,
@@ -461,7 +461,7 @@ class TestAreCocircular:
 
     def test_three_symbolic_two_circular_points(self):
         p1, p2, p3 = symbols("x1 y1"), symbols("x2 y2"), symbols("x3 y3")
-        assert are_cocircular([p1, p2, p3, CIRCULAR_POINT_I, CIRCULAR_POINT_J]) is True
+        assert are_cocircular([p1, p2, p3, *CIRCULAR_POINTS]) is True
 
     def test_complex_point_off_the_circle(self):
         square_corners = [(0, 0), (1, 0), (0, 1), (1, 1)]
