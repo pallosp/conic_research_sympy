@@ -162,8 +162,15 @@ def conic_matrix(  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positi
     ```
 
     or in expanded form `ax² + 2bxy + cy² + 2dx + 2ey + f = 0`
+
+    Raises `ValueError` if any element is known to be finite and non-real.
+    Elements of undecidable realness are accepted, and so are `nan` and `zoo`,
+    which mark the conics constructed from invalid inputs.
     """
-    return Matrix([[a, b, d], [b, c, e], [d, e, f]])
+    conic = Matrix([[a, b, d], [b, c, e], [d, e, f]])
+    if any(el.is_finite and el.is_real is False for el in conic.flat()):
+        raise ValueError("The conic matrix elements must be real.")
+    return conic
 
 
 def conic_coefficients(conic: Conic) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]:

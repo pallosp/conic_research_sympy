@@ -11,9 +11,11 @@ from sympy import (
     ZeroMatrix,
     cos,
     factor,
+    nan,
     sin,
     sqrt,
     symbols,
+    zoo,
 )
 
 from lib.matrix import (
@@ -227,6 +229,17 @@ class TestConicMatrix:
         assert conic_matrix(1, 2, 3, 4, 5, 6) == Matrix(
             [[1, 2, 4], [2, 3, 5], [4, 5, 6]],
         )
+
+    def test_accepts_undecidable_realness(self):
+        conic = conic_matrix(*symbols("a:f"))
+        assert is_real_matrix(conic) is None
+
+    def test_rejects_non_real_element(self):
+        with pytest.raises(ValueError, match="must be real"):
+            conic_matrix(1, 0, 1, 0, 0, I)
+
+    def test_accepts_undefined_elements(self):
+        assert conic_matrix(1, 0, 1, 0, nan, zoo).has(nan, zoo)
 
     def test_conic_coefficients(self):
         assert conic_coefficients(conic_matrix(1, 2, 3, 4, 5, 6)) == (1, 2, 3, 4, 5, 6)
