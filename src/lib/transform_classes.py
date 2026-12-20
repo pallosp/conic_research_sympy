@@ -1,7 +1,10 @@
+from typing import TYPE_CHECKING
+
 from sympy import Matrix, simplify
 from sympy.core.logic import fuzzy_and
 
-from lib.type_aliases import Simplifier, Transformation
+if TYPE_CHECKING:
+    from lib.type_aliases import Simplifier, Transformation
 
 
 def is_homography(

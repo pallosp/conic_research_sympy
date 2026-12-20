@@ -1,8 +1,11 @@
 import ast
 import re
 import sys
-from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 # Regex for docstring references: [text](#anchor)
 REF_PATTERN = re.compile(r"\[[^\]]+\]\(#([a-zA-Z0-9_\.]+)\)")

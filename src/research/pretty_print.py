@@ -1,8 +1,11 @@
 import shutil
 from textwrap import indent as indent_multiline
+from typing import TYPE_CHECKING
 
-from sympy import Basic
 from sympy.printing.pretty.pretty import PrettyPrinter
+
+if TYPE_CHECKING:
+    from sympy import Basic
 
 HORIZONTAL_LINE = "=" * 88
 

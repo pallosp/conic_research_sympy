@@ -1,10 +1,9 @@
-from typing import TYPE_CHECKING, TypeAlias, cast
+from typing import TYPE_CHECKING, cast
 
 from sympy import Basic, Eq, Equality, Expr, MatrixBase
 
-from lib.type_aliases import Scalar
-
 if TYPE_CHECKING:
+    from lib.type_aliases import Scalar
 
     class ExprEq(Equality):
         """An equation whose sides are expressions.
@@ -67,7 +66,7 @@ def swap_eq(equation: ExprEq) -> ExprEq:
 
 
 #: An item of an equation chain built by `eq_chain`.
-EqChainItem: TypeAlias = Basic | MatrixBase | tuple[object, ...] | int | float
+type EqChainItem = Basic | MatrixBase | tuple[object, ...] | int | float
 
 
 def eq_chain(*expressions: EqChainItem) -> Eq | EqChainItem:

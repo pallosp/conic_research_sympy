@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 
+from typing import TYPE_CHECKING
+
 from sympy import Expr, Matrix, factor, pprint, symbols
 
 from lib.point import perpendicular_foot
 from lib.transform import homography_from_samples
-from lib.type_aliases import Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Scalar
 
 
 def reflect(point: tuple[Scalar, Scalar], axis: Matrix) -> tuple[Expr, Expr]:

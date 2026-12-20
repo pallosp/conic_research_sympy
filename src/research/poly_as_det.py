@@ -28,9 +28,8 @@ import math
 import random
 import re
 from collections import defaultdict
-from collections.abc import Iterable, Iterator
 from functools import cached_property
-from typing import TypeVar, cast
+from typing import TYPE_CHECKING, cast
 
 from sympy import (
     ZZ,
@@ -48,9 +47,11 @@ from sympy import (
 from sympy.combinatorics import Permutation
 from sympy.polys.rings import PolyElement, PolyRing
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
+
 Exponents = tuple[int, ...]  # exponents of a monomial
 Row = tuple[PolyElement, PolyElement, PolyElement]  # first row of the matrix
-T = TypeVar("T")
 
 
 def _suffix(symbol: Symbol) -> int | None:
@@ -95,7 +96,7 @@ def _distance(p: PolyElement) -> int:
     return sum(abs(c) for c in p.coeffs())
 
 
-def _closest(scored: Iterable[tuple[int, T]], baseline: int) -> list[T]:
+def _closest[T](scored: Iterable[tuple[int, T]], baseline: int) -> list[T]:
     """Items with the smallest distance, provided that it's below baseline."""
     best, items = baseline, []
     for distance, item in scored:

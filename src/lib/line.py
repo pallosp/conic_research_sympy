@@ -1,7 +1,18 @@
+from typing import TYPE_CHECKING
+
 from sympy import ImmutableMatrix, Matrix, MatrixBase, MatrixExpr, sign, sqrt
 
 from lib.point import direction_to_xy, ideal_point, point_to_vec3, point_to_xy
-from lib.type_aliases import Direction, FinitePoint, Line, Point, PointVector, Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import (
+        Direction,
+        FinitePoint,
+        Line,
+        Point,
+        PointVector,
+        Scalar,
+    )
 
 
 def horizontal_line(y: Scalar) -> Line:

@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from sympy import ImmutableMatrix
 
 from lib.matrix import (
@@ -9,7 +11,9 @@ from lib.matrix import (
     skew_matrix,
 )
 from lib.point import point_to_vec3
-from lib.type_aliases import Conic, Line, Point, PointVector
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Line, Point, PointVector
 
 #: The zero matrix. Every point satisfies its equation.
 ZERO_CONIC: ImmutableMatrix = ImmutableMatrix.zeros(3, 3)

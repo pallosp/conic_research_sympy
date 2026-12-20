@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 import pytest
 from sympy import (
     Expr,
@@ -107,7 +109,6 @@ from lib.matrix import (
 )
 from lib.parabola import parabola_directrix
 from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
-from lib.type_aliases import Conic, Line, Point, Scalar
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
@@ -125,6 +126,9 @@ from tests.sample_conics import (
     sample_conics,
 )
 from tests.utils import are_projective_sets_equal, is_explicit_matrix
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Line, Point, Scalar
 
 
 class TestConicFromPoly:

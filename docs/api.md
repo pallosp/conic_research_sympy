@@ -337,7 +337,7 @@ def is_nonzero_multiple(
         m2: MatrixBase | MatrixExpr | Sequence[Scalar]) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L28))
+([source](../src/lib/matrix.py#L31))
 
 Tells whether two matrices are non-zero scalar multiples of each other.
 
@@ -354,7 +354,7 @@ def is_positive_multiple(
         m2: MatrixBase | MatrixExpr | Sequence[Scalar]) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L106))
+([source](../src/lib/matrix.py#L109))
 
 Tells whether two matrices are positive scalar multiples of each other.
 
@@ -370,7 +370,7 @@ def conic_matrix(a: Scalar, b: Scalar, c: Scalar, d: Scalar, e: Scalar,
                  f: Scalar) -> ComplexConic
 ```
 
-([source](../src/lib/matrix.py#L147))
+([source](../src/lib/matrix.py#L150))
 
 Builds a 3x3 symmetric conic matrix from its elements.
 
@@ -392,7 +392,7 @@ def conic_coefficients(
         conic: ComplexConic) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]
 ```
 
-([source](../src/lib/matrix.py#L169))
+([source](../src/lib/matrix.py#L172))
 
 Returns the elements `(a, b, c, d, e, f)` of a conic matrix.
 
@@ -407,7 +407,7 @@ def quadratic_form(sym_matrix: MatrixBase | MatrixExpr,
                    vector: MatrixBase | MatrixExpr) -> Expr
 ```
 
-([source](../src/lib/matrix.py#L180))
+([source](../src/lib/matrix.py#L183))
 
 Computes the quadratic form for a n⨯n symmetric matrix and an n-element
 column vector.
@@ -429,7 +429,7 @@ result.
 class MatrixFunction(MatrixExpr)
 ```
 
-([source](../src/lib/matrix.py#L214))
+([source](../src/lib/matrix.py#L217))
 
 Base class of matrix valued functions of a matrix, which stay
 unevaluated until the result can be determined.
@@ -451,10 +451,10 @@ which retries the evaluation.
 def __new__(cls,
             matrix: MatrixBase | MatrixExpr,
             *,
-            evaluate: bool = True) -> "MatrixBase | Self"
+            evaluate: bool = True) -> MatrixBase | Self
 ```
 
-([source](../src/lib/matrix.py#L242))
+([source](../src/lib/matrix.py#L245))
 
 Evaluates the function if possible, unless `evaluate` is false.
 
@@ -467,7 +467,7 @@ Evaluates the function if possible, unless `evaluate` is false.
 def matrix() -> MatrixBase | MatrixExpr
 ```
 
-([source](../src/lib/matrix.py#L258))
+([source](../src/lib/matrix.py#L261))
 
 The argument of the function.
 
@@ -479,7 +479,7 @@ The argument of the function.
 def skew_matrix(vector3: MatrixBase | MatrixExpr) -> MatrixBase | SkewMatrix
 ```
 
-([source](../src/lib/matrix.py#L304))
+([source](../src/lib/matrix.py#L307))
 
 Creates a skew-symmetric matrix from a 3D column vector.
 
@@ -498,7 +498,7 @@ Returns an explicit matrix for an explicit vector, and an unevaluated
 def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn
 ```
 
-([source](../src/lib/matrix.py#L351))
+([source](../src/lib/matrix.py#L354))
 
 Returns the column of a matrix for its first provably nonzero element.
 
@@ -520,7 +520,7 @@ def pivot_column_and_row(
 ) -> tuple[MatrixBase | PivotColumn, MatrixBase | TransposedPivotRow]
 ```
 
-([source](../src/lib/matrix.py#L365))
+([source](../src/lib/matrix.py#L368))
 
 Returns the column and the transposed row of a matrix for its first
 provably nonzero element, i.e. two column vectors.
@@ -539,7 +539,7 @@ def outer_product_root(
         matrix: MatrixBase | MatrixExpr) -> MatrixBase | OuterProductRoot
 ```
 
-([source](../src/lib/matrix.py#L411))
+([source](../src/lib/matrix.py#L414))
 
 Finds a vector `v` such that `v·vᵀ` equals the given symmetric matrix.
 
@@ -561,7 +561,7 @@ to be non-zero.
 def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L429))
+([source](../src/lib/matrix.py#L432))
 
 Checks if all elements of a matrix are real.
 
@@ -579,7 +579,7 @@ def is_definite_matrix(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L440))
+([source](../src/lib/matrix.py#L443))
 
 Checks if a real matrix is either positive or negative definite.
 
@@ -597,7 +597,7 @@ def is_full_rank(matrix: MatrixBase,
                  simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L479))
+([source](../src/lib/matrix.py#L482))
 
 Tells whether a matrix has full rank.
 
@@ -644,7 +644,7 @@ https://en.wikipedia.org/wiki/Circular_points_at_infinity
 def ideal_point(x: Scalar, y: Scalar) -> PointVector
 ```
 
-([source](../src/lib/point.py#L25))
+([source](../src/lib/point.py#L33))
 
 Creates an ideal point at the given direction.
 
@@ -656,7 +656,7 @@ Creates an ideal point at the given direction.
 def ideal_point_on_line(line: Line) -> PointVector
 ```
 
-([source](../src/lib/point.py#L30))
+([source](../src/lib/point.py#L38))
 
 Returns the coordinates of the ideal point on the line.
 
@@ -673,7 +673,7 @@ If the line is the ideal line, returns `[0, 0, 0]ᵀ`.
 def point_to_xy(point: FinitePoint) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L41))
+([source](../src/lib/point.py#L49))
 
 Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
 
@@ -685,7 +685,7 @@ Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
 def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L50))
+([source](../src/lib/point.py#L58))
 
 Returns the components of a 2D direction vector or an ideal point.
 
@@ -697,7 +697,7 @@ Returns the components of a 2D direction vector or an ideal point.
 def point_to_vec3(point: Point | MatrixExpr) -> PointVector | MatrixExpr
 ```
 
-([source](../src/lib/point.py#L65))
+([source](../src/lib/point.py#L73))
 
 Computes the homogeneous coordinates of a projective point.
 
@@ -712,7 +712,7 @@ row vectors to columns.
 def centroid(*points: FinitePoint) -> Matrix
 ```
 
-([source](../src/lib/point.py#L85))
+([source](../src/lib/point.py#L93))
 
 Computes the centroid of a set of points.
 
@@ -726,7 +726,7 @@ Returns the point's coordinates as a 2D column vector.
 def perpendicular_foot(point: FinitePoint, line: Line) -> Matrix
 ```
 
-([source](../src/lib/point.py#L102))
+([source](../src/lib/point.py#L110))
 
 Computes the foot of the perpendicular through a point to a line.
 
@@ -747,7 +747,7 @@ Degenerates to `[nan, nan]ᵀ` when `point`, `line` or both are infinite.
 def horizontal_line(y: Scalar) -> Line
 ```
 
-([source](../src/lib/line.py#L7))
+([source](../src/lib/line.py#L18))
 
 Constructs a horizontal line with the given y-coordinate.
 
@@ -759,7 +759,7 @@ Constructs a horizontal line with the given y-coordinate.
 def vertical_line(x: Scalar) -> Line
 ```
 
-([source](../src/lib/line.py#L12))
+([source](../src/lib/line.py#L23))
 
 Constructs a vertical line with the given x-coordinate.
 
@@ -771,7 +771,7 @@ Constructs a vertical line with the given x-coordinate.
 def line_between(point1: Point, point2: Point) -> Line
 ```
 
-([source](../src/lib/line.py#L17))
+([source](../src/lib/line.py#L28))
 
 Connects two projective points with a line.
 
@@ -783,7 +783,7 @@ Connects two projective points with a line.
 def parallel_line(with_line: Line, through_point: FinitePoint) -> Line
 ```
 
-([source](../src/lib/line.py#L25))
+([source](../src/lib/line.py#L36))
 
 Constructs a line through a point parallel to a line.
 
@@ -798,7 +798,7 @@ To shift a line by a given distance instead, use
 def offset_line(line: Line, distance: Scalar) -> Line
 ```
 
-([source](../src/lib/line.py#L39))
+([source](../src/lib/line.py#L50))
 
 Shifts a line by the given distance in the direction of its normal vector.
 
@@ -817,7 +817,7 @@ To construct a parallel line through a given point instead, use
 def perpendicular_line(to_line: Line, through_point: FinitePoint) -> Line
 ```
 
-([source](../src/lib/line.py#L53))
+([source](../src/lib/line.py#L64))
 
 Constructs a line through a point perpendicular to a line.
 
@@ -832,7 +832,7 @@ def line_through_point(point: FinitePoint,
                        normal: Direction | None = None) -> Line
 ```
 
-([source](../src/lib/line.py#L63))
+([source](../src/lib/line.py#L74))
 
 Constructs a line through a point with the given direction or normal vector.
 
@@ -859,7 +859,7 @@ Special cases:
 def angle_bisector(line1: Line, line2: Line) -> Line
 ```
 
-([source](../src/lib/line.py#L96))
+([source](../src/lib/line.py#L107))
 
 Constructs the angle bisector of two lines.
 
@@ -884,7 +884,7 @@ Special cases:
 def perpendicular_bisector(point1: FinitePoint, point2: FinitePoint) -> Line
 ```
 
-([source](../src/lib/line.py#L117))
+([source](../src/lib/line.py#L128))
 
 Constructs the perpendicular bisector of two points.
 
@@ -898,7 +898,7 @@ def line_normal(line: Line | MatrixExpr,
                 toward: Point | None = None) -> PointVector
 ```
 
-([source](../src/lib/line.py#L127))
+([source](../src/lib/line.py#L138))
 
 Returns the normal vector of a line, represented as an ideal point.
 
@@ -923,7 +923,7 @@ Special cases:
 def are_parallel(line1: Line, line2: Line) -> bool | None
 ```
 
-([source](../src/lib/line.py#L155))
+([source](../src/lib/line.py#L166))
 
 Tells whether line1 and line2 are parallel.
 
@@ -938,7 +938,7 @@ Considers the ideal line parallel to everything.
 def are_perpendicular(line1: Line, line2: Line) -> bool | None
 ```
 
-([source](../src/lib/line.py#L166))
+([source](../src/lib/line.py#L177))
 
 Tells whether line1 and line2 are perpendicular.
 
@@ -984,7 +984,7 @@ will evaluate to a positive value.
 def signed_area(*points: FinitePoint) -> Expr
 ```
 
-([source](../src/lib/polygon.py#L7))
+([source](../src/lib/polygon.py#L11))
 
 Computes the signed area of the polygon with the given vertices.
 
@@ -1007,7 +1007,7 @@ three points.
 def circumcircle(point1: Point, point2: Point, point3: Point) -> Conic
 ```
 
-([source](../src/lib/triangle.py#L8))
+([source](../src/lib/triangle.py#L12))
 
 Computes the circle through three points.
 
@@ -1035,7 +1035,7 @@ Special cases:
 def circumcenter(point1: Point, point2: Point, point3: Point) -> PointVector
 ```
 
-([source](../src/lib/triangle.py#L48))
+([source](../src/lib/triangle.py#L52))
 
 Computes the center of the circle through three points.
 
@@ -1062,7 +1062,7 @@ def steiner_ellipse(point1: FinitePoint, point2: FinitePoint,
                     point3: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/triangle.py#L85))
+([source](../src/lib/triangle.py#L89))
 
 Constructs the Steiner circumellipse for the given points.
 
@@ -1082,7 +1082,7 @@ def steiner_inellipse(point1: FinitePoint, point2: FinitePoint,
                       point3: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/triangle.py#L124))
+([source](../src/lib/triangle.py#L128))
 
 Computes the Steiner inellipse for the given points.
 
@@ -1108,7 +1108,7 @@ def conic_from_poly(poly: Expr | Poly,
                     y: Symbol = abc.y) -> Conic
 ```
 
-([source](../src/lib/conic.py#L35))
+([source](../src/lib/conic.py#L37))
 
 Constructs a conic matrix from a two-variable quadratic polynomial.
 
@@ -1130,7 +1130,7 @@ def conic_through_points(p1: Point, p2: Point, p3: Point, p4: Point,
                          p5: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L62))
+([source](../src/lib/conic.py#L64))
 
 Computes the conic that goes through the given points.
 
@@ -1150,7 +1150,7 @@ def conics_from_points_and_tangent(p1: Point, p2: Point, p3: Point, p4: Point,
                                    tangent: Line) -> tuple[Conic, Conic]
 ```
 
-([source](../src/lib/conic.py#L92))
+([source](../src/lib/conic.py#L94))
 
 Computes the two conics that go through four points and touch a line.
 
@@ -1198,7 +1198,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L158))
+([source](../src/lib/conic.py#L160))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1246,7 +1246,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L207))
+([source](../src/lib/conic.py#L209))
 
 Computes the eccentricity of a conic section.
 
@@ -1313,7 +1313,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L272))
+([source](../src/lib/conic.py#L274))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1358,7 +1358,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L320))
+([source](../src/lib/conic.py#L322))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1403,7 +1403,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L365))
+([source](../src/lib/conic.py#L367))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1441,7 +1441,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L399))
+([source](../src/lib/conic.py#L401))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1468,7 +1468,7 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L421))
+([source](../src/lib/conic.py#L423))
 
 Returns the axis of symmetry through the conic's [generalized center point](
 #conic.projective_conic_center), perpendicular to the focal axis.
@@ -1503,7 +1503,7 @@ preserve the conjugate axis of the original real or imaginary ellipse.<br>
 def directrix_pair_conic(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/conic.py#L450))
+([source](../src/lib/conic.py#L452))
 
 Computes the line pair conic formed by the directrices of a conic.
 
@@ -1541,7 +1541,7 @@ Result by conic type:
 def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L482))
+([source](../src/lib/conic.py#L484))
 
 Computes the directrices of a conic.
 
@@ -1607,7 +1607,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L564))
+([source](../src/lib/conic.py#L566))
 
 Computes the ideal points on a conic section.
 
@@ -1638,7 +1638,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L594))
+([source](../src/lib/conic.py#L596))
 
 Computes the generalized projective center of a conic.
 
@@ -1662,7 +1662,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L612))
+([source](../src/lib/conic.py#L614))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1683,7 +1683,7 @@ def polar_line(conic: Conic,
                pole_point: Point | MatrixExpr) -> Line | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L630))
+([source](../src/lib/conic.py#L632))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1714,7 +1714,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L656))
+([source](../src/lib/conic.py#L658))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1755,7 +1755,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L690))
+([source](../src/lib/conic.py#L692))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -1795,7 +1795,7 @@ def is_degenerate(conic: ComplexConic,
                   simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L8))
+([source](../src/lib/conic_classes.py#L12))
 
 Tells whether the conic is degenerate.
 
@@ -1817,7 +1817,7 @@ def is_nondegenerate(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L25))
+([source](../src/lib/conic_classes.py#L29))
 
 Tells whether the conic is non-degenerate.
 
@@ -1839,7 +1839,7 @@ def is_central_conic(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L42))
+([source](../src/lib/conic_classes.py#L46))
 
 Tells whether a conic has a finite center of symmetry.
 
@@ -1859,7 +1859,7 @@ def is_finite_conic(conic: ComplexConic,
                     simplifier: Simplifier = factor) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L58))
+([source](../src/lib/conic_classes.py#L62))
 
 Tells whether all points on the conic are finite.
 
@@ -1880,7 +1880,7 @@ def is_imaginary_ellipse(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L76))
+([source](../src/lib/conic_classes.py#L80))
 
 Tells whether the conic is an imaginary ellipse.
 
@@ -1904,7 +1904,7 @@ def is_ellipse(conic: ComplexConic,
                simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L98))
+([source](../src/lib/conic_classes.py#L102))
 
 Tells whether the conic is an ellipse.
 
@@ -1924,7 +1924,7 @@ undecidable.
 def is_circle(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L123))
+([source](../src/lib/conic_classes.py#L127))
 
 Tells whether the conic is a circle.
 
@@ -1940,7 +1940,7 @@ undecidable.
 def is_complex_circle(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L141))
+([source](../src/lib/conic_classes.py#L145))
 
 Tells whether the conic is a circle with real or complex coefficients.
 
@@ -1956,7 +1956,7 @@ undecidable.
 def is_parabola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L151))
+([source](../src/lib/conic_classes.py#L155))
 
 Tells whether the conic is a parabola.
 
@@ -1972,7 +1972,7 @@ undecidable.
 def is_complex_parabola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L161))
+([source](../src/lib/conic_classes.py#L165))
 
 Tells whether the conic is a parabola with real or complex coefficients.
 
@@ -1987,7 +1987,7 @@ undecidable.
 def is_hyperbola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L170))
+([source](../src/lib/conic_classes.py#L174))
 
 Tells whether the conic is a hyperbola.
 
@@ -2001,7 +2001,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_rectangular_hyperbola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L184))
+([source](../src/lib/conic_classes.py#L188))
 
 Tells whether the conic is a rectangular hyperbola.
 
@@ -2020,7 +2020,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_circular(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L198))
+([source](../src/lib/conic_classes.py#L202))
 
 Tells whether there is a single center point around which the conic is
 invariant under all rotations.
@@ -2039,7 +2039,7 @@ Returns `None` if undecidable.
 def is_line_pair(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L212))
+([source](../src/lib/conic_classes.py#L216))
 
 Tells whether the conic is the union of two real projective lines.
 
@@ -2060,7 +2060,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_double_line(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L241))
+([source](../src/lib/conic_classes.py#L245))
 
 Tells whether the conic consists of two coincident real projective lines.
 
@@ -2076,7 +2076,7 @@ Returns `False` if any coefficient is non-real, unlike
 def is_complex_double_line(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L251))
+([source](../src/lib/conic_classes.py#L255))
 
 Tells whether the conic consists of two coincident real or complex
 projective lines.
@@ -2091,7 +2091,7 @@ Returns `None` if undecidable.
 def is_point_conic(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L269))
+([source](../src/lib/conic_classes.py#L273))
 
 Tells whether the conic consists of a single real projective point.
 
@@ -2113,7 +2113,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_finite_point_conic(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L302))
+([source](../src/lib/conic_classes.py#L306))
 
 Tells whether the conic consists of a single finite (Euclidean) point.
 
@@ -2127,7 +2127,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_ideal_point_conic(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L310))
+([source](../src/lib/conic_classes.py#L314))
 
 Tells whether the conic consists of a single ideal point.
 
@@ -2163,7 +2163,7 @@ It contains no finite points.
 def line_pair_conic(line1: Line, line2: Line) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L22))
+([source](../src/lib/degenerate_conic.py#L26))
 
 Constructs a degenerate conic consisting of two lines.
 
@@ -2187,7 +2187,7 @@ the two gives the same quadratic form with the symmetric matrix
 def double_line_conic(line: Line) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L42))
+([source](../src/lib/degenerate_conic.py#L46))
 
 Constructs a degenerate conic consisting of two coincident lines.
 
@@ -2199,7 +2199,7 @@ Constructs a degenerate conic consisting of two coincident lines.
 def point_conic(point: Point) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L49))
+([source](../src/lib/degenerate_conic.py#L53))
 
 Constructs a conic that degenerates to a single point.
 
@@ -2233,7 +2233,7 @@ def split_to_lines(
         conic: Conic) -> tuple[Line | PivotColumn, Line | TransposedPivotRow]
 ```
 
-([source](../src/lib/degenerate_conic.py#L77))
+([source](../src/lib/degenerate_conic.py#L81))
 
 Splits a degenerate conic into two lines.
 
@@ -2273,7 +2273,7 @@ be their intersection point.
 def extract_point(degenerate_conic: Conic) -> PointVector | PivotColumn
 ```
 
-([source](../src/lib/degenerate_conic.py#L115))
+([source](../src/lib/degenerate_conic.py#L119))
 
 Extracts the point from a point conic or the intersection of the
 lines from a line pair conic.
@@ -2312,7 +2312,7 @@ Since `C` is symmetric, these cross products are the columns of `adj(C)`.
 class ConicNormFactor(DefinedFunction)
 ```
 
-([source](../src/lib/conic_direction.py#L24))
+([source](../src/lib/conic_direction.py#L26))
 
 Computes a normalization factor (±1) for a conic matrix `C`.
 
@@ -2384,7 +2384,7 @@ def __new__(cls,
             evaluate: bool | None = None) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L88))
+([source](../src/lib/conic_direction.py#L90))
 
 Creates the factor, simplifying the polynomials with `simplifier`.
 
@@ -2396,7 +2396,7 @@ Creates the factor, simplifying the polynomials with `simplifier`.
 def doit(**hints: object) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L127))
+([source](../src/lib/conic_direction.py#L129))
 
 Retries the evaluation, simplifying with the `simplifier` hint.
 
@@ -2408,7 +2408,7 @@ Retries the evaluation, simplifying with the `simplifier` hint.
 def hyperbola_sign(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L173))
+([source](../src/lib/conic_direction.py#L175))
 
 Returns -1 for conics with `b² > a·c`, 1 otherwise.
 
@@ -2435,7 +2435,7 @@ an unsigned focal parameter would need a minus sign for hyperbolas.
 def focal_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L195))
+([source](../src/lib/conic_direction.py#L197))
 
 Returns the ideal point representing the direction of a conic's focal axis.
 
@@ -2486,7 +2486,7 @@ Properties:
 def conjugate_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L243))
+([source](../src/lib/conic_direction.py#L245))
 
 Returns the ideal point representing the direction of a conic's conjugate axis.
 
@@ -2524,7 +2524,7 @@ Properties:
 def focal_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L278))
+([source](../src/lib/conic_direction.py#L280))
 
 Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
 
@@ -2566,7 +2566,7 @@ Return value by conic type:
 def conjugate_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L316))
+([source](../src/lib/conic_direction.py#L318))
 
 Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
 
@@ -2613,7 +2613,7 @@ def conic_from_foci_and_radius(focus1: FinitePoint, focus2: FinitePoint,
                                primary_radius: Scalar) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L17))
+([source](../src/lib/central_conic.py#L21))
 
 Computes the ellipse or hyperbola with the given focus points and primary radius.
 
@@ -2631,7 +2631,7 @@ def conic_from_center_and_points(center: FinitePoint, p1: FinitePoint,
                                  p2: FinitePoint, p3: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L48))
+([source](../src/lib/central_conic.py#L52))
 
 Computes the conic section with the given center and perimeter points.
 
@@ -2653,7 +2653,7 @@ May return
 def conic_center(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L92))
+([source](../src/lib/central_conic.py#L96))
 
 Computes the center point of a conic.
 
@@ -2670,7 +2670,7 @@ Returns the point's coordinates as a 2D column vector.
 def primary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L110))
+([source](../src/lib/central_conic.py#L114))
 
 Computes the center-vertex distance of a conic.
 
@@ -2714,7 +2714,7 @@ The returned value is:
 def secondary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L148))
+([source](../src/lib/central_conic.py#L152))
 
 Computes the semi-conjugate axis length of a conic.
 
@@ -2753,7 +2753,7 @@ def radius_in_direction(conic: Conic,
                         angle: Scalar | None = None) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L178))
+([source](../src/lib/central_conic.py#L182))
 
 Computes the length of the conic radius in the given direction.
 
@@ -2774,7 +2774,7 @@ it. Its direction can be specified either as
 def linear_eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L215))
+([source](../src/lib/central_conic.py#L219))
 
 Computes the linear eccentricity of a conic section.
 
@@ -2821,7 +2821,7 @@ Return value by conic type:
 def center_directrix_distance(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L258))
+([source](../src/lib/central_conic.py#L262))
 
 Computes the signed distance from a conic's center to a directrix.
 
@@ -2864,7 +2864,7 @@ corresponding focus.
 def center_to_focus_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L302))
+([source](../src/lib/central_conic.py#L306))
 
 Returns the 2D vector from a conic's center to one of its foci.
 
@@ -2893,7 +2893,7 @@ Result by conic type:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L330))
+([source](../src/lib/central_conic.py#L334))
 
 Computes the focus points of a central conic.
 
@@ -2909,7 +2909,7 @@ on the same side of the center as the `i`th vertex returned by
 def central_conic_directrices(conic: Conic) -> tuple[Line, Line]
 ```
 
-([source](../src/lib/central_conic.py#L342))
+([source](../src/lib/central_conic.py#L346))
 
 Computes the directrices of a central conic.
 
@@ -2955,7 +2955,7 @@ coinciding directrices is unspecified.
 def center_to_vertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L400))
+([source](../src/lib/central_conic.py#L404))
 
 Vector from the center of a conic to one of its vertices.
 
@@ -2985,7 +2985,7 @@ Result by conic type:
 def central_conic_vertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L425))
+([source](../src/lib/central_conic.py#L429))
 
 Computes the vertices of a central conic.
 
@@ -3013,7 +3013,7 @@ Result by conic type:
 def center_to_covertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L449))
+([source](../src/lib/central_conic.py#L453))
 
 Vector from the center of a conic to one of its covertices.
 
@@ -3043,7 +3043,7 @@ Result by conic type:
 def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L474))
+([source](../src/lib/central_conic.py#L478))
 
 Computes the covertices of a central conic.
 
@@ -3074,7 +3074,7 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L501))
+([source](../src/lib/central_conic.py#L505))
 
 Scales a conic section from its center with a factor of zero.
 
@@ -3103,7 +3103,7 @@ def circle(center: FinitePoint,
            point: Point | None = None) -> Conic
 ```
 
-([source](../src/lib/circle.py#L8))
+([source](../src/lib/circle.py#L12))
 
 Creates a circle from its center and either its radius or a point on it.
 
@@ -3127,7 +3127,7 @@ result is the double ideal line.
 def circle_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/circle.py#L44))
+([source](../src/lib/circle.py#L48))
 
 Computes the radius of a circular or a finite point conic.
 
@@ -3149,7 +3149,7 @@ Return value by conic type:
 def director_circle(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/circle.py#L61))
+([source](../src/lib/circle.py#L65))
 
 Computes the director circle of a conic.
 
@@ -3204,7 +3204,7 @@ def ellipse(center: FinitePoint,
             r1_direction: Direction | None = None) -> Conic
 ```
 
-([source](../src/lib/ellipse.py#L10))
+([source](../src/lib/ellipse.py#L14))
 
 Constructs an ellipse from its center, radii, and either the
 direction vector of the first radius or its angle to horizontal.
@@ -3239,7 +3239,7 @@ def ellipse_from_foci_and_point(focus1: FinitePoint, focus2: FinitePoint,
                                 point: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/ellipse.py#L66))
+([source](../src/lib/ellipse.py#L70))
 
 Constructs an ellipse from its focus points and an incident point.
 
@@ -3278,7 +3278,7 @@ def hyperbola_from_foci_and_point(focus1: FinitePoint, focus2: FinitePoint,
                                   point: FinitePoint) -> Conic
 ```
 
-([source](../src/lib/hyperbola.py#L14))
+([source](../src/lib/hyperbola.py#L18))
 
 Constructs a hyperbola from its focus points and an incident point.
 
@@ -3293,7 +3293,7 @@ Constructs a hyperbola from its focus points and an incident point.
 def asymptote_focal_axis_angle(hyperbola: Conic) -> Expr
 ```
 
-([source](../src/lib/hyperbola.py#L28))
+([source](../src/lib/hyperbola.py#L32))
 
 Computes the angle between the axis and an asymptote of a hyperbola.
 
@@ -3327,7 +3327,7 @@ Return values for other conics:
 def asymptote_conic(hyperbola: Conic) -> Conic
 ```
 
-([source](../src/lib/hyperbola.py#L59))
+([source](../src/lib/hyperbola.py#L63))
 
 Computes the line pair conic representing the hyperbola's asymptotes.
 
@@ -3355,7 +3355,7 @@ def parabolas_through_points(p1: Point, p2: Point, p3: Point,
                              p4: Point) -> tuple[Conic, Conic]
 ```
 
-([source](../src/lib/parabola.py#L9))
+([source](../src/lib/parabola.py#L13))
 
 Computes the two parabolas that go through four points.
 
@@ -3397,7 +3397,7 @@ Two coincident points result in zero matrices.
 def parabola_directrix(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L81))
+([source](../src/lib/parabola.py#L85))
 
 Computes the directrix of a parabola.
 
@@ -3435,7 +3435,7 @@ directrix.
 def parabola_focus(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L123))
+([source](../src/lib/parabola.py#L127))
 
 Computes the focus of a parabola.
 
@@ -3465,7 +3465,7 @@ Result by conic type:
 def parabola_vertex(parabola: Conic) -> Matrix
 ```
 
-([source](../src/lib/parabola.py#L147))
+([source](../src/lib/parabola.py#L151))
 
 Computes the parabola's vertex.
 
@@ -3482,7 +3482,7 @@ Returns the point's coordinates as a 2D column vector.
 def parabola_direction(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L162))
+([source](../src/lib/parabola.py#L166))
 
 Computes the direction of a parabola modulo 2π.
 
@@ -3502,7 +3502,7 @@ coincides with both the ideal point lying on the parabola and its
 def parabola_axis(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L179))
+([source](../src/lib/parabola.py#L183))
 
 Computes a parabola's focal axis line.
 
@@ -3530,7 +3530,7 @@ Result by conic type:
 def parabola_focal_parameter(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L204))
+([source](../src/lib/parabola.py#L208))
 
 Computes the parabola's focus-directrix distance.
 
@@ -3549,7 +3549,7 @@ Computes the parabola's focus-directrix distance.
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L218))
+([source](../src/lib/parabola.py#L222))
 
 Computes the parabola's focal length, i.e. the distance between its focus
 and vertex. Also known as the periapsis distance.
@@ -3592,7 +3592,7 @@ The circle at the origin with radius 1, in polar matrix form.
 class PolarOrigin(Enum)
 ```
 
-([source](../src/lib/polar_conic.py#L40))
+([source](../src/lib/polar_conic.py#L43))
 
 Specifies which point of a conic in polar form corresponds to angle 0.
 
@@ -3634,7 +3634,7 @@ An endpoint of the vertical diameter.
 def point_at_angle(polar_conic: PolarConic, theta: Scalar) -> PointVector
 ```
 
-([source](../src/lib/polar_conic.py#L59))
+([source](../src/lib/polar_conic.py#L62))
 
 Computes the coordinates of the projective point on a polar conic
 corresponding to a certain angle.
@@ -3647,7 +3647,7 @@ corresponding to a certain angle.
 def angle_at_point(polar_conic: PolarConic, point: Point) -> Expr
 ```
 
-([source](../src/lib/polar_conic.py#L66))
+([source](../src/lib/polar_conic.py#L69))
 
 Computes the polar angle corresponding to a point on a polar conic.
 
@@ -3661,7 +3661,7 @@ The result is unspecified if the point is not on the conic.
 def tangent_at_angle(polar_conic: PolarConic, angle_radians: Scalar) -> Line
 ```
 
-([source](../src/lib/polar_conic.py#L76))
+([source](../src/lib/polar_conic.py#L79))
 
 Computes the tangent line to a polar conic at the given angle.
 
@@ -3677,7 +3677,7 @@ def curvature_sign_at_angle(polar_conic: PolarConic,
                             angle_radians: Scalar) -> Expr
 ```
 
-([source](../src/lib/polar_conic.py#L86))
+([source](../src/lib/polar_conic.py#L89))
 
 Tells which direction a polar conic turns at an angle.
 
@@ -3696,7 +3696,7 @@ Tells which direction a polar conic turns at an angle.
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic
 ```
 
-([source](../src/lib/polar_conic.py#L101))
+([source](../src/lib/polar_conic.py#L104))
 
 Transforms a conic from polar to quadratic form.
 
@@ -3713,7 +3713,7 @@ def ellipse_to_polar_matrix(
         start: PolarOrigin = PolarOrigin.HORIZONTAL) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L111))
+([source](../src/lib/polar_conic.py#L114))
 
 Converts an ellipse to a polar conic matrix representation.
 
@@ -3738,7 +3738,7 @@ def hyperbola_to_polar_matrix(
         start: PolarOrigin = PolarOrigin.VERTEX) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L172))
+([source](../src/lib/polar_conic.py#L175))
 
 Converts a hyperbola to a polar conic matrix representation.
 
@@ -3759,7 +3759,7 @@ def rotate_polar_param(polar_conic: PolarConic,
                        start_angle: Scalar) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L204))
+([source](../src/lib/polar_conic.py#L207))
 
 Shifts the angle origin of a polar conic's parametrization.
 
@@ -3781,7 +3781,7 @@ Shifts the angle origin of a polar conic's parametrization.
 def point_point_distance(point1: Point, point2: Point) -> Expr
 ```
 
-([source](../src/lib/distance.py#L8))
+([source](../src/lib/distance.py#L12))
 
 Computes the distance between two points.
 
@@ -3800,7 +3800,7 @@ Special cases:
 def point_line_distance(point: FinitePoint, line: Line | MatrixExpr) -> Expr
 ```
 
-([source](../src/lib/distance.py#L28))
+([source](../src/lib/distance.py#L32))
 
 Computes the signed distance between a point and a projective line.
 
@@ -3820,7 +3820,7 @@ Special cases:
 def parallel_line_distance(line1: Line, line2: Line) -> Expr
 ```
 
-([source](../src/lib/distance.py#L46))
+([source](../src/lib/distance.py#L50))
 
 Computes the signed distance between two parallel lines.
 
@@ -3849,7 +3849,7 @@ def line_contains_point(line: Line | MatrixExpr,
                         simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L13))
+([source](../src/lib/incidence.py#L17))
 
 Tells whether `point` is on `line`.
 
@@ -3868,7 +3868,7 @@ def conic_contains_point(conic: Conic | MatrixExpr,
                          simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L30))
+([source](../src/lib/incidence.py#L34))
 
 Checks if a point lies on a conic.
 
@@ -3887,7 +3887,7 @@ def conic_contains_line(conic: Conic,
                         simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L45))
+([source](../src/lib/incidence.py#L49))
 
 Checks if a line lies on a conic.
 
@@ -3909,7 +3909,7 @@ def is_tangent(conic: Conic,
                simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L64))
+([source](../src/lib/incidence.py#L68))
 
 Tells whether a line is tangent to a conic, i.e. it intersects the conic
 at two coinciding points.
@@ -3939,7 +3939,7 @@ def is_inside(conic: Conic,
               simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L90))
+([source](../src/lib/incidence.py#L94))
 
 Tells whether a point is inside a conic.
 
@@ -3975,7 +3975,7 @@ def is_outside(conic: Conic,
                simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L123))
+([source](../src/lib/incidence.py#L127))
 
 Tells whether a point is outside a conic.
 
@@ -4015,7 +4015,7 @@ def polar_conic_contains_point(polar_conic: PolarConic,
                                simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L160))
+([source](../src/lib/incidence.py#L164))
 
 Checks if a point lies on a conic that is specified in polar form.
 
@@ -4037,7 +4037,7 @@ def is_inside_polar_conic(polar_conic: PolarConic,
                           simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L178))
+([source](../src/lib/incidence.py#L182))
 
 Tells whether a point is [inside](#incidence.is_inside) a conic that is
 specified in polar form.
@@ -4067,7 +4067,7 @@ def is_outside_polar_conic(polar_conic: PolarConic,
                            simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L209))
+([source](../src/lib/incidence.py#L213))
 
 Tells whether a point is [outside](#incidence.is_outside) a conic that
 is specified in polar form.
@@ -4096,7 +4096,7 @@ def are_collinear(points: Sequence[Point],
                   simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L248))
+([source](../src/lib/incidence.py#L252))
 
 Tells whether n points are collinear.
 
@@ -4113,7 +4113,7 @@ def are_concurrent(lines: Sequence[Line],
                    simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L265))
+([source](../src/lib/incidence.py#L269))
 
 Tells whether n lines are concurrent, i.e. go through the same point.
 
@@ -4134,7 +4134,7 @@ def are_on_same_conic(points: Sequence[Point],
                       simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L285))
+([source](../src/lib/incidence.py#L289))
 
 Tells whether up to 6 points lie on the same conic section.
 
@@ -4157,7 +4157,7 @@ def are_cocircular(points: Sequence[Point],
                    simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L314))
+([source](../src/lib/incidence.py#L318))
 
 Tells whether n points lie on the same circle.
 
@@ -4184,7 +4184,7 @@ https://upcommons.upc.edu/entities/publication/2001f976-4a50-4415-a706-79bbb2ca4
 def line_x_line(line1: Line, line2: Line) -> PointVector
 ```
 
-([source](../src/lib/intersection.py#L13))
+([source](../src/lib/intersection.py#L17))
 
 Computes the intersection of two lines.
 
@@ -4201,7 +4201,7 @@ def conic_x_line(
 ) -> tuple[PointVector | PivotColumn, PointVector | TransposedPivotRow]
 ```
 
-([source](../src/lib/intersection.py#L22))
+([source](../src/lib/intersection.py#L26))
 
 Intersects a conic with a line. Returns two points.
 
@@ -4229,7 +4229,7 @@ def transform_point(point: Point,
                     transformation: Transformation) -> PointVector
 ```
 
-([source](../src/lib/transform.py#L18))
+([source](../src/lib/transform.py#L22))
 
 Applies a projective transformation to a projective point.
 
@@ -4244,7 +4244,7 @@ two coordinates.
 def transform_line(line: Line, transformation: Transformation) -> Line
 ```
 
-([source](../src/lib/transform.py#L30))
+([source](../src/lib/transform.py#L34))
 
 Applies a projective transformation to a projective line.
 
@@ -4256,7 +4256,7 @@ Applies a projective transformation to a projective line.
 def transform_conic(conic: Conic, transformation: Transformation) -> Conic
 ```
 
-([source](../src/lib/transform.py#L35))
+([source](../src/lib/transform.py#L39))
 
 Applies a projective transformation to a conic.
 
@@ -4269,7 +4269,7 @@ def transform_polar_conic(polar_conic: PolarConic,
                           transformation: Transformation) -> PolarConic
 ```
 
-([source](../src/lib/transform.py#L40))
+([source](../src/lib/transform.py#L44))
 
 Applies a projective transformation to a conic in polar representation.
 
@@ -4281,7 +4281,7 @@ Applies a projective transformation to a conic in polar representation.
 def translate(by: MatrixBase | Sequence[Scalar]) -> Transformation
 ```
 
-([source](../src/lib/transform.py#L47))
+([source](../src/lib/transform.py#L51))
 
 Computes the transformation matrix for a 2D translation.
 
@@ -4294,7 +4294,7 @@ def rotate(angle_radians: Scalar,
            around: FinitePoint = ORIGIN) -> Transformation
 ```
 
-([source](../src/lib/transform.py#L53))
+([source](../src/lib/transform.py#L57))
 
 Computes the transformation matrix for a rotation around a point.
 
@@ -4306,7 +4306,7 @@ Computes the transformation matrix for a rotation around a point.
 def reflect_to_line(axis: Line) -> Transformation
 ```
 
-([source](../src/lib/transform.py#L68))
+([source](../src/lib/transform.py#L72))
 
 Computes the transformation matrix for a reflection to a line.
 
@@ -4325,7 +4325,7 @@ def scale_xy(scale_x: Scalar,
              center: FinitePoint = ORIGIN) -> Transformation
 ```
 
-([source](../src/lib/transform.py#L86))
+([source](../src/lib/transform.py#L90))
 
 Computes the projective transformation matrix for scaling along the x-
 and y-axes.
@@ -4338,7 +4338,7 @@ and y-axes.
 def scale(scale: Scalar, center: FinitePoint = ORIGIN) -> Transformation
 ```
 
-([source](../src/lib/transform.py#L104))
+([source](../src/lib/transform.py#L108))
 
 Computes the projective transformation matrix for a uniform scaling
 transformation.
@@ -4352,7 +4352,7 @@ def homography_from_samples(source_points: Sequence[Point],
                             target_points: Sequence[Point]) -> Transformation
 ```
 
-([source](../src/lib/transform.py#L111))
+([source](../src/lib/transform.py#L115))
 
 Computes the transformation that maps one quadrilateral to another.
 
@@ -4377,7 +4377,7 @@ def is_homography(transformation: Transformation,
                   simplifier: Simplifier = simplify) -> bool | None
 ```
 
-([source](../src/lib/transform_classes.py#L7))
+([source](../src/lib/transform_classes.py#L10))
 
 Checks whether a transformation matrix represents a homography.
 
@@ -4398,7 +4398,7 @@ def is_affine_transform(transformation: Transformation,
                         simplifier: Simplifier = simplify) -> bool | None
 ```
 
-([source](../src/lib/transform_classes.py#L27))
+([source](../src/lib/transform_classes.py#L30))
 
 Checks whether a matrix represents an affine transformation.
 
@@ -4421,7 +4421,7 @@ def is_similarity(transformation: Transformation,
                   simplifier: Simplifier = simplify) -> bool | None
 ```
 
-([source](../src/lib/transform_classes.py#L57))
+([source](../src/lib/transform_classes.py#L60))
 
 Checks whether a matrix represents a similarity transformation.
 
@@ -4439,7 +4439,7 @@ def is_congruence(transformation: Transformation,
                   simplifier: Simplifier = simplify) -> bool | None
 ```
 
-([source](../src/lib/transform_classes.py#L83))
+([source](../src/lib/transform_classes.py#L86))
 
 Checks whether a matrix represents a congruence transformation.
 
@@ -4457,7 +4457,7 @@ def is_involution(transformation: Transformation,
                   simplifier: Simplifier = simplify) -> bool | None
 ```
 
-([source](../src/lib/transform_classes.py#L107))
+([source](../src/lib/transform_classes.py#L110))
 
 Checks whether applying the transformation twice is the identity.
 

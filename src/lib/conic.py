@@ -1,4 +1,4 @@
-from typing import overload
+from typing import TYPE_CHECKING, overload
 
 from sympy import (
     Abs,
@@ -29,7 +29,9 @@ from lib.matrix import (
     skew_matrix,
 )
 from lib.point import direction_to_xy, point_to_vec3, point_to_xy
-from lib.type_aliases import Conic, FinitePoint, Line, Point, PointVector, Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, FinitePoint, Line, Point, PointVector, Scalar
 
 
 def conic_from_poly(

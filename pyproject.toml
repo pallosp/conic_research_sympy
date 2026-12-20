@@ -8,8 +8,8 @@ readme = "README.md"
 packages = [{include = "lib", from = "src"}]
 
 [tool.poetry.dependencies]
-# @override requires Python 3.12+
-python = ">=3.12,<3.16"
+# Lazy annotations, needed by imports under TYPE_CHECKING, require Python 3.14+
+python = ">=3.14,<3.16"
 sympy = {git = "https://github.com/sympy/sympy.git", rev = "master"}
 
 [tool.poetry.group.dev.dependencies]
@@ -35,7 +35,7 @@ pythonpath = ["src"]
 addopts = "-n 4"
 
 [tool.pyright]
-pythonVersion = "3.12"
+pythonVersion = "3.14"
 venvPath = "."
 venv = ".venv"
 typeCheckingMode = "basic"
@@ -47,7 +47,7 @@ enableTypeIgnoreComments = false
 check_untyped_defs = true
 
 [tool.ruff]
-target-version = "py310"  # Enable type unions
+target-version = "py314"  # ruff ignores Poetry's python constraint
 
 [tool.ruff.lint]
 select = [
@@ -75,6 +75,9 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "scripts/*.py" = [
   "T201",  # print statement
+]
+"src/lib/type_aliases.py" = [
+  "UP040",  # TypeAlias over `type`: pydoc-markdown skips `type` statements
 ]
 "src/research/*.py" = [
   "D103",  # Missing function docstring

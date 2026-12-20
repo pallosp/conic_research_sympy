@@ -1,14 +1,18 @@
 #!/usr/bin/env python
 
-from collections.abc import Sequence
 from itertools import chain, combinations
+from typing import TYPE_CHECKING
 
 from sympy import Determinant, MatMul, Matrix, S, factor, gcd, pi, symbols
 
 from lib.transform import homography_from_samples, rotate, scale
-from lib.type_aliases import Scalar
 from research.poly_as_det import normalize_det3, poly_as_det3
 from research.pretty_print import print_indented
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from lib.type_aliases import Scalar
 
 """Calculates the transformation that maps (xᵢ,yᵢ) to (uᵢ,vᵢ) for i=0..3.
 

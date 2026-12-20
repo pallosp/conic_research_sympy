@@ -3,13 +3,17 @@
 import itertools
 import math
 import time
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from sympy import Determinant, Expr, Matrix, symbols
 
 from lib.point import point_to_vec3
-from lib.type_aliases import Scalar
 from research.pretty_print import println_indented
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from lib.type_aliases import Scalar
 
 
 def richter_gebert_poly(six_points: Sequence[Matrix]) -> Expr:

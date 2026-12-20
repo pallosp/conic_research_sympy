@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from sympy import sqrt
 
 from lib.matrix import (
@@ -7,7 +9,9 @@ from lib.matrix import (
     quadratic_form,
     skew_matrix,
 )
-from lib.type_aliases import Conic, Line, PointVector
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Line, PointVector
 
 
 def line_x_line(line1: Line, line2: Line) -> PointVector:

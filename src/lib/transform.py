@@ -1,18 +1,22 @@
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from sympy import Matrix, MatrixBase, cos, sin
 
 from lib.point import ORIGIN, point_to_vec3, point_to_xy
-from lib.type_aliases import (
-    Conic,
-    FinitePoint,
-    Line,
-    Point,
-    PointVector,
-    PolarConic,
-    Scalar,
-    Transformation,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from lib.type_aliases import (
+        Conic,
+        FinitePoint,
+        Line,
+        Point,
+        PointVector,
+        PolarConic,
+        Scalar,
+        Transformation,
+    )
 
 
 def transform_point(

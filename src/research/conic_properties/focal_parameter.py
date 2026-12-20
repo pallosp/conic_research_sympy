@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 
+from typing import TYPE_CHECKING
+
 from sympy import Abs, Expr, Symbol, expand, sign, sqrt, symbols
 
 from lib.central_conic import linear_eccentricity, primary_radius
@@ -8,8 +10,10 @@ from lib.conic_direction import ConicNormFactor
 from lib.distance import point_line_distance
 from lib.matrix import conic_matrix
 from lib.parabola import parabola_directrix, parabola_focus
-from lib.type_aliases import Conic
 from research.pretty_print import HORIZONTAL_LINE, println_indented
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic
 
 print("\nParabola focal parameter (focus-directrix distance):\n")
 

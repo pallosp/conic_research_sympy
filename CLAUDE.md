@@ -8,7 +8,7 @@ A symbolic 2D projective and Euclidean geometry toolkit built on **SymPy**.
 
 ## Tech stack
 
-- **Language**: Python 3.12+ (uses type unions, `@override`)
+- **Language**: Python 3.14+ (uses lazy annotations, `type` statements, `@override`)
 - **Core Lib**: `sympy`
 - **Tooling**: `poetry`, `pre-commit`, `ruff` (strict: `ALL` rules), `pyright`,
   `pytest`, `pydoc-markdown`

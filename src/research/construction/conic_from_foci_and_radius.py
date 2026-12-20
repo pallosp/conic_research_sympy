@@ -1,14 +1,16 @@
 #!/usr/bin/env python
 
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from sympy import Abs, Eq, Expr, Symbol, symbols
 
 from lib.conic import conic_from_poly
 from lib.distance import point_point_distance
-from lib.type_aliases import Conic
 from research.equations import ExprEq, eq, mul_eq, sub_eq
 from research.pretty_print import println_indented
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic
 
 cx, cy = symbols("cx cy", real=True)  # center
 focus = symbols("fx fy")

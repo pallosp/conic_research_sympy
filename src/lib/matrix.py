@@ -1,5 +1,4 @@
 import itertools
-from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Self, cast, overload
 
 from sympy import (
@@ -19,10 +18,14 @@ from sympy import (
 )
 from sympy.core.logic import fuzzy_and, fuzzy_not
 from sympy.matrices.expressions.matexpr import MatrixElement
-from sympy.printing.pretty.pretty import PrettyPrinter
-from sympy.printing.pretty.stringpict import prettyForm
 
-from lib.type_aliases import ComplexConic, Scalar, Simplifier
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from sympy.printing.pretty.pretty import PrettyPrinter
+    from sympy.printing.pretty.stringpict import prettyForm
+
+    from lib.type_aliases import ComplexConic, Scalar, Simplifier
 
 
 def is_nonzero_multiple(
@@ -244,7 +247,7 @@ class MatrixFunction(MatrixExpr):
         matrix: MatrixBase | MatrixExpr,
         *,
         evaluate: bool = True,
-    ) -> "MatrixBase | Self":
+    ) -> MatrixBase | Self:
         """Evaluates the function if possible, unless `evaluate` is false."""
         if evaluate:
             result = cls.eval(matrix)

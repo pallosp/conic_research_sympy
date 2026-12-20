@@ -1,8 +1,16 @@
-from typing import overload
+from typing import TYPE_CHECKING, overload
 
 from sympy import Expr, I, ImmutableMatrix, Matrix, MatrixBase, MatrixExpr, S, sympify
 
-from lib.type_aliases import Direction, FinitePoint, Line, Point, PointVector, Scalar
+if TYPE_CHECKING:
+    from lib.type_aliases import (
+        Direction,
+        FinitePoint,
+        Line,
+        Point,
+        PointVector,
+        Scalar,
+    )
 
 #: The zero vector `(0 : 0 : 0)`. It doesn't represent any point. Functions
 #: return it when the resulting point is undefined.

@@ -12,6 +12,7 @@ C(θ) = ⎢d  e  f⎥ * ⎢sin θ⎥
 """
 
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from sympy import (
     Expr,
@@ -31,7 +32,9 @@ from lib.conic_direction import focal_axis_direction
 from lib.matrix import conic_coefficients
 from lib.point import point_to_vec3
 from lib.transform import rotate
-from lib.type_aliases import Conic, Line, Point, PointVector, PolarConic, Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Line, Point, PointVector, PolarConic, Scalar
 
 #: The circle at the origin with radius 1, in polar matrix form.
 POLAR_UNIT_CIRCLE: ImmutableMatrix = ImmutableMatrix.eye(3)

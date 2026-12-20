@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 from itertools import product
+from typing import TYPE_CHECKING
 
 from sympy import (
     Abs,
@@ -30,9 +31,11 @@ from lib.line import IDEAL_LINE
 from lib.matrix import conic_coefficients, conic_matrix, is_nonzero_multiple
 from lib.point import ideal_point
 from lib.transform import rotate, transform_point
-from lib.type_aliases import Conic
 from research.equations import eq_chain
 from research.pretty_print import HORIZONTAL_LINE, println_indented
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic
 
 
 def normalize(point: MatrixBase) -> MatrixBase:

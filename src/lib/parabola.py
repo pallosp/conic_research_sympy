@@ -1,9 +1,13 @@
+from typing import TYPE_CHECKING
+
 from sympy import Expr, Matrix, MatrixBase, sqrt
 
 from lib.conic_classes import is_parabola
 from lib.matrix import conic_coefficients
 from lib.point import ideal_point, point_to_vec3, point_to_xy
-from lib.type_aliases import Conic, Line, Point, PointVector
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Line, Point, PointVector
 
 
 def parabolas_through_points(

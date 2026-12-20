@@ -1,8 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sympy import factor
 from sympy.core.logic import fuzzy_and, fuzzy_not, fuzzy_or
 
 from lib.matrix import conic_coefficients, is_definite_matrix, is_real_matrix
-from lib.type_aliases import ComplexConic, Simplifier
+
+if TYPE_CHECKING:
+    from lib.type_aliases import ComplexConic, Simplifier
 
 
 def is_degenerate(

@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 import pytest
 from sympy import (
     AppliedPredicate,
@@ -70,7 +72,6 @@ from lib.line import (
 from lib.matrix import is_nonzero_multiple, is_positive_multiple, is_real_matrix
 from lib.point import ORIGIN, ideal_point
 from lib.transform import scale_xy, transform_conic
-from lib.type_aliases import Conic, Scalar
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
@@ -86,6 +87,9 @@ from tests.sample_conics import (
     sample_conics,
 )
 from tests.utils import are_projective_sets_equal
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Scalar
 
 
 class TestConicFromFociAndRadius:

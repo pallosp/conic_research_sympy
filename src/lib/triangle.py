@@ -1,8 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sympy import Matrix
 
 from lib.matrix import conic_matrix
 from lib.point import point_to_vec3, point_to_xy
-from lib.type_aliases import Conic, FinitePoint, Point, PointVector
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, FinitePoint, Point, PointVector
 
 
 def circumcircle(

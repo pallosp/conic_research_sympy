@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 
-from collections.abc import Callable
+
+from typing import TYPE_CHECKING
 
 from sympy import Expr, Matrix, factor, gcd, pi, symbols
 
 from lib.polar_conic import point_at_angle
 from research.pretty_print import println_indented
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 polar_matrix = Matrix(3, 3, symbols("a:i"))
 

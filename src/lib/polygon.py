@@ -1,7 +1,11 @@
+from typing import TYPE_CHECKING
+
 from sympy import Expr, S
 
 from lib.point import point_to_xy
-from lib.type_aliases import FinitePoint
+
+if TYPE_CHECKING:
+    from lib.type_aliases import FinitePoint
 
 
 def signed_area(*points: FinitePoint) -> Expr:

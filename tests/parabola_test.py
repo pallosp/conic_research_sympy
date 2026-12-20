@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 import pytest
 from sympy import Matrix, expand, factor, gcd, symbols
 
@@ -35,7 +37,6 @@ from lib.parabola import (
 )
 from lib.point import ORIGIN, centroid, ideal_point, perpendicular_foot
 from lib.transform import scale, transform_conic
-from lib.type_aliases import Conic
 from tests.sample_conics import (
     CIRCLE,
     DOUBLE_FINITE_LINE,
@@ -44,6 +45,9 @@ from tests.sample_conics import (
     PARALLEL_LINES,
 )
 from tests.utils import are_projective_sets_equal
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic
 
 
 class TestParabolasThroughPoints:

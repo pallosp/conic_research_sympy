@@ -1,8 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sympy import Expr, Matrix, MatrixBase, MatrixExpr, sqrt
 
 from lib.line import are_parallel
 from lib.point import point_to_vec3, point_to_xy
-from lib.type_aliases import FinitePoint, Line, Point
+
+if TYPE_CHECKING:
+    from lib.type_aliases import FinitePoint, Line, Point
 
 
 def point_point_distance(

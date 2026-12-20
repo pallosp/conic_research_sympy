@@ -1,5 +1,5 @@
-from collections.abc import Sequence
 from itertools import product
+from typing import TYPE_CHECKING
 
 from sympy import Expr, Matrix, MatrixBase, MatrixExpr, expand
 from sympy.core.logic import fuzzy_and, fuzzy_not
@@ -7,7 +7,11 @@ from sympy.core.logic import fuzzy_and, fuzzy_not
 from lib.conic_direction import ConicNormFactor
 from lib.matrix import is_full_rank, quadratic_form, skew_matrix
 from lib.point import point_to_vec3
-from lib.type_aliases import Conic, Line, Point, PolarConic, Simplifier
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from lib.type_aliases import Conic, Line, Point, PolarConic, Simplifier
 
 
 def line_contains_point(

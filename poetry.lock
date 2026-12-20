@@ -168,7 +168,6 @@ files = [
 
 [package.dependencies]
 frozenlist = ">=1.1.0"
-typing-extensions = {version = ">=4.2", markers = "python_version < \"3.13\""}
 
 [[package]]
 name = "ast-serialize"
@@ -2540,5 +2539,5 @@ propcache = ">=0.2.1"
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.12,<3.16"
-content-hash = "ed7432639d2636ae632dbf13ce07fd08a83048fad2d9af11c6975272ea2807d1"
+python-versions = ">=3.14,<3.16"
+content-hash = "d464da1ead9f71cb720829c7bb6a4f40af66a5f8637a5c5ddc1215d38d1d0f67"

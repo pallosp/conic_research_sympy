@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from sympy import Abs, Expr, I, Matrix, cos, sign, sin, sqrt
 
 from lib.conic_direction import (
@@ -11,7 +13,9 @@ from lib.conic_direction import (
 from lib.math import sqrt_complex
 from lib.matrix import conic_coefficients, conic_matrix
 from lib.point import direction_to_xy, point_to_xy
-from lib.type_aliases import Conic, Direction, FinitePoint, Line, Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Direction, FinitePoint, Line, Scalar
 
 
 def conic_from_foci_and_radius(

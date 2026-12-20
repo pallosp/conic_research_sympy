@@ -1,10 +1,14 @@
+from typing import TYPE_CHECKING
+
 from sympy import cos, sin
 
 from lib.central_conic import conic_from_foci_and_radius
 from lib.distance import point_point_distance
 from lib.matrix import conic_matrix
 from lib.point import direction_to_xy, point_to_xy
-from lib.type_aliases import Conic, Direction, FinitePoint, Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, Direction, FinitePoint, Scalar
 
 
 def ellipse(

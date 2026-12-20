@@ -1,4 +1,4 @@
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from sympy import (
     Expr,
@@ -18,7 +18,9 @@ from sympy.core.parameters import global_parameters
 from lib.math import sqrt_complex
 from lib.matrix import conic_coefficients
 from lib.point import ideal_point
-from lib.type_aliases import Conic, PointVector, Simplifier
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, PointVector, Simplifier
 
 
 class ConicNormFactor(DefinedFunction):

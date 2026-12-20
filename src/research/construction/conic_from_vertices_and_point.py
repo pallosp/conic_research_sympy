@@ -15,7 +15,7 @@ results express the conic as a sum of two members of this pencil:
 """
 
 from itertools import combinations
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from sympy import (
     Add,
@@ -42,8 +42,10 @@ from lib.degenerate_conic import ZERO_CONIC, double_line_conic, line_pair_conic
 from lib.line import line_between, line_through_point
 from lib.point import ORIGIN, point_to_xy
 from lib.transform import reflect_to_line, transform_point
-from lib.type_aliases import FinitePoint
 from research.pretty_print import println_indented
+
+if TYPE_CHECKING:
+    from lib.type_aliases import FinitePoint
 
 vx, vy, cx, cy, x, y = symbols("vx vy cx cy x y")
 r = Symbol("r", positive=True)  # |v|

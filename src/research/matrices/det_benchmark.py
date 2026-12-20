@@ -1,11 +1,14 @@
 #!/usr/bin/env python
 
 import time
-from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING
 
 from sympy import Matrix, S, Symbol, sqrt
 
-from lib.type_aliases import Scalar
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from lib.type_aliases import Scalar
 
 WARMUP_TIMES = 1
 

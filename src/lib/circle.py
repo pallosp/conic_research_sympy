@@ -1,8 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sympy import Expr, ImmutableMatrix, Matrix, sqrt
 
 from lib.matrix import conic_coefficients, conic_matrix
 from lib.point import ORIGIN, point_to_vec3, point_to_xy
-from lib.type_aliases import Conic, FinitePoint, Point, Scalar
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, FinitePoint, Point, Scalar
 
 
 def circle(

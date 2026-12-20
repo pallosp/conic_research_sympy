@@ -55,7 +55,6 @@ from lib.polar_conic import (
     hyperbola_to_polar_matrix,
 )
 from lib.transform import scale, transform_polar_conic, translate
-from lib.type_aliases import Conic
 from tests.sample_conics import (
     CIRCLE,
     DOUBLE_FINITE_LINE,
@@ -63,7 +62,7 @@ from tests.sample_conics import (
 )
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Point
+    from lib.type_aliases import Conic, Point
 
 
 class TestConicContainsPoint:

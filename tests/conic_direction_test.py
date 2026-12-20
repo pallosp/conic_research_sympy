@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 import pytest
 from sympy import (
     Abs,
@@ -41,7 +43,6 @@ from lib.matrix import (
 )
 from lib.point import ORIGIN, ZERO_POINT, ideal_point_on_line
 from lib.transform import rotate, transform_conic, translate
-from lib.type_aliases import Conic
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
@@ -55,6 +56,9 @@ from tests.sample_conics import (
     sample_conics,
 )
 from tests.utils import are_projective_sets_equal
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic
 
 
 class TestConicNormFactor:

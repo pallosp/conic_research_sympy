@@ -1,10 +1,13 @@
-from collections.abc import Sequence
-from typing import TypeGuard
+from typing import TYPE_CHECKING, TypeGuard
 
 from sympy import MatrixBase, MatrixExpr
 
 from lib.matrix import is_nonzero_multiple
-from lib.type_aliases import Scalar
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from lib.type_aliases import Scalar
 
 
 def are_projective_sets_equal(

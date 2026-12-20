@@ -1,10 +1,14 @@
+from typing import TYPE_CHECKING
+
 from sympy import Expr, ImmutableMatrix, acos, sqrt
 
 from lib.central_conic import conic_from_foci_and_radius, shrink_conic_to_zero
 from lib.conic_direction import ConicNormFactor, conjugate_eigenvalue
 from lib.distance import point_point_distance
 from lib.matrix import conic_coefficients
-from lib.type_aliases import Conic, FinitePoint
+
+if TYPE_CHECKING:
+    from lib.type_aliases import Conic, FinitePoint
 
 #: The x² - y² = 1 hyperbola.
 #: https://en.wikipedia.org/wiki/Unit_hyperbola
