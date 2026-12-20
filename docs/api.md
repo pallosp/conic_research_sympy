@@ -145,6 +145,7 @@
   * [asymptote\_focal\_axis\_angle](#hyperbola.asymptote_focal_axis_angle)
   * [asymptote\_conic](#hyperbola.asymptote_conic)
 * [parabola](#parabola)
+  * [parabolas\_through\_points](#parabola.parabolas_through_points)
   * [parabola\_directrix](#parabola.parabola_directrix)
   * [parabola\_focus](#parabola.parabola_focus)
   * [parabola\_vertex](#parabola.parabola_vertex)
@@ -1149,6 +1150,9 @@ points. Otherwise the returned matrices are complex. The two conics
 coincide if this product is zero, i.e. if a point lies on the tangent or
 three points are collinear.
 
+For the ideal line as the tangent, the simpler
+[parabolas_through_points](#parabola.parabolas_through_points) may be used.
+
 *Formula*:
 [research/construction/conics_from_points_and_tangent.py](../src/research/construction/conics_from_points_and_tangent.py)
 
@@ -1161,7 +1165,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L133))
+([source](../src/lib/conic.py#L136))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1209,7 +1213,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L182))
+([source](../src/lib/conic.py#L185))
 
 Computes the eccentricity of a conic section.
 
@@ -1276,7 +1280,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L247))
+([source](../src/lib/conic.py#L250))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1321,7 +1325,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L295))
+([source](../src/lib/conic.py#L298))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1366,7 +1370,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L340))
+([source](../src/lib/conic.py#L343))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1404,7 +1408,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L374))
+([source](../src/lib/conic.py#L377))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1431,7 +1435,7 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L396))
+([source](../src/lib/conic.py#L399))
 
 Returns the axis of symmetry through the conic's [generalized center point](
 #conic.projective_conic_center), perpendicular to the focal axis.
@@ -1466,7 +1470,7 @@ preserve the conjugate axis of the original real or imaginary ellipse.<br>
 def directrix_pair_conic(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/conic.py#L425))
+([source](../src/lib/conic.py#L428))
 
 Computes the line pair conic formed by the directrices of a conic.
 
@@ -1504,7 +1508,7 @@ Result by conic type:
 def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L457))
+([source](../src/lib/conic.py#L460))
 
 Computes the directrices of a conic.
 
@@ -1570,7 +1574,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L539))
+([source](../src/lib/conic.py#L542))
 
 Computes the ideal points on a conic section.
 
@@ -1601,7 +1605,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L569))
+([source](../src/lib/conic.py#L572))
 
 Computes the generalized projective center of a conic.
 
@@ -1625,7 +1629,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L587))
+([source](../src/lib/conic.py#L590))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1646,7 +1650,7 @@ def polar_line(conic: Conic,
                pole_point: Point | MatrixExpr) -> Line | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L605))
+([source](../src/lib/conic.py#L608))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1677,7 +1681,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L631))
+([source](../src/lib/conic.py#L634))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1718,7 +1722,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L665))
+([source](../src/lib/conic.py#L668))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -3247,6 +3251,48 @@ the center:
 
 # parabola
 
+<a id="parabola.parabolas_through_points"></a>
+
+#### parabolas\_through\_points
+
+```python
+def parabolas_through_points(p1: Point, p2: Point, p3: Point,
+                             p4: Point) -> tuple[Conic, Conic]
+```
+
+([source](../src/lib/parabola.py#L9))
+
+Computes the two parabolas that go through four points.
+
+Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent)
+with the ideal line as the tangent, but simpler to evaluate.
+
+Result for real, distinct points. The quadrilaterals are the ones the points
+are vertices of, in any order. The sign is that of
+`z₁z₂z₃z₄·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where `zᵢ` is the last
+coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
+
+| sign | points                                  | result                          |
+|------|-----------------------------------------|---------------------------------|
+| +    | convex quadrilateral, no parallel sides | two real parabolas              |
+| +    | trapezoid, not a parallelogram          | a parabola, the parallel sides  |
+| +    | parallelogram                           | the two pairs of parallel sides |
+| -    | concave quadrilateral                   | two complex conjugate conics    |
+| 0    | four finite, exactly three collinear    | the same line pair twice ¹      |
+| 0    | one ideal, no three collinear           | the same parabola twice         |
+| 0    | one ideal, collinear with exactly two   | the same line pair twice ¹ ³    |
+| 0    | one ideal, off the others' common line  | the same line pair twice ²      |
+| 0    | two ideal                               | the same line pair twice ² ³    |
+| 0    | three ideal                             | two zero matrices               |
+| 0    | four collinear                          | two zero matrices               |
+
+¹ The line through the three collinear points and its parallel through the
+fourth point.<br>
+² The line through the finite points and the ideal line.<br>
+³ Depending on the order of the points, one of them may be a zero matrix.
+
+Two coincident points result in two zero matrices.
+
 <a id="parabola.parabola_directrix"></a>
 
 #### parabola\_directrix
@@ -3255,7 +3301,7 @@ the center:
 def parabola_directrix(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L19))
+([source](../src/lib/parabola.py#L80))
 
 Computes the directrix of a parabola.
 
@@ -3293,7 +3339,7 @@ directrix.
 def parabola_focus(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L61))
+([source](../src/lib/parabola.py#L122))
 
 Computes the focus of a parabola.
 
@@ -3323,7 +3369,7 @@ Result by conic type:
 def parabola_vertex(parabola: Conic) -> Matrix
 ```
 
-([source](../src/lib/parabola.py#L85))
+([source](../src/lib/parabola.py#L146))
 
 Computes the parabola's vertex.
 
@@ -3340,7 +3386,7 @@ Returns the point's coordinates as a 2D column vector.
 def parabola_direction(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L100))
+([source](../src/lib/parabola.py#L161))
 
 Computes the direction of a parabola modulo 2π.
 
@@ -3360,7 +3406,7 @@ coincides with both the ideal point lying on the parabola and its
 def parabola_axis(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L117))
+([source](../src/lib/parabola.py#L178))
 
 Computes a parabola's focal axis line.
 
@@ -3388,7 +3434,7 @@ Result by conic type:
 def parabola_focal_parameter(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L142))
+([source](../src/lib/parabola.py#L203))
 
 Computes the parabola's focus-directrix distance.
 
@@ -3407,7 +3453,7 @@ Computes the parabola's focus-directrix distance.
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L156))
+([source](../src/lib/parabola.py#L217))
 
 Computes the parabola's focal length, i.e. the distance between its focus
 and vertex. Also known as the periapsis distance.

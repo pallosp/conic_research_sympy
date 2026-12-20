@@ -1,12 +1,28 @@
 import pytest
-from sympy import Matrix, factor, gcd, symbols
+from sympy import Matrix, expand, factor, gcd, symbols
 
-from lib.conic import conic_from_focus_and_directrix, polar_line
+from lib.conic import (
+    conic_from_focus_and_directrix,
+    conics_from_points_and_tangent,
+    polar_line,
+)
+from lib.conic_classes import is_parabola
 from lib.degenerate_conic import DOUBLE_IDEAL_LINE, line_pair_conic, point_conic
 from lib.distance import point_line_distance, point_point_distance
-from lib.incidence import line_contains_point
-from lib.line import IDEAL_LINE, are_perpendicular, line_normal
-from lib.matrix import conic_matrix, is_nonzero_multiple, is_positive_multiple
+from lib.incidence import conic_contains_point, line_contains_point
+from lib.line import (
+    IDEAL_LINE,
+    are_perpendicular,
+    horizontal_line,
+    line_between,
+    line_normal,
+)
+from lib.matrix import (
+    conic_matrix,
+    is_nonzero_multiple,
+    is_positive_multiple,
+    is_real_matrix,
+)
 from lib.parabola import (
     parabola_axis,
     parabola_direction,
@@ -15,8 +31,9 @@ from lib.parabola import (
     parabola_focal_parameter,
     parabola_focus,
     parabola_vertex,
+    parabolas_through_points,
 )
-from lib.point import ORIGIN, centroid, perpendicular_foot
+from lib.point import ORIGIN, centroid, ideal_point, perpendicular_foot
 from lib.transform import scale, transform_conic
 from lib.type_aliases import Conic
 from tests.sample_conics import (
@@ -26,6 +43,114 @@ from tests.sample_conics import (
     PARABOLA,
     PARALLEL_LINES,
 )
+from tests.utils import are_projective_sets_equal
+
+
+class TestParabolasThroughPoints:
+    def test_convex_quadrilateral(self):
+        points = (0, 0), (4, 1), (5, 6), (1, 3)
+        conics = parabolas_through_points(*points)
+        for conic in conics:
+            for p in points:
+                assert conic_contains_point(conic, p)
+            assert is_parabola(conic)
+            assert is_real_matrix(conic)
+        assert is_nonzero_multiple(*conics) is False
+
+    def test_trapezoid(self):
+        conics = parabolas_through_points((0, 0), (4, 0), (3, 2), (1, 2))
+        line_pair, parabola = sorted(conics, key=lambda c: is_parabola(c) is True)
+        parallel_sides = line_pair_conic(horizontal_line(0), horizontal_line(2))
+        assert is_nonzero_multiple(line_pair, parallel_sides)
+        assert is_parabola(parabola)
+
+    def test_parallelogram(self):
+        conics = parabolas_through_points((0, 0), (4, 0), (5, 2), (1, 2))
+        horizontal_sides = line_pair_conic(horizontal_line(0), horizontal_line(2))
+        slanted_sides = line_pair_conic(
+            line_between((0, 0), (1, 2)), line_between((4, 0), (5, 2))
+        )
+        assert are_projective_sets_equal(conics, [horizontal_sides, slanted_sides])
+
+    def test_concave_quadrilateral(self):
+        conics = parabolas_through_points((0, 0), (4, 0), (0, 4), (1, 1))
+        conic1, conic2 = map(expand, conics)
+        assert is_real_matrix(conic1) is False
+        assert is_nonzero_multiple(conic1, conic2.conjugate())
+
+    def test_same_as_tangent_to_ideal_line(self):
+        # Homogeneous coordinates with different scales and signs.
+        points = ((0, 0, 1), (8, 2, 2), (-5, -6, -1), (3, 9, 3))
+        parabolas = parabolas_through_points(*points)
+        conics = conics_from_points_and_tangent(*points, IDEAL_LINE)
+        assert is_nonzero_multiple(parabolas[0], conics[0])
+        assert is_nonzero_multiple(parabolas[1], conics[1])
+
+    def test_ideal_point(self):
+        points = (0, 0), (4, 1), (1, 3), ideal_point(0, 1)
+        parabolas = parabolas_through_points(*points)
+        for p in points:
+            assert conic_contains_point(parabolas[0], p)
+        assert is_parabola(parabolas[0])
+        assert is_nonzero_multiple(parabola_direction(parabolas[0]), ideal_point(0, 1))
+        assert is_nonzero_multiple(*parabolas)
+
+    def test_three_collinear_points(self):
+        conics = parabolas_through_points((0, 0), (1, 1), (2, 2), (3, 0))
+        line_pair = line_pair_conic(
+            line_between((0, 0), (1, 1)), line_between((3, 0), (4, 1))
+        )
+        assert is_nonzero_multiple(conics[0], line_pair)
+        assert is_nonzero_multiple(conics[1], line_pair)
+
+    def test_ideal_point_collinear_with_two_points(self):
+        diagonal_direction = ideal_point(1, 1)
+        conics = parabolas_through_points((0, 0), (3, 0), (1, 1), diagonal_direction)
+        line_pair = line_pair_conic(
+            line_between((0, 0), (1, 1)), line_between((3, 0), (4, 1))
+        )
+        assert is_nonzero_multiple(conics[0], line_pair)
+        assert is_nonzero_multiple(conics[1], line_pair)
+
+    def test_ideal_point_off_the_line_of_three_points(self):
+        conics = parabolas_through_points((0, 0), (1, 1), (2, 2), ideal_point(1, 0))
+        line_pair = line_pair_conic(line_between((0, 0), (1, 1)), IDEAL_LINE)
+        assert is_nonzero_multiple(conics[0], line_pair)
+        assert is_nonzero_multiple(conics[1], line_pair)
+
+    def test_two_ideal_points_on_a_side(self):
+        conics = parabolas_through_points(
+            ideal_point(1, 0), ideal_point(0, 1), (0, 0), (1, 2)
+        )
+        zero, nonzero = sorted(conics, key=lambda c: c.is_zero_matrix is False)
+        line_pair = line_pair_conic(line_between((0, 0), (1, 2)), IDEAL_LINE)
+        assert zero.is_zero_matrix
+        assert is_nonzero_multiple(nonzero, line_pair)
+
+    def test_two_ideal_points_on_a_diagonal(self):
+        conics = parabolas_through_points(
+            ideal_point(1, 0), (0, 0), ideal_point(0, 1), (1, 2)
+        )
+        line_pair = line_pair_conic(line_between((0, 0), (1, 2)), IDEAL_LINE)
+        assert is_nonzero_multiple(conics[0], line_pair)
+        assert is_nonzero_multiple(conics[1], line_pair)
+
+    def test_three_ideal_points(self):
+        conics = parabolas_through_points(
+            (0, 0), ideal_point(1, 0), ideal_point(0, 1), ideal_point(1, 1)
+        )
+        assert conics[0].is_zero_matrix
+        assert conics[1].is_zero_matrix
+
+    def test_four_collinear_points(self):
+        conics = parabolas_through_points((0, 0), (1, 1), (2, 2), (3, 3))
+        assert conics[0].is_zero_matrix
+        assert conics[1].is_zero_matrix
+
+    def test_coincident_points(self):
+        conics = parabolas_through_points((0, 0), (4, 1), (0, 0), (1, 3))
+        assert conics[0].is_zero_matrix
+        assert conics[1].is_zero_matrix
 
 
 class TestParabolaFocusAndDirectrix:

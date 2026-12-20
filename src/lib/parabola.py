@@ -2,8 +2,69 @@ from sympy import Expr, Matrix, MatrixBase, sqrt
 
 from lib.conic_classes import is_parabola
 from lib.matrix import conic_coefficients
-from lib.point import ideal_point, point_to_xy
-from lib.type_aliases import Conic, Line, PointVector
+from lib.point import ideal_point, point_to_vec3, point_to_xy
+from lib.type_aliases import Conic, Line, Point, PointVector
+
+
+def parabolas_through_points(
+    p1: Point,
+    p2: Point,
+    p3: Point,
+    p4: Point,
+) -> tuple[Conic, Conic]:
+    """Computes the two parabolas that go through four points.
+
+    Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent)
+    with the ideal line as the tangent, but simpler to evaluate.
+
+    Result for real, distinct points. The quadrilaterals are the ones the points
+    are vertices of, in any order. The sign is that of
+    `z₁z₂z₃z₄·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where `zᵢ` is the last
+    coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
+
+    | sign | points                                  | result                          |
+    |------|-----------------------------------------|---------------------------------|
+    | +    | convex quadrilateral, no parallel sides | two real parabolas              |
+    | +    | trapezoid, not a parallelogram          | a parabola, the parallel sides  |
+    | +    | parallelogram                           | the two pairs of parallel sides |
+    | -    | concave quadrilateral                   | two complex conjugate conics    |
+    | 0    | four finite, exactly three collinear    | the same line pair twice ¹      |
+    | 0    | one ideal, no three collinear           | the same parabola twice         |
+    | 0    | one ideal, collinear with exactly two   | the same line pair twice ¹ ³    |
+    | 0    | one ideal, off the others' common line  | the same line pair twice ²      |
+    | 0    | two ideal                               | the same line pair twice ² ³    |
+    | 0    | three ideal                             | two zero matrices               |
+    | 0    | four collinear                          | two zero matrices               |
+
+    ¹ The line through the three collinear points and its parallel through the
+    fourth point.<br>
+    ² The line through the finite points and the ideal line.<br>
+    ³ Depending on the order of the points, one of them may be a zero matrix.
+
+    Two coincident points result in two zero matrices.
+    """
+    p1, p2, p3, p4 = [point_to_vec3(p) for p in [p1, p2, p3, p4]]
+    # Same pencil of conics as in conic_through_points.
+    g1 = p1.cross(p2)
+    g2 = p3.cross(p4)
+    h1 = p1.cross(p4)
+    h2 = p2.cross(p3)
+    g = g1 * g2.T + g2 * g1.T
+    h = h1 * h2.T + h2 * h1.T
+    # m, n, u, v of conics_from_points_and_tangent for the ideal line.
+    z1, z2, z3, z4 = p1[2], p2[2], p3[2], p4[2]
+    det123 = g1.dot(p3)
+    det124 = g1.dot(p4)
+    det134 = g2.dot(p1)
+    det234 = g2.dot(p2)
+    sqrt_m = sqrt(-det124 * det234 * z1 * z3)
+    sqrt_n = sqrt(-det123 * det134 * z2 * z4)
+    u = det124 * z3 - det123 * z4
+    v = det124 * z3 - det134 * z2
+    return (
+        g * (sqrt_m + sqrt_n) ** 2 + h * u**2,
+        g * v**2 + h * (sqrt_m + sqrt_n) ** 2,
+    )
 
 
 def _parabola_directrix_from_adjugate(parabola_adjugate: MatrixBase) -> Line:

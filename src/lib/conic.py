@@ -105,6 +105,9 @@ def conics_from_points_and_tangent(
     coincide if this product is zero, i.e. if a point lies on the tangent or
     three points are collinear.
 
+    For the ideal line as the tangent, the simpler
+    [parabolas_through_points](#parabola.parabolas_through_points) may be used.
+
     *Formula*:
     [research/construction/conics_from_points_and_tangent.py](../src/research/construction/conics_from_points_and_tangent.py)
     """
