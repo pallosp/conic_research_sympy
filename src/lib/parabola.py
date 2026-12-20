@@ -27,19 +27,20 @@ def parabolas_through_points(
     | +    | convex quadrilateral, no parallel sides | real parabolas                  |
     | +    | trapezoid, not a parallelogram          | a parabola + the parallel sides |
     | +    | parallelogram                           | the pairs of parallel sides     |
-    | -    | concave quadrilateral                   | complex conjugate parabolas     |
-    | 0    | three collinear, no ideal point         | 2x same line pair ¹             |
-    | 0    | three collinear, one of them ideal      | 2x same line pair ¹ ³           |
-    | 0    | three collinear, the fourth ideal       | 2x same line pair ²             |
+    | -    | concave quadrilateral                   | complex conjugate parabolas ¹   |
+    | 0    | three collinear, no ideal point         | 2x same line pair ²             |
+    | 0    | three collinear, one of them ideal      | 2x same line pair ² ⁴           |
+    | 0    | three collinear, the fourth ideal       | 2x same line pair ³             |
     | 0    | one ideal, no three collinear           | 2x same parabola                |
-    | 0    | two ideal, any collinearity             | 2x same line pair ² ³           |
+    | 0    | two ideal, any collinearity             | 2x same line pair ³ ⁴           |
     | 0    | three ideal                             | zero matrices                   |
     | 0    | four collinear                          | zero matrices                   |
 
-    ¹ The line through the three collinear points and its parallel through the
+    ¹ See [is_complex_parabola](#conic_classes.is_complex_parabola).<br>
+    ² The line through the three collinear points and its parallel through the
     fourth point.<br>
-    ² The line through the finite points and the ideal line.<br>
-    ³ Depending on the order of the points, one of them may be a zero matrix.
+    ³ The line through the finite points and the ideal line.<br>
+    ⁴ Depending on the order of the points, one of them may be a zero matrix.
 
     Two coincident points result in zero matrices.
     """

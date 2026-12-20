@@ -8,6 +8,9 @@ from lib.conic_classes import (
     is_central_conic,
     is_circle,
     is_circular,
+    is_complex_circle,
+    is_complex_double_line,
+    is_complex_parabola,
     is_degenerate,
     is_double_line,
     is_ellipse,
@@ -112,6 +115,9 @@ class TestIsCentralConic:
         )
         assert is_central_conic(symbolic_ellipse) is True
 
+    def test_complex_coefficients(self):
+        assert is_central_conic(Matrix.diag(1, I, 1)) is True
+
     def test_symbolic_ellipse_from_foci_and_point(self):
         focus1 = ORIGIN
         focus2 = Matrix(symbols("fx fx", positive=True))
@@ -170,11 +176,14 @@ class TestIsFiniteConic:
         assert is_finite_conic(conic_from_poly(x * y - 1)) is False
         assert is_finite_conic(CROSSING_LINES) is False
 
+    def test_complex_coefficients(self):
+        assert is_finite_conic(conic_from_poly((x - I) ** 2 + y**2 - 1)) is False
+
     def test_symbolic_conic(self):
         assert is_finite_conic(conic_matrix(*symbols("a:f"))) is None
 
     def test_symbolic_circle(self):
-        center = symbols("x y")
+        center = symbols("x y", real=True)
         radius = Symbol("r", positive=True)
         symbolic_circle = circle(center, r=radius)
         assert is_finite_conic(symbolic_circle) is True
@@ -184,7 +193,7 @@ class TestIsFiniteConic:
         assert is_finite_conic(imaginary_ellipse) is True
 
     def test_symbolic_point_conics(self):
-        zero_circle = circle(symbols("x y"), r=0)
+        zero_circle = circle(symbols("x y", real=True), r=0)
         assert is_finite_conic(zero_circle) is True
 
         finite_point_conic = point_conic(symbols("x y", real=True))
@@ -210,11 +219,14 @@ class TestIsEllipse:
         assert is_ellipse(ZERO_RADIUS_CIRCLE) is False
         assert is_ellipse(FINITE_POINT_CONIC) is False
 
+    def test_complex_coefficients(self):
+        assert is_ellipse(conic_from_poly((x - I) ** 2 + y**2 - 1)) is False
+
     def test_undecidable(self):
         assert is_ellipse(conic_matrix(*symbols("a:f"))) is None
 
     def test_symbolic_ellipse(self):
-        center = symbols("x y")
+        center = symbols("x y", real=True)
         assert is_ellipse(ellipse(center, *symbols("r1 r2", positive=True))) is True
         assert is_ellipse(ellipse(center, *symbols("r1 r2"))) is None
 
@@ -246,6 +258,9 @@ class TestIsCircle:
 
         assert is_circle(DOUBLE_IDEAL_LINE) is False
 
+    def test_complex_coefficients(self):
+        assert is_circle(conic_from_poly((x - I) ** 2 + y**2 - 1)) is False
+
     def test_symbolic_ellipse(self):
         x, y = symbols("x y", real=True)
         r1, r2 = symbols("r1 r2", positive=True)
@@ -255,6 +270,18 @@ class TestIsCircle:
         assert is_circle(ellipse((x, y), r1, r1 + r2)) is False
 
 
+class TestIsComplexCircle:
+    def test_numeric(self):
+        assert is_complex_circle(CIRCLE) is True
+        assert is_complex_circle(IMAGINARY_UNIT_CIRCLE) is True
+        assert is_complex_circle(ZERO_RADIUS_CIRCLE) is False
+        assert is_complex_circle(ELLIPSE) is False
+
+    def test_complex_coefficients(self):
+        conic = conic_from_poly((x - I) ** 2 + y**2 - 1)
+        assert is_complex_circle(conic) is True
+
+
 class TestIsImaginaryEllipse:
     def test_numeric(self):
         assert is_imaginary_ellipse(IMAGINARY_ELLIPSE) is True
@@ -262,8 +289,13 @@ class TestIsImaginaryEllipse:
         assert is_imaginary_ellipse(-IMAGINARY_UNIT_CIRCLE) is True
         assert is_imaginary_ellipse(ELLIPSE) is False
 
+    def test_complex_coefficients(self):
+        # The leading principal minors 1, 3, 3 are positive.
+        conic = Matrix([[1, I, 0], [I, 2, 0], [0, 0, 1]])
+        assert is_imaginary_ellipse(conic) is False
+
     def test_symbolic_ellipse(self):
-        center = symbols("x y")
+        center = symbols("x y", real=True)
         r = symbols("r1 r2", positive=True)
         imag_r = [r[0] * I, r[1] * I]
         r1_dir = symbols("dx dy", positive=True)
@@ -304,6 +336,9 @@ class TestIsParabola:
         assert is_parabola(PARALLEL_LINES) is False
         assert is_parabola(CIRCLE) is False
 
+    def test_complex_coefficients(self):
+        assert is_parabola(conic_from_poly((x - I) ** 2 - y)) is False
+
     def test_symbolic(self):
         assert is_parabola(conic_matrix(*symbols("a:f"))) is None
 
@@ -321,12 +356,25 @@ class TestIsParabola:
         assert is_parabola(symbolic_point_conic) is False
 
 
+class TestIsComplexParabola:
+    def test_numeric(self):
+        assert is_complex_parabola(PARABOLA) is True
+        assert is_complex_parabola(PARALLEL_LINES) is False
+        assert is_complex_parabola(CIRCLE) is False
+
+    def test_complex_coefficients(self):
+        assert is_complex_parabola(conic_from_poly((x - I) ** 2 - y)) is True
+
+
 class TestIsHyperbola:
     def test_numeric(self):
         assert is_hyperbola(HYPERBOLA) is True
         assert is_hyperbola(conic_from_poly(x * y - 1)) is True
         assert is_hyperbola(CROSSING_LINES) is False
         assert is_hyperbola(CIRCLE) is False
+
+    def test_complex_coefficients(self):
+        assert is_hyperbola(Matrix.diag(1, -1, I)) is False
 
     def test_unspecified(self):
         assert is_hyperbola(conic_matrix(*symbols("a:f"))) is None
@@ -378,6 +426,10 @@ class TestIsCircular:
         assert is_circular(line_pair_conic(IDEAL_LINE, X_AXIS)) is False
         assert is_circular(DOUBLE_IDEAL_LINE) is False
 
+    def test_complex_coefficients(self):
+        assert is_circular(I * CIRCLE) is True
+        assert is_circular(conic_from_poly((x - I) ** 2 + y**2 - 1)) is True
+
     def test_symbolic_ideal_point_conic(self):
         ideal_point_conic = point_conic([*symbols("x y", positive=True), 0])
         assert is_circular(ideal_point_conic) is False
@@ -415,6 +467,11 @@ class TestIsLinePair:
         assert is_line_pair(CIRCLE) is False
         assert is_line_pair(ZERO_CONIC) is False
 
+    def test_complex_coefficients(self):
+        lines = line_pair_conic(Matrix([1, I, 0]), Matrix([1, 2 * I, 0]))
+        # Scaling by I makes b² - a·c, d² - a·f and e² - c·f non-negative.
+        assert is_line_pair(I * lines) is False
+
     def test_undecidable(self):
         assert is_line_pair(conic_matrix(*symbols("a:f", positive=True))) is None
 
@@ -444,6 +501,9 @@ class TestIsDoubleLine:
         assert is_double_line(line_pair_conic(X_AXIS, IDEAL_LINE)) is False
         assert is_double_line(ZERO_CONIC) is False
 
+    def test_complex_coefficients(self):
+        assert is_double_line(double_line_conic(Matrix([1, I, 1]))) is False
+
     def test_symbolic_line_pair(self):
         line_or_zeros = Matrix(symbols("a:c", real=True))
         real_line1 = Matrix(symbols("d:f", positive=True))
@@ -457,12 +517,27 @@ class TestIsDoubleLine:
         assert is_double_line(circle(symbols("x y", real=True), r=0)) is False
 
 
+class TestIsComplexDoubleLine:
+    def test_numeric(self):
+        assert is_complex_double_line(DOUBLE_FINITE_LINE) is True
+        assert is_complex_double_line(DOUBLE_IDEAL_LINE) is True
+        assert is_complex_double_line(CROSSING_LINES) is False
+        assert is_complex_double_line(ZERO_CONIC) is False
+
+    def test_complex_coefficients(self):
+        assert is_complex_double_line(double_line_conic(Matrix([1, I, 1]))) is True
+
+
 class TestIsPointConic:
     def test_numeric(self):
         assert is_point_conic(ZERO_CONIC) is False
 
+    def test_complex_coefficients(self):
+        lines = line_pair_conic(Matrix([1, I, 0]), Matrix([1, 2 * I, 0]))
+        assert is_point_conic(lines) is False
+
     def test_zero_radius_circle(self):
-        zero_circle = circle(symbols("x y"), r=0)
+        zero_circle = circle(symbols("x y", real=True), r=0)
         assert is_point_conic(zero_circle) is True
         assert is_point_conic(-zero_circle) is True
 
@@ -495,7 +570,12 @@ class TestIsPointConic:
 
 class TestIsFinitePointConic:
     def test_zero_radius_circle(self):
-        assert is_finite_point_conic(circle(symbols("x y"), r=0)) is True
+        center = symbols("x y", real=True)
+        assert is_finite_point_conic(circle(center, r=0)) is True
+
+    def test_complex_coefficients(self):
+        lines = line_pair_conic(Matrix([1, I, 0]), Matrix([1, 2 * I, 0]))
+        assert is_finite_point_conic(lines) is False
 
     def test_circle(self):
         assert is_finite_point_conic(circle(symbols("x y"), r=1)) is False
@@ -528,6 +608,10 @@ class TestIsIdealPointConic:
         assert is_ideal_point_conic(CIRCLE) is False
         assert is_ideal_point_conic(FINITE_POINT_CONIC) is False
         assert is_ideal_point_conic(ZERO_CONIC) is False
+
+    def test_complex_coefficients(self):
+        lines = line_pair_conic(Matrix([0, 1, I]), Matrix([0, 1, 2 * I]))
+        assert is_ideal_point_conic(lines) is False
 
     def test_zero_radius_circle(self):
         assert is_ideal_point_conic(circle(symbols("x y"), r=0)) is False
@@ -562,6 +646,9 @@ class TestIsRectangularHyperbola:
         assert is_rectangular_hyperbola(IMAGINARY_UNIT_CIRCLE) is False
         # Perpendicular asymptotes, but degenerate
         assert is_rectangular_hyperbola(line_pair_conic(X_AXIS, Y_AXIS)) is False
+
+    def test_complex_coefficients(self):
+        assert is_rectangular_hyperbola(conic_from_poly(x * y - I)) is False
 
     def test_eccentricity_sqrt_2(self):
         directrix = Matrix(symbols("a:c", positive=True))

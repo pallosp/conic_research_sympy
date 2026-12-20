@@ -22,7 +22,7 @@ from sympy.matrices.expressions.matexpr import MatrixElement
 from sympy.printing.pretty.pretty import PrettyPrinter
 from sympy.printing.pretty.stringpict import prettyForm
 
-from lib.type_aliases import Conic, Scalar, Simplifier
+from lib.type_aliases import ComplexConic, Scalar, Simplifier
 
 
 def is_nonzero_multiple(
@@ -151,7 +151,7 @@ def conic_matrix(  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positi
     d: Scalar,
     e: Scalar,
     f: Scalar,
-) -> Conic:
+) -> ComplexConic:
     """Builds a 3x3 symmetric conic matrix from its elements.
 
     The conic equation looks like this:
@@ -162,18 +162,13 @@ def conic_matrix(  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positi
     ```
 
     or in expanded form `ax² + 2bxy + cy² + 2dx + 2ey + f = 0`
-
-    Raises `ValueError` if any element is known to be finite and non-real.
-    Elements of undecidable realness are accepted, and so are `nan` and `zoo`,
-    which mark the conics constructed from invalid inputs.
     """
-    conic = Matrix([[a, b, d], [b, c, e], [d, e, f]])
-    if any(el.is_finite and el.is_real is False for el in conic.flat()):
-        raise ValueError("The conic matrix elements must be real.")
-    return conic
+    return Matrix([[a, b, d], [b, c, e], [d, e, f]])
 
 
-def conic_coefficients(conic: Conic) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]:
+def conic_coefficients(
+    conic: ComplexConic,
+) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]:
     """Returns the elements `(a, b, c, d, e, f)` of a conic matrix.
 
     It's the inverse of [conic_matrix](#matrix.conic_matrix).

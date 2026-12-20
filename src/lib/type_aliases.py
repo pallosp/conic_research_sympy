@@ -48,9 +48,17 @@ Direction: TypeAlias = (
 #: `(a, b, c)ᵀ`.
 Line: TypeAlias = MatrixBase
 
-#: A conic section `ax² + 2bxy + cy² + 2dx + 2ey + f = 0`, represented as the
-#: 3x3 symmetric matrix `[[a, b, d], [b, c, e], [d, e, f]]`.
+#: A conic section `ax² + 2bxy + cy² + 2dx + 2ey + f = 0` with real
+#: coefficients, represented as the 3x3 symmetric matrix
+#: `[[a, b, d], [b, c, e], [d, e, f]]`. Includes the
+#: [imaginary ellipses](#conic_classes.is_imaginary_ellipse), whose points are
+#: all complex.
 Conic: TypeAlias = MatrixBase
+
+#: Same as [Conic](#type_aliases.Conic), but the coefficients may be complex.
+#: [is_real_matrix](#matrix.is_real_matrix) tells whether a `ComplexConic` is a
+#: `Conic`.
+ComplexConic: TypeAlias = MatrixBase
 
 #: A conic in polar parametric form, represented as a 3x3 matrix `M` such that
 #: `M * (cos θ, sin θ, 1)ᵀ` traces the homogeneous coordinates of its points.

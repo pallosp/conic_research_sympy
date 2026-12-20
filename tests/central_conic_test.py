@@ -821,10 +821,11 @@ class TestShrinkToZero:
         assert are_projective_sets_equal(ideal_points(HYPERBOLA), ideal_points(shrunk))
 
     def test_circle(self):
-        symbolic_circle = circle(symbols("x y"), r=Symbol("r"))
+        center = symbols("x y", real=True)
+        symbolic_circle = circle(center, r=Symbol("r"))
         shrunk_circle = shrink_conic_to_zero(symbolic_circle)
         assert is_point_conic(shrunk_circle)
-        assert conic_center(shrunk_circle) == Matrix([x, y])
+        assert conic_center(shrunk_circle) == Matrix(center)
 
     def test_ellipse(self):
         shrunk = shrink_conic_to_zero(ELLIPSE)

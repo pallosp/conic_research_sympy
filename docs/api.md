@@ -8,6 +8,7 @@
   * [Direction](#type_aliases.Direction)
   * [Line](#type_aliases.Line)
   * [Conic](#type_aliases.Conic)
+  * [ComplexConic](#type_aliases.ComplexConic)
   * [PolarConic](#type_aliases.PolarConic)
   * [Transformation](#type_aliases.Transformation)
   * [Simplifier](#type_aliases.Simplifier)
@@ -89,12 +90,15 @@
   * [is\_imaginary\_ellipse](#conic_classes.is_imaginary_ellipse)
   * [is\_ellipse](#conic_classes.is_ellipse)
   * [is\_circle](#conic_classes.is_circle)
+  * [is\_complex\_circle](#conic_classes.is_complex_circle)
   * [is\_parabola](#conic_classes.is_parabola)
+  * [is\_complex\_parabola](#conic_classes.is_complex_parabola)
   * [is\_hyperbola](#conic_classes.is_hyperbola)
   * [is\_rectangular\_hyperbola](#conic_classes.is_rectangular_hyperbola)
   * [is\_circular](#conic_classes.is_circular)
   * [is\_line\_pair](#conic_classes.is_line_pair)
   * [is\_double\_line](#conic_classes.is_double_line)
+  * [is\_complex\_double\_line](#conic_classes.is_complex_double_line)
   * [is\_point\_conic](#conic_classes.is_point_conic)
   * [is\_finite\_point\_conic](#conic_classes.is_finite_point_conic)
   * [is\_ideal\_point\_conic](#conic_classes.is_ideal_point_conic)
@@ -256,8 +260,19 @@ A projective line `ax + by + c = 0`, represented as the 3D column vector
 
 #### Conic
 
-A conic section `ax² + 2bxy + cy² + 2dx + 2ey + f = 0`, represented as the
-3x3 symmetric matrix `[[a, b, d], [b, c, e], [d, e, f]]`.
+A conic section `ax² + 2bxy + cy² + 2dx + 2ey + f = 0` with real
+coefficients, represented as the 3x3 symmetric matrix
+`[[a, b, d], [b, c, e], [d, e, f]]`. Includes the
+[imaginary ellipses](#conic_classes.is_imaginary_ellipse), whose points are
+all complex.
+
+<a id="type_aliases.ComplexConic"></a>
+
+#### ComplexConic
+
+Same as [Conic](#type_aliases.Conic), but the coefficients may be complex.
+[is_real_matrix](#matrix.is_real_matrix) tells whether a `ComplexConic` is a
+`Conic`.
 
 <a id="type_aliases.PolarConic"></a>
 
@@ -352,7 +367,7 @@ expressions element-wise. Returns `None` if undecidable.
 
 ```python
 def conic_matrix(a: Scalar, b: Scalar, c: Scalar, d: Scalar, e: Scalar,
-                 f: Scalar) -> Conic
+                 f: Scalar) -> ComplexConic
 ```
 
 ([source](../src/lib/matrix.py#L147))
@@ -368,20 +383,16 @@ The conic equation looks like this:
 
 or in expanded form `ax² + 2bxy + cy² + 2dx + 2ey + f = 0`
 
-Raises `ValueError` if any element is known to be finite and non-real.
-Elements of undecidable realness are accepted, and so are `nan` and `zoo`,
-which mark the conics constructed from invalid inputs.
-
 <a id="matrix.conic_coefficients"></a>
 
 #### conic\_coefficients
 
 ```python
 def conic_coefficients(
-        conic: Conic) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]
+        conic: ComplexConic) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]
 ```
 
-([source](../src/lib/matrix.py#L176))
+([source](../src/lib/matrix.py#L169))
 
 Returns the elements `(a, b, c, d, e, f)` of a conic matrix.
 
@@ -396,7 +407,7 @@ def quadratic_form(sym_matrix: MatrixBase | MatrixExpr,
                    vector: MatrixBase | MatrixExpr) -> Expr
 ```
 
-([source](../src/lib/matrix.py#L185))
+([source](../src/lib/matrix.py#L180))
 
 Computes the quadratic form for a n⨯n symmetric matrix and an n-element
 column vector.
@@ -418,7 +429,7 @@ result.
 class MatrixFunction(MatrixExpr)
 ```
 
-([source](../src/lib/matrix.py#L219))
+([source](../src/lib/matrix.py#L214))
 
 Base class of matrix valued functions of a matrix, which stay
 unevaluated until the result can be determined.
@@ -443,7 +454,7 @@ def __new__(cls,
             evaluate: bool = True) -> "MatrixBase | Self"
 ```
 
-([source](../src/lib/matrix.py#L247))
+([source](../src/lib/matrix.py#L242))
 
 Evaluates the function if possible, unless `evaluate` is false.
 
@@ -456,7 +467,7 @@ Evaluates the function if possible, unless `evaluate` is false.
 def matrix() -> MatrixBase | MatrixExpr
 ```
 
-([source](../src/lib/matrix.py#L263))
+([source](../src/lib/matrix.py#L258))
 
 The argument of the function.
 
@@ -468,7 +479,7 @@ The argument of the function.
 def skew_matrix(vector3: MatrixBase | MatrixExpr) -> MatrixBase | SkewMatrix
 ```
 
-([source](../src/lib/matrix.py#L309))
+([source](../src/lib/matrix.py#L304))
 
 Creates a skew-symmetric matrix from a 3D column vector.
 
@@ -487,7 +498,7 @@ Returns an explicit matrix for an explicit vector, and an unevaluated
 def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn
 ```
 
-([source](../src/lib/matrix.py#L356))
+([source](../src/lib/matrix.py#L351))
 
 Returns the column of a matrix for its first provably nonzero element.
 
@@ -509,7 +520,7 @@ def pivot_column_and_row(
 ) -> tuple[MatrixBase | PivotColumn, MatrixBase | TransposedPivotRow]
 ```
 
-([source](../src/lib/matrix.py#L370))
+([source](../src/lib/matrix.py#L365))
 
 Returns the column and the transposed row of a matrix for its first
 provably nonzero element, i.e. two column vectors.
@@ -528,7 +539,7 @@ def outer_product_root(
         matrix: MatrixBase | MatrixExpr) -> MatrixBase | OuterProductRoot
 ```
 
-([source](../src/lib/matrix.py#L416))
+([source](../src/lib/matrix.py#L411))
 
 Finds a vector `v` such that `v·vᵀ` equals the given symmetric matrix.
 
@@ -550,7 +561,7 @@ to be non-zero.
 def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L434))
+([source](../src/lib/matrix.py#L429))
 
 Checks if all elements of a matrix are real.
 
@@ -568,7 +579,7 @@ def is_definite_matrix(
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L445))
+([source](../src/lib/matrix.py#L440))
 
 Checks if a real matrix is either positive or negative definite.
 
@@ -586,7 +597,7 @@ def is_full_rank(matrix: MatrixBase,
                  simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L484))
+([source](../src/lib/matrix.py#L479))
 
 Tells whether a matrix has full rank.
 
@@ -1779,7 +1790,7 @@ The lines may be unevaluated `MatrixExpr`s for symbolic inputs.
 #### is\_degenerate
 
 ```python
-def is_degenerate(conic: Conic,
+def is_degenerate(conic: ComplexConic,
                   *,
                   simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
@@ -1801,7 +1812,7 @@ is undecidable.
 
 ```python
 def is_nondegenerate(
-        conic: Conic,
+        conic: ComplexConic,
         *,
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
@@ -1823,7 +1834,7 @@ is undecidable.
 
 ```python
 def is_central_conic(
-        conic: Conic,
+        conic: ComplexConic,
         *,
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
@@ -1831,6 +1842,8 @@ def is_central_conic(
 ([source](../src/lib/conic_classes.py#L42))
 
 Tells whether a conic has a finite center of symmetry.
+
+The center may have complex coordinates if the conic's coefficients are complex.
 
 Takes an optional `simplifier` callback that simplifies the central
 conicness polynomial before it gets compared to zero. Returns `None` if
@@ -1841,14 +1854,16 @@ the result is undecidable.
 #### is\_finite\_conic
 
 ```python
-def is_finite_conic(conic: Conic,
+def is_finite_conic(conic: ComplexConic,
                     *,
                     simplifier: Simplifier = factor) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L56))
+([source](../src/lib/conic_classes.py#L58))
 
 Tells whether all points on the conic are finite.
+
+Returns `False` if any coefficient is non-real.
 
 Takes an optional `simplifier` callback that simplifies the finiteness
 polynomial before it gets compared to zero. Returns `None` if the result
@@ -1860,18 +1875,20 @@ is undecidable.
 
 ```python
 def is_imaginary_ellipse(
-        conic: Conic,
+        conic: ComplexConic,
         *,
         simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L70))
+([source](../src/lib/conic_classes.py#L76))
 
 Tells whether the conic is an imaginary ellipse.
 
 Imaginary ellipses have real center and focus points, but imaginary radii
 and eccentricity. In addition, all solutions of their conic equations are
 points with complex coordinates.
+
+Returns `False` if any coefficient is non-real.
 
 Takes an optional `simplifier` callback that simplifies the polynomials
 whose signs decide the conic type. Returns `None` if the result is
@@ -1882,17 +1899,18 @@ undecidable.
 #### is\_ellipse
 
 ```python
-def is_ellipse(conic: Conic,
+def is_ellipse(conic: ComplexConic,
                *,
                simplifier: Simplifier = lambda expr: expr) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L88))
+([source](../src/lib/conic_classes.py#L98))
 
 Tells whether the conic is an ellipse.
 
 Returns `False` for
-[imaginary ellipses](#conic_classes.is_imaginary_ellipse).
+[imaginary ellipses](#conic_classes.is_imaginary_ellipse) and for conics
+with non-real coefficients.
 
 Takes an optional `simplifier` callback that simplifies the polynomials
 whose signs decide the conic type. Returns `None` if the result is
@@ -1903,52 +1921,87 @@ undecidable.
 #### is\_circle
 
 ```python
-def is_circle(conic: Conic) -> bool | None
+def is_circle(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L111))
+([source](../src/lib/conic_classes.py#L123))
 
 Tells whether the conic is a circle.
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real, unlike
+[is_complex_circle](#conic_classes.is_complex_circle). Returns `None` if
+undecidable.
+
+<a id="conic_classes.is_complex_circle"></a>
+
+#### is\_complex\_circle
+
+```python
+def is_complex_circle(conic: ComplexConic) -> bool | None
+```
+
+([source](../src/lib/conic_classes.py#L141))
+
+Tells whether the conic is a circle with real or complex coefficients.
+
+Such conics are non-degenerate and go through the circular points
+`(1, ±i, 0)`. They include the imaginary circles. Returns `None` if
+undecidable.
 
 <a id="conic_classes.is_parabola"></a>
 
 #### is\_parabola
 
 ```python
-def is_parabola(conic: Conic) -> bool | None
+def is_parabola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L126))
+([source](../src/lib/conic_classes.py#L151))
 
 Tells whether the conic is a parabola.
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real, unlike
+[is_complex_parabola](#conic_classes.is_complex_parabola). Returns `None` if
+undecidable.
+
+<a id="conic_classes.is_complex_parabola"></a>
+
+#### is\_complex\_parabola
+
+```python
+def is_complex_parabola(conic: ComplexConic) -> bool | None
+```
+
+([source](../src/lib/conic_classes.py#L161))
+
+Tells whether the conic is a parabola with real or complex coefficients.
+
+Such conics are non-degenerate and touch the ideal line. Returns `None` if
+undecidable.
 
 <a id="conic_classes.is_hyperbola"></a>
 
 #### is\_hyperbola
 
 ```python
-def is_hyperbola(conic: Conic) -> bool | None
+def is_hyperbola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L134))
+([source](../src/lib/conic_classes.py#L170))
 
 Tells whether the conic is a hyperbola.
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
 <a id="conic_classes.is_rectangular_hyperbola"></a>
 
 #### is\_rectangular\_hyperbola
 
 ```python
-def is_rectangular_hyperbola(conic: Conic) -> bool | None
+def is_rectangular_hyperbola(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L142))
+([source](../src/lib/conic_classes.py#L184))
 
 Tells whether the conic is a rectangular hyperbola.
 
@@ -1957,33 +2010,36 @@ It's also called equilateral hyperbola or right hyperbola.
 *Definition and properties*:
 <https://mathworld.wolfram.com/RectangularHyperbola.html>
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
 <a id="conic_classes.is_circular"></a>
 
 #### is\_circular
 
 ```python
-def is_circular(conic: Conic) -> bool | None
+def is_circular(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L156))
+([source](../src/lib/conic_classes.py#L198))
 
 Tells whether there is a single center point around which the conic is
 invariant under all rotations.
 
 Circles, imaginary circles, zero-radius circles have such circular symmetry.
-Double ideal lines are not considered circular. Returns `None` if undecidable.
+Double ideal lines are not considered circular. The center may have complex
+coordinates if the conic's coefficients are complex.
+
+Returns `None` if undecidable.
 
 <a id="conic_classes.is_line_pair"></a>
 
 #### is\_line\_pair
 
 ```python
-def is_line_pair(conic: Conic) -> bool | None
+def is_line_pair(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L167))
+([source](../src/lib/conic_classes.py#L212))
 
 Tells whether the conic is the union of two real projective lines.
 
@@ -1994,19 +2050,36 @@ A conic is a line pair, such as `x² - y² = 0`, iff it
 
 The lines may coincide, be parallel, or include the ideal line.
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
 <a id="conic_classes.is_double_line"></a>
 
 #### is\_double\_line
 
 ```python
-def is_double_line(conic: Conic) -> bool | None
+def is_double_line(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L195))
+([source](../src/lib/conic_classes.py#L241))
 
-Tells whether the conic consists of two coincident projective lines.
+Tells whether the conic consists of two coincident real projective lines.
+
+Returns `False` if any coefficient is non-real, unlike
+[is_complex_double_line](#conic_classes.is_complex_double_line). Returns
+`None` if undecidable.
+
+<a id="conic_classes.is_complex_double_line"></a>
+
+#### is\_complex\_double\_line
+
+```python
+def is_complex_double_line(conic: ComplexConic) -> bool | None
+```
+
+([source](../src/lib/conic_classes.py#L251))
+
+Tells whether the conic consists of two coincident real or complex
+projective lines.
 
 Returns `None` if undecidable.
 
@@ -2015,10 +2088,10 @@ Returns `None` if undecidable.
 #### is\_point\_conic
 
 ```python
-def is_point_conic(conic: Conic) -> bool | None
+def is_point_conic(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L212))
+([source](../src/lib/conic_classes.py#L269))
 
 Tells whether the conic consists of a single real projective point.
 
@@ -2030,31 +2103,31 @@ The point is the lines' only real point, their intersection. It may be
 [finite](#conic_classes.is_finite_point_conic) or
 [ideal](#conic_classes.is_ideal_point_conic).
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
 <a id="conic_classes.is_finite_point_conic"></a>
 
 #### is\_finite\_point\_conic
 
 ```python
-def is_finite_point_conic(conic: Conic) -> bool | None
+def is_finite_point_conic(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L244))
+([source](../src/lib/conic_classes.py#L302))
 
 Tells whether the conic consists of a single finite (Euclidean) point.
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
 <a id="conic_classes.is_ideal_point_conic"></a>
 
 #### is\_ideal\_point\_conic
 
 ```python
-def is_ideal_point_conic(conic: Conic) -> bool | None
+def is_ideal_point_conic(conic: ComplexConic) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L252))
+([source](../src/lib/conic_classes.py#L310))
 
 Tells whether the conic consists of a single ideal point.
 
@@ -2063,7 +2136,7 @@ A conic is an ideal point conic, such as `y² + 1 = 0`, iff it
  - has coinciding ideal points, and
  - splits to two non-real complex conjugate lines.
 
-Returns `None` if undecidable.
+Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
 <a id="degenerate_conic"></a>
 
@@ -3299,19 +3372,20 @@ coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
 | +    | convex quadrilateral, no parallel sides | real parabolas                  |
 | +    | trapezoid, not a parallelogram          | a parabola + the parallel sides |
 | +    | parallelogram                           | the pairs of parallel sides     |
-| -    | concave quadrilateral                   | complex conjugate parabolas     |
-| 0    | three collinear, no ideal point         | 2x same line pair ¹             |
-| 0    | three collinear, one of them ideal      | 2x same line pair ¹ ³           |
-| 0    | three collinear, the fourth ideal       | 2x same line pair ²             |
+| -    | concave quadrilateral                   | complex conjugate parabolas ¹   |
+| 0    | three collinear, no ideal point         | 2x same line pair ²             |
+| 0    | three collinear, one of them ideal      | 2x same line pair ² ⁴           |
+| 0    | three collinear, the fourth ideal       | 2x same line pair ³             |
 | 0    | one ideal, no three collinear           | 2x same parabola                |
-| 0    | two ideal, any collinearity             | 2x same line pair ² ³           |
+| 0    | two ideal, any collinearity             | 2x same line pair ³ ⁴           |
 | 0    | three ideal                             | zero matrices                   |
 | 0    | four collinear                          | zero matrices                   |
 
-¹ The line through the three collinear points and its parallel through the
+¹ See [is_complex_parabola](#conic_classes.is_complex_parabola).<br>
+² The line through the three collinear points and its parallel through the
 fourth point.<br>
-² The line through the finite points and the ideal line.<br>
-³ Depending on the order of the points, one of them may be a zero matrix.
+³ The line through the finite points and the ideal line.<br>
+⁴ Depending on the order of the points, one of them may be a zero matrix.
 
 Two coincident points result in zero matrices.
 
@@ -3323,7 +3397,7 @@ Two coincident points result in zero matrices.
 def parabola_directrix(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L80))
+([source](../src/lib/parabola.py#L81))
 
 Computes the directrix of a parabola.
 
@@ -3361,7 +3435,7 @@ directrix.
 def parabola_focus(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L122))
+([source](../src/lib/parabola.py#L123))
 
 Computes the focus of a parabola.
 
@@ -3391,7 +3465,7 @@ Result by conic type:
 def parabola_vertex(parabola: Conic) -> Matrix
 ```
 
-([source](../src/lib/parabola.py#L146))
+([source](../src/lib/parabola.py#L147))
 
 Computes the parabola's vertex.
 
@@ -3408,7 +3482,7 @@ Returns the point's coordinates as a 2D column vector.
 def parabola_direction(parabola: Conic) -> PointVector
 ```
 
-([source](../src/lib/parabola.py#L161))
+([source](../src/lib/parabola.py#L162))
 
 Computes the direction of a parabola modulo 2π.
 
@@ -3428,7 +3502,7 @@ coincides with both the ideal point lying on the parabola and its
 def parabola_axis(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L178))
+([source](../src/lib/parabola.py#L179))
 
 Computes a parabola's focal axis line.
 
@@ -3456,7 +3530,7 @@ Result by conic type:
 def parabola_focal_parameter(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L203))
+([source](../src/lib/parabola.py#L204))
 
 Computes the parabola's focus-directrix distance.
 
@@ -3475,7 +3549,7 @@ Computes the parabola's focus-directrix distance.
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L217))
+([source](../src/lib/parabola.py#L218))
 
 Computes the parabola's focal length, i.e. the distance between its focus
 and vertex. Also known as the periapsis distance.
