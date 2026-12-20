@@ -50,13 +50,17 @@ A symbolic 2D projective and Euclidean geometry toolkit built on **SymPy**.
 - **Regenerate docs**: `poetry run pydoc-markdown`
 - **Pre-commit**: `poetry run pre-commit`
 
-## Agent instructions
+## Workflow
 
+- **Simplicity**: Keep everything (code, tests, research scripts, docs) as
+  simple as possible, built from short, self-explanatory steps.
 - **Quality**: Run linter and tests before finishing.
 - **Documentation**: Regenerate API docs using `pydoc-markdown` after each
   change in `src/lib`.
 - **Lint checks**: Prefer fixing the code or reporting warnings over adding
   `# noqa` comments.
+- **Line length**: Wrap docstrings and comments at 88 characters, indentation
+  included, the same limit Ruff applies to code.
 - **Prose**: Keep comments, docstrings and docs concise. Explain the
   non-obvious why in a line or two; don't narrate what the code shows.
 - **Tests**: Keep test bodies short and easy to read, so the correctness of each
@@ -64,5 +68,11 @@ A symbolic 2D projective and Euclidean geometry toolkit built on **SymPy**.
   expected values from the inputs or from named library functions, or give
   constants descriptive names. Use the predicates in `lib.matrix` (e.g.
   `is_real_matrix`, `is_nonzero_multiple`) instead of hand-written checks.
+- **Research scripts**: Show how a formula is derived, step by step (printed or
+  in comments), rather than printing the final formula and only verifying it.
+  Proofs of identities and lemmas may state the claim first. Prefer
+  substituting named symbols for library sub-expressions (e.g.
+  `conjugate_eigenvalue(conic)` → `λ`) over structure-dependent rewrites, and
+  state each identity used in a one-line comment.
 - **Commits**: One-line commit messages. Attribute the model without an email
   address.
