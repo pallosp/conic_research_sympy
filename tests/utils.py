@@ -7,12 +7,12 @@ from lib.matrix import is_nonzero_multiple
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from lib.type_aliases import Scalar
+    from lib.type_aliases import Complex
 
 
 def are_projective_sets_equal(
-    set1: Sequence[MatrixBase | MatrixExpr | Sequence[Scalar]],
-    set2: Sequence[MatrixBase | MatrixExpr | Sequence[Scalar]],
+    set1: Sequence[MatrixBase | MatrixExpr | Sequence[Complex]],
+    set2: Sequence[MatrixBase | MatrixExpr | Sequence[Complex]],
 ) -> bool:
     """Compares two sets of projective points or lines for equality."""
     if len(set1) != len(set2):

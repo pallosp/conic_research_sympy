@@ -13,7 +13,7 @@ from research.pretty_print import println_indented
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from lib.type_aliases import Scalar
+    from lib.type_aliases import Complex
 
 
 def richter_gebert_poly(six_points: Sequence[Matrix]) -> Expr:
@@ -50,7 +50,7 @@ def fibonacci(n: int) -> int:
 
 def benchmark_conconicity_expr_ms(
     expr: Expr,
-    substitutions: Sequence[tuple[Expr, Scalar]],
+    substitutions: Sequence[tuple[Expr, Complex]],
 ) -> int:
     start = time.time()
     _ = expr.subs(substitutions).doit().is_zero

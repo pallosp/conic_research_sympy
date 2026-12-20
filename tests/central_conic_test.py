@@ -89,7 +89,7 @@ from tests.sample_conics import (
 from tests.utils import are_projective_sets_equal
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Scalar
+    from lib.type_aliases import Complex, Conic
 
 
 class TestConicFromFociAndRadius:
@@ -555,7 +555,7 @@ class TestCentralConicDirectrices:
         self,
         focus1: tuple[int, int],
         focus2: tuple[int, int],
-        radius: Scalar,
+        radius: Complex,
         scale: int,
     ):
         """The signed distances of each directrix from the center and its focus

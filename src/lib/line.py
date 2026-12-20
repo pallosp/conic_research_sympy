@@ -6,21 +6,22 @@ from lib.point import direction_to_xy, ideal_point, point_to_vec3, point_to_xy
 
 if TYPE_CHECKING:
     from lib.type_aliases import (
+        Complex,
         Direction,
         FinitePoint,
         Line,
         Point,
         PointVector,
-        Scalar,
+        Real,
     )
 
 
-def horizontal_line(y: Scalar) -> Line:
+def horizontal_line[F: Real | Complex](y: F) -> Line[F]:
     """Constructs a horizontal line with the given y-coordinate."""
     return Matrix([0, 1, -y])
 
 
-def vertical_line(x: Scalar) -> Line:
+def vertical_line[F: Real | Complex](x: F) -> Line[F]:
     """Constructs a vertical line with the given x-coordinate."""
     return Matrix([-1, 0, x])
 
@@ -47,7 +48,7 @@ def parallel_line(
     return Matrix([a, b, -a * x - b * y])
 
 
-def offset_line(line: Line, distance: Scalar) -> Line:
+def offset_line(line: Line, distance: Real) -> Line:
     """Shifts a line by the given distance in the direction of its normal vector.
 
     The normal vector is the one returned by [line_normal](#line.line_normal)

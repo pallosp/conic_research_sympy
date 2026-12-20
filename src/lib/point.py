@@ -4,12 +4,13 @@ from sympy import Expr, I, ImmutableMatrix, Matrix, MatrixBase, MatrixExpr, S, s
 
 if TYPE_CHECKING:
     from lib.type_aliases import (
+        Complex,
         Direction,
         FinitePoint,
         Line,
         Point,
         PointVector,
-        Scalar,
+        Real,
     )
 
 #: The zero vector `(0 : 0 : 0)`. It doesn't represent any point. Functions
@@ -30,7 +31,7 @@ CIRCULAR_POINTS: tuple[ImmutableMatrix, ImmutableMatrix] = (
 )
 
 
-def ideal_point(x: Scalar, y: Scalar) -> PointVector:
+def ideal_point[F: Real | Complex](x: F, y: F) -> PointVector[F]:
     """Creates an ideal point at the given direction."""
     return Matrix([x, y, 0])
 
@@ -67,10 +68,12 @@ def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]:
 
 
 @overload
-def point_to_vec3(point: Point) -> PointVector: ...
+def point_to_vec3[F: Real | Complex](point: Point[F]) -> PointVector[F]: ...
 @overload
-def point_to_vec3(point: MatrixExpr) -> PointVector | MatrixExpr: ...
-def point_to_vec3(point: Point | MatrixExpr) -> PointVector | MatrixExpr:
+def point_to_vec3(point: MatrixExpr) -> PointVector[Complex] | MatrixExpr: ...
+def point_to_vec3[F: Real | Complex](
+    point: Point[F] | MatrixExpr,
+) -> PointVector[F] | MatrixExpr:
     """Computes the homogeneous coordinates of a projective point.
 
     Returns 3D column vectors as they are, without copying, and transposes 3D

@@ -16,6 +16,17 @@ NAMED_TYPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 DOC_TYPES = (ast.Module, *NAMED_TYPES)
 
 
+def variable_names(node: ast.stmt) -> list[ast.expr]:
+    """Returns the targets of an assignment or `type` statement, else []."""
+    if isinstance(node, ast.Assign):
+        return node.targets
+    if isinstance(node, ast.AnnAssign):
+        return [node.target]
+    if isinstance(node, ast.TypeAlias):
+        return [node.name]
+    return []
+
+
 def extract_anchors_from_tree(module: str, tree: ast.Module) -> Iterator[str]:
     """Yields all available documentation anchors from a single parsed tree."""
     yield module
@@ -26,12 +37,9 @@ def extract_anchors_from_tree(module: str, tree: ast.Module) -> Iterator[str]:
                 for sub in node.body:
                     if isinstance(sub, NAMED_TYPES):
                         yield f"{module}.{node.name}.{sub.name}"
-        elif isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name):
-                    yield f"{module}.{target.id}"
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            yield f"{module}.{node.target.id}"
+        for target in variable_names(node):
+            if isinstance(target, ast.Name):
+                yield f"{module}.{target.id}"
 
 
 def collect_anchors(trees: dict[Path, ast.Module]) -> Iterator[str]:

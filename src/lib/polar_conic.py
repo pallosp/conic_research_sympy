@@ -34,7 +34,7 @@ from lib.point import point_to_vec3
 from lib.transform import rotate
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Line, Point, PointVector, PolarConic, Scalar
+    from lib.type_aliases import Conic, Line, Point, PointVector, PolarConic, Real
 
 #: The circle at the origin with radius 1, in polar matrix form.
 POLAR_UNIT_CIRCLE: ImmutableMatrix = ImmutableMatrix.eye(3)
@@ -59,7 +59,7 @@ class PolarOrigin(Enum):
     VERTICAL = 4
 
 
-def point_at_angle(polar_conic: PolarConic, theta: Scalar) -> PointVector:
+def point_at_angle(polar_conic: PolarConic, theta: Real) -> PointVector:
     """Computes the coordinates of the projective point on a polar conic
     corresponding to a certain angle.
     """
@@ -76,7 +76,7 @@ def angle_at_point(polar_conic: PolarConic, point: Point) -> Expr:
     return atan2(x_times_sin_a, x_times_cos_a)
 
 
-def tangent_at_angle(polar_conic: PolarConic, angle_radians: Scalar) -> Line:
+def tangent_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Line:
     """Computes the tangent line to a polar conic at the given angle.
 
     *Formula*:
@@ -86,7 +86,7 @@ def tangent_at_angle(polar_conic: PolarConic, angle_radians: Scalar) -> Line:
     return adj.T * Matrix([cos(angle_radians), sin(angle_radians), -1])
 
 
-def curvature_sign_at_angle(polar_conic: PolarConic, angle_radians: Scalar) -> Expr:
+def curvature_sign_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Expr:
     """Tells which direction a polar conic turns at an angle.
 
     - *Positive*: the curve turns left (counterclockwise).
@@ -204,7 +204,7 @@ def hyperbola_to_polar_matrix(
     raise ValueError("Unsupported PolarOrigin value")
 
 
-def rotate_polar_param(polar_conic: PolarConic, start_angle: Scalar) -> PolarConic:
+def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic:
     """Shifts the angle origin of a polar conic's parametrization.
 
     * `P'(θ) = P(θ + start_angle)` for all `θ`

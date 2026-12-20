@@ -1,5 +1,5 @@
 loaders:
-  - type: python
+  - type: pydoc_extensions.TypeParamsPythonLoader  # src/pydoc_extensions.py
     search_path: [src/lib]
     # Explicit order; scripts/check_docs_freshness.py verifies it's complete.
     modules:
@@ -38,7 +38,7 @@ processors:
     expression: "default() and 'MatrixFunction' not in getattr(obj, 'bases', [])"
 
 renderer:
-  type: markdown
+  type: pydoc_extensions.TypeParamsMarkdownRenderer
   filename: docs/api.md
 
   render_toc: true

@@ -6,15 +6,15 @@ from lib.matrix import conic_coefficients, conic_matrix
 from lib.point import ORIGIN, point_to_vec3, point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, FinitePoint, Point, Scalar
+    from lib.type_aliases import Complex, Conic, FinitePoint, Point, Real
 
 
-def circle(
+def circle[F: Real | Complex](
     center: FinitePoint,
     *,
-    r: Scalar | None = None,
+    r: F | None = None,
     point: Point | None = None,
-) -> Conic:
+) -> Conic[F]:
     """Creates a circle from its center and either its radius or a point on it.
 
     Exactly one of `r` and `point` must be specified.
@@ -31,7 +31,7 @@ def circle(
     """
     cx, cy = point_to_xy(center)
     if r is not None and point is None:
-        return conic_matrix(-1, 0, -1, cx, cy, r * r - cx * cx - cy * cy)
+        return conic_matrix(-1, 0, -1, cx, cy, r**2 - cx * cx - cy * cy)
     if point is not None and r is None:
         x, y, z = point_to_vec3(point).flat()
         return conic_matrix(

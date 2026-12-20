@@ -31,7 +31,15 @@ from lib.matrix import (
 from lib.point import direction_to_xy, point_to_vec3, point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, FinitePoint, Line, Point, PointVector, Scalar
+    from lib.type_aliases import (
+        Complex,
+        Conic,
+        FinitePoint,
+        Line,
+        Point,
+        PointVector,
+        Real,
+    )
 
 
 def conic_from_poly(
@@ -39,8 +47,10 @@ def conic_from_poly(
     *,
     x: Symbol = abc.x,
     y: Symbol = abc.y,
-) -> Conic:
+) -> Conic[Complex]:
     """Constructs a conic matrix from a two-variable quadratic polynomial.
+
+    Returns a real conic for a polynomial with real coefficients.
 
     Input: `ax² + bxy + cy² + dx + ey + f`
 
@@ -61,13 +71,13 @@ def conic_from_poly(
     return Matrix([[a, b, d], [b, c, e], [d, e, f]])
 
 
-def conic_through_points(
-    p1: Point,
-    p2: Point,
-    p3: Point,
-    p4: Point,
-    p5: Point,
-) -> Conic:
+def conic_through_points[F: Real | Complex](
+    p1: Point[F],
+    p2: Point[F],
+    p3: Point[F],
+    p4: Point[F],
+    p5: Point[F],
+) -> Conic[F]:
     """Computes the conic that goes through the given points.
 
     Returns the conic matrix, or a zero matrix if the result is ambiguous.
@@ -97,7 +107,7 @@ def conics_from_points_and_tangent(
     p3: Point,
     p4: Point,
     tangent: Line,
-) -> tuple[Conic, Conic]:
+) -> tuple[Conic[Complex], Conic[Complex]]:
     """Computes the two conics that go through four points and touch a line.
 
     For the ideal line as the tangent, the simpler
@@ -157,11 +167,11 @@ def conics_from_points_and_tangent(
     )
 
 
-def conic_from_focus_and_directrix(
+def conic_from_focus_and_directrix[F: Real | Complex](
     focus: FinitePoint,
     directrix: Line,
-    eccentricity: Scalar,
-) -> Conic:
+    eccentricity: F,
+) -> Conic[F]:
     """Constructs a conic from its focus, directrix and eccentricity.
 
     The result is never a circle, because the parameters can't determine its
@@ -564,8 +574,8 @@ def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]:
 
 
 def ideal_points(
-    conic: Conic,
-) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]:
+    conic: Conic[Complex],
+) -> tuple[PointVector[Complex] | MatrixExpr, PointVector[Complex] | MatrixExpr]:
     """Computes the ideal points on a conic section.
 
     Returns two points. Special cases:
@@ -593,7 +603,7 @@ def ideal_points(
     return pivot_column_and_row(intersections)
 
 
-def projective_conic_center(conic: Conic) -> PointVector:
+def projective_conic_center[F: Real | Complex](conic: Conic[F]) -> PointVector[F]:
     """Computes the generalized projective center of a conic.
 
     It's equivalent to [conic_center](#central_conic.conic_center) (returns a
@@ -611,7 +621,9 @@ def projective_conic_center(conic: Conic) -> PointVector:
     return conic.col(0).cross(conic.col(1))
 
 
-def pole_point(conic: Conic, polar_line: Line) -> PointVector:
+def pole_point[F: Real | Complex](
+    conic: Conic[F], polar_line: Line[F]
+) -> PointVector[F]:
     """Computes the pole point of a conic with respect to the given polar line.
 
     If the conic is degenerate, i.e. it factors into `l₁` and `l₂` real or
@@ -626,10 +638,15 @@ def pole_point(conic: Conic, polar_line: Line) -> PointVector:
 
 
 @overload
-def polar_line(conic: Conic, pole_point: Point) -> Line: ...
+def polar_line[F: Real | Complex](conic: Conic[F], pole_point: Point[F]) -> Line[F]: ...
 @overload
-def polar_line(conic: Conic, pole_point: MatrixExpr) -> Line | MatrixExpr: ...
-def polar_line(conic: Conic, pole_point: Point | MatrixExpr) -> Line | MatrixExpr:
+def polar_line[F: Real | Complex](
+    conic: Conic[F], pole_point: MatrixExpr
+) -> Line[F] | MatrixExpr: ...
+def polar_line[F: Real | Complex](
+    conic: Conic[F],
+    pole_point: Point[F] | MatrixExpr,
+) -> Line[F] | MatrixExpr:
     """Computes the polar line of a conic for a given pole point.
 
     Example pole/polar relationships:
@@ -655,9 +672,11 @@ def polar_line(conic: Conic, pole_point: Point | MatrixExpr) -> Line | MatrixExp
     return conic * point_to_vec3(pole_point)
 
 
-def tangent_pair_conic(conic: Conic, point: Point) -> Conic:
+def tangent_pair_conic[F: Real | Complex](conic: Conic[F], point: Point[F]) -> Conic[F]:
     """Computes the line pair conic consisting of the two tangent lines of a
     conic through a point.
+
+    The result is real for real inputs, even if the tangents are complex.
 
     Unlike [tangents_through_point](#conic.tangents_through_point), it doesn't
     split the line pair, so the result is always an explicit matrix.
@@ -690,8 +709,9 @@ def tangent_pair_conic(conic: Conic, point: Point) -> Conic:
 
 
 def tangents_through_point(
-    conic: Conic, point: Point
-) -> tuple[Line | MatrixExpr, Line | MatrixExpr]:
+    conic: Conic[Complex],
+    point: Point[Complex],
+) -> tuple[Line[Complex] | MatrixExpr, Line[Complex] | MatrixExpr]:
     """Computes the two tangent lines of a conic through a point.
 
     They touch the conic where the point's [polar line](#conic.polar_line)

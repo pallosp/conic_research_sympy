@@ -8,14 +8,14 @@ from sympy import Matrix, S, Symbol, sqrt
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from lib.type_aliases import Scalar
+    from lib.type_aliases import Real
 
 WARMUP_TIMES = 1
 
 
 def measure_det(
     matrix_size: int,
-    element_gen: Callable[[int], Scalar],
+    element_gen: Callable[[int], Real],
     method: str | None,
     *,
     expand: bool = False,
@@ -32,7 +32,7 @@ def measure_det(
     return time.time() - start_sec
 
 
-def measure_rank(matrix_size: int, element_gen: Callable[[int], Scalar]) -> float:
+def measure_rank(matrix_size: int, element_gen: Callable[[int], Real]) -> float:
     elements = [element_gen(i) for i in range(matrix_size**2)]
     m = Matrix(matrix_size, matrix_size, elements)
     for _ in range(WARMUP_TIMES):
@@ -44,7 +44,7 @@ def measure_rank(matrix_size: int, element_gen: Callable[[int], Scalar]) -> floa
 
 def benchmark_group(
     matrix_sizes: Sequence[int],
-    element_gen: Callable[[int], Scalar],
+    element_gen: Callable[[int], Real],
     matrix_type: str,
     subject: str,  # det | expanded_det | rank
     det_method: str | None = None,

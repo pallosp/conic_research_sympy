@@ -15,14 +15,14 @@ from lib.matrix import conic_coefficients, conic_matrix
 from lib.point import direction_to_xy, point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Direction, FinitePoint, Line, Scalar
+    from lib.type_aliases import Complex, Conic, Direction, FinitePoint, Line, Real
 
 
-def conic_from_foci_and_radius(
+def conic_from_foci_and_radius[F: Real | Complex](
     focus1: FinitePoint,
     focus2: FinitePoint,
-    primary_radius: Scalar,
-) -> Conic:
+    primary_radius: F,
+) -> Conic[F]:
     """Computes the ellipse or hyperbola with the given focus points and primary radius.
 
     If the radius (center-vertex distance) is negative, takes its absolute value.
@@ -183,7 +183,7 @@ def radius_in_direction(
     conic: Conic,
     *,
     direction: Direction | None = None,
-    angle: Scalar | None = None,
+    angle: Real | None = None,
 ) -> Expr:
     """Computes the length of the conic radius in the given direction.
 

@@ -6,11 +6,11 @@ from sympy.core.logic import fuzzy_and, fuzzy_not, fuzzy_or
 from lib.matrix import conic_coefficients, is_definite_matrix, is_real_matrix
 
 if TYPE_CHECKING:
-    from lib.type_aliases import ComplexConic, Simplifier
+    from lib.type_aliases import Complex, Conic, Simplifier
 
 
 def is_degenerate(
-    conic: ComplexConic,
+    conic: Conic[Complex],
     *,
     simplifier: Simplifier = lambda expr: expr,
 ) -> bool | None:
@@ -27,7 +27,7 @@ def is_degenerate(
 
 
 def is_nondegenerate(
-    conic: ComplexConic,
+    conic: Conic[Complex],
     *,
     simplifier: Simplifier = lambda expr: expr,
 ) -> bool | None:
@@ -44,7 +44,7 @@ def is_nondegenerate(
 
 
 def is_central_conic(
-    conic: ComplexConic,
+    conic: Conic[Complex],
     *,
     simplifier: Simplifier = lambda expr: expr,
 ) -> bool | None:
@@ -60,7 +60,7 @@ def is_central_conic(
 
 
 def is_finite_conic(
-    conic: ComplexConic,
+    conic: Conic[Complex],
     *,
     simplifier: Simplifier = factor,
 ) -> bool | None:
@@ -78,7 +78,7 @@ def is_finite_conic(
 
 
 def is_imaginary_ellipse(
-    conic: ComplexConic,
+    conic: Conic[Complex],
     *,
     simplifier: Simplifier = lambda expr: expr,
 ) -> bool | None:
@@ -100,7 +100,7 @@ def is_imaginary_ellipse(
 
 
 def is_ellipse(
-    conic: ComplexConic,
+    conic: Conic[Complex],
     *,
     simplifier: Simplifier = lambda expr: expr,
 ) -> bool | None:
@@ -124,7 +124,7 @@ def is_ellipse(
     )
 
 
-def is_circle(conic: ComplexConic) -> bool | None:
+def is_circle(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a circle.
 
     Returns `False` if any coefficient is non-real, unlike
@@ -142,7 +142,7 @@ def is_circle(conic: ComplexConic) -> bool | None:
     )
 
 
-def is_complex_circle(conic: ComplexConic) -> bool | None:
+def is_complex_circle(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a circle with real or complex coefficients.
 
     Such conics are non-degenerate and go through the circular points
@@ -152,7 +152,7 @@ def is_complex_circle(conic: ComplexConic) -> bool | None:
     return fuzzy_and([is_nondegenerate(conic), is_circular(conic)])
 
 
-def is_parabola(conic: ComplexConic) -> bool | None:
+def is_parabola(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a parabola.
 
     Returns `False` if any coefficient is non-real, unlike
@@ -162,7 +162,7 @@ def is_parabola(conic: ComplexConic) -> bool | None:
     return fuzzy_and([is_real_matrix(conic), is_complex_parabola(conic)])
 
 
-def is_complex_parabola(conic: ComplexConic) -> bool | None:
+def is_complex_parabola(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a parabola with real or complex coefficients.
 
     Such conics are non-degenerate and touch the ideal line. Returns `None` if
@@ -171,7 +171,7 @@ def is_complex_parabola(conic: ComplexConic) -> bool | None:
     return fuzzy_and([is_nondegenerate(conic), conic[:2, :2].det().is_zero])
 
 
-def is_hyperbola(conic: ComplexConic) -> bool | None:
+def is_hyperbola(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a hyperbola.
 
     Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
@@ -185,7 +185,7 @@ def is_hyperbola(conic: ComplexConic) -> bool | None:
     )
 
 
-def is_rectangular_hyperbola(conic: ComplexConic) -> bool | None:
+def is_rectangular_hyperbola(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a rectangular hyperbola.
 
     It's also called equilateral hyperbola or right hyperbola.
@@ -199,7 +199,7 @@ def is_rectangular_hyperbola(conic: ComplexConic) -> bool | None:
     return fuzzy_and([is_real_matrix(conic), is_nondegenerate(conic), (a + c).is_zero])
 
 
-def is_circular(conic: ComplexConic) -> bool | None:
+def is_circular(conic: Conic[Complex]) -> bool | None:
     """Tells whether there is a single center point around which the conic is
     invariant under all rotations.
 
@@ -213,7 +213,7 @@ def is_circular(conic: ComplexConic) -> bool | None:
     return fuzzy_and([fuzzy_not(a.is_zero), b.is_zero, (a - c).expand().is_zero])
 
 
-def is_line_pair(conic: ComplexConic) -> bool | None:
+def is_line_pair(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is the union of two real projective lines.
 
     A conic is a line pair, such as `x² - y² = 0`, iff it
@@ -242,7 +242,7 @@ def is_line_pair(conic: ComplexConic) -> bool | None:
     )
 
 
-def is_double_line(conic: ComplexConic) -> bool | None:
+def is_double_line(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of two coincident real projective lines.
 
     Returns `False` if any coefficient is non-real, unlike
@@ -252,7 +252,7 @@ def is_double_line(conic: ComplexConic) -> bool | None:
     return fuzzy_and([is_real_matrix(conic), is_complex_double_line(conic)])
 
 
-def is_complex_double_line(conic: ComplexConic) -> bool | None:
+def is_complex_double_line(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of two coincident real or complex
     projective lines.
 
@@ -270,7 +270,7 @@ def is_complex_double_line(conic: ComplexConic) -> bool | None:
     )
 
 
-def is_point_conic(conic: ComplexConic) -> bool | None:
+def is_point_conic(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of a single real projective point.
 
     A conic is a point conic, such as `x² + y² = 0` or `y² + 1 = 0`, iff it
@@ -303,7 +303,7 @@ def is_point_conic(conic: ComplexConic) -> bool | None:
     )
 
 
-def is_finite_point_conic(conic: ComplexConic) -> bool | None:
+def is_finite_point_conic(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of a single finite (Euclidean) point.
 
     Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
@@ -311,7 +311,7 @@ def is_finite_point_conic(conic: ComplexConic) -> bool | None:
     return fuzzy_and([is_degenerate(conic), is_finite_conic(conic)])
 
 
-def is_ideal_point_conic(conic: ComplexConic) -> bool | None:
+def is_ideal_point_conic(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of a single ideal point.
 
     A conic is an ideal point conic, such as `y² + 1 = 0`, iff it

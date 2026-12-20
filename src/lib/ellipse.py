@@ -8,17 +8,17 @@ from lib.matrix import conic_matrix
 from lib.point import direction_to_xy, point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Direction, FinitePoint, Scalar
+    from lib.type_aliases import Complex, Conic, Direction, FinitePoint, Real
 
 
-def ellipse(
+def ellipse[F: Real | Complex](
     center: FinitePoint,
-    r1: Scalar,
-    r2: Scalar,
+    r1: F,
+    r2: F,
     *,
-    r1_angle: Scalar | None = None,
+    r1_angle: Real | None = None,
     r1_direction: Direction | None = None,
-) -> Conic:
+) -> Conic[F]:
     """Constructs an ellipse from its center, radii, and either the
     direction vector of the first radius or its angle to horizontal.
 
@@ -50,16 +50,16 @@ def ellipse(
     cx, cy = point_to_xy(center)
 
     # major axis direction
-    dx: Scalar = 1
-    dy: Scalar = 0
+    dx: Real = 1
+    dy: Real = 0
     if r1_angle is not None:
         dx, dy = cos(r1_angle), sin(r1_angle)
     elif r1_direction is not None:
         dx, dy = direction_to_xy(r1_direction)
 
-    a = -((r1 * dy) ** 2 + (r2 * dx) ** 2)
+    a = -(r1**2 * dy**2 + r2**2 * dx**2)
     b = (r1**2 - r2**2) * dx * dy
-    c = -((r1 * dx) ** 2 + (r2 * dy) ** 2)
+    c = -(r1**2 * dx**2 + r2**2 * dy**2)
     d = -a * cx - b * cy
     e = -b * cx - c * cy
     f = r1**2 * r2**2 * (dx**2 + dy**2) - d * cx - e * cy

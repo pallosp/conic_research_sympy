@@ -8,10 +8,10 @@ from lib.point import perpendicular_foot
 from lib.transform import homography_from_samples
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Scalar
+    from lib.type_aliases import Real
 
 
-def reflect(point: tuple[Scalar, Scalar], axis: Matrix) -> tuple[Expr, Expr]:
+def reflect(point: tuple[Real, Real], axis: Matrix) -> tuple[Expr, Expr]:
     foot = perpendicular_foot(point, axis)
     return (2 * foot[0] - point[0], 2 * foot[1] - point[1])
 

@@ -12,7 +12,7 @@ from research.pretty_print import print_indented
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from lib.type_aliases import Scalar
+    from lib.type_aliases import Real
 
 """Calculates the transformation that maps (xᵢ,yᵢ) to (uᵢ,vᵢ) for i=0..3.
 
@@ -39,8 +39,8 @@ u0, v0, u1, v1, u2, v2, u3, v3 = symbols("u0 v0 u1 v1 u2 v2 u3 v3")
 
 
 def transformation_from_2d_samples(
-    source_points: Sequence[tuple[Scalar, Scalar]],
-    target_points: Sequence[tuple[Scalar, Scalar]],
+    source_points: Sequence[tuple[Real, Real]],
+    target_points: Sequence[tuple[Real, Real]],
 ) -> Matrix:
     (x0, y0), (x1, y1), (x2, y2), (x3, y3) = source_points
     (u0, v0), (u1, v1), (u2, v2), (u3, v3) = target_points

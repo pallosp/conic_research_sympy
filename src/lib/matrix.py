@@ -25,12 +25,12 @@ if TYPE_CHECKING:
     from sympy.printing.pretty.pretty import PrettyPrinter
     from sympy.printing.pretty.stringpict import prettyForm
 
-    from lib.type_aliases import ComplexConic, Scalar, Simplifier
+    from lib.type_aliases import Complex, Conic, Real, Simplifier
 
 
 def is_nonzero_multiple(
-    m1: MatrixBase | MatrixExpr | Sequence[Scalar],
-    m2: MatrixBase | MatrixExpr | Sequence[Scalar],
+    m1: MatrixBase | MatrixExpr | Sequence[Complex],
+    m2: MatrixBase | MatrixExpr | Sequence[Complex],
 ) -> bool | None:
     """Tells whether two matrices are non-zero scalar multiples of each other.
 
@@ -107,8 +107,8 @@ def _is_positive(expr: Expr) -> bool | None:
 
 
 def is_positive_multiple(
-    m1: MatrixBase | MatrixExpr | Sequence[Scalar],
-    m2: MatrixBase | MatrixExpr | Sequence[Scalar],
+    m1: MatrixBase | MatrixExpr | Sequence[Complex],
+    m2: MatrixBase | MatrixExpr | Sequence[Complex],
 ) -> bool | None:
     """Tells whether two matrices are positive scalar multiples of each other.
 
@@ -147,14 +147,9 @@ def is_positive_multiple(
     return fuzzy_and([ratio_is_positive, _is_nonzero_multiple(a, b)])
 
 
-def conic_matrix(  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positional-arguments)
-    a: Scalar,
-    b: Scalar,
-    c: Scalar,
-    d: Scalar,
-    e: Scalar,
-    f: Scalar,
-) -> ComplexConic:
+def conic_matrix[F: Real | Complex](  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positional-arguments)
+    a: F, b: F, c: F, d: F, e: F, f: F
+) -> Conic[F]:
     """Builds a 3x3 symmetric conic matrix from its elements.
 
     The conic equation looks like this:
@@ -170,7 +165,7 @@ def conic_matrix(  # noqa: PLR0913, PLR0917 (too-many-arguments, too-many-positi
 
 
 def conic_coefficients(
-    conic: ComplexConic,
+    conic: Conic[Complex],
 ) -> tuple[Expr, Expr, Expr, Expr, Expr, Expr]:
     """Returns the elements `(a, b, c, d, e, f)` of a conic matrix.
 

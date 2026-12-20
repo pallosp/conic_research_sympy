@@ -14,7 +14,7 @@ if TYPE_CHECKING:
         Point,
         PointVector,
         PolarConic,
-        Scalar,
+        Real,
         Transformation,
     )
 
@@ -48,13 +48,13 @@ def transform_polar_conic(
     return transformation * polar_conic
 
 
-def translate(by: MatrixBase | Sequence[Scalar]) -> Transformation:
+def translate(by: MatrixBase | Sequence[Real]) -> Transformation:
     """Computes the transformation matrix for a 2D translation."""
     dx, dy = Matrix(by).flat()
     return Matrix([[1, 0, dx], [0, 1, dy], [0, 0, 1]])
 
 
-def rotate(angle_radians: Scalar, around: FinitePoint = ORIGIN) -> Transformation:
+def rotate(angle_radians: Real, around: FinitePoint = ORIGIN) -> Transformation:
     """Computes the transformation matrix for a rotation around a point."""
     x0, y0 = point_to_xy(around)
     cos_angle = cos(angle_radians)
@@ -88,8 +88,8 @@ def reflect_to_line(axis: Line) -> Transformation:
 
 
 def scale_xy(
-    scale_x: Scalar,
-    scale_y: Scalar,
+    scale_x: Real,
+    scale_y: Real,
     center: FinitePoint = ORIGIN,
 ) -> Transformation:
     """Computes the projective transformation matrix for scaling along the x-
@@ -105,7 +105,7 @@ def scale_xy(
     )
 
 
-def scale(scale: Scalar, center: FinitePoint = ORIGIN) -> Transformation:
+def scale(scale: Real, center: FinitePoint = ORIGIN) -> Transformation:
     """Computes the projective transformation matrix for a uniform scaling
     transformation.
     """

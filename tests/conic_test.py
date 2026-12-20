@@ -128,7 +128,7 @@ from tests.sample_conics import (
 from tests.utils import are_projective_sets_equal, is_explicit_matrix
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Line, Point, Scalar
+    from lib.type_aliases import Conic, Line, Point, Real
 
 
 class TestConicFromPoly:
@@ -810,7 +810,7 @@ class TestConjugateAxis:
 def focal_conic_case(
     focus1: tuple[int, int],
     focus2: tuple[int, int],
-    radius: Scalar,
+    radius: Real,
     scale: int,
     id_: str,
 ):
