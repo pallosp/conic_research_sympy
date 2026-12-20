@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from sympy import Matrix, expand, factor, gcd, symbols
+from sympy import Matrix, expand, factor, gcd, nan, symbols
 
 from lib.conic import (
     conic_from_focus_and_directrix,
@@ -288,6 +288,17 @@ class TestParabolaFocalParameter:
         fp = parabola_focal_parameter(parabola)
         assert fp == point_line_distance(focus, directrix)
 
+    def test_not_a_parabola(self):
+        with pytest.raises(ValueError, match="Central conics are not supported"):
+            parabola_focal_parameter(CIRCLE)
+        with pytest.raises(ValueError, match="Central conics are not supported"):
+            parabola_focal_parameter(HYPERBOLA)
+
+    def test_degenerate(self):
+        assert parabola_focal_parameter(PARALLEL_LINES) == 0
+        assert parabola_focal_parameter(DOUBLE_FINITE_LINE) == 0
+        assert parabola_focal_parameter(DOUBLE_IDEAL_LINE) is nan
+
 
 class TestParabolaFocalLength:
     def test_focal_length(self):
@@ -297,3 +308,7 @@ class TestParabolaFocalLength:
         vertex = parabola_vertex(parabola)
         fl = parabola_focal_length(parabola)
         assert fl == point_point_distance(focus, vertex)
+
+    def test_not_a_parabola(self):
+        with pytest.raises(ValueError, match="Central conics are not supported"):
+            parabola_focal_length(CIRCLE)

@@ -207,6 +207,21 @@ def parabola_axis(parabola: Conic) -> Line:
 def parabola_focal_parameter(parabola: Conic) -> Expr:
     """Computes the parabola's focus-directrix distance.
 
+    For ellipses and hyperbolas, use [focal_parameter](#conic.focal_parameter) instead.
+
+    Result by conic type:
+
+    | conic                                            | result                       |
+    |--------------------------------------------------|------------------------------|
+    | parabola                                         | focal parameter              |
+    | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+    | parallel or coincident finite lines              | 0                            |
+    | ideal point conic                                | 0                            |
+    | conic containing the ideal line                  | `nan`                        |
+
+    ¹ The formula would yield a value with no geometric meaning. To avoid returning it,
+      the function raises an error whenever SymPy can prove that the conic is central.
+
     *Identities*:
     - parabola_focal_parameter = 2 ·
       [parabola_focal_length](#parabola.parabola_focal_length)
@@ -214,7 +229,9 @@ def parabola_focal_parameter(parabola: Conic) -> Expr:
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
     """
-    a, c, _ = parabola.diagonal().flat()
+    a, b, c, *_ = conic_coefficients(parabola)
+    if (a * c - b * b).is_zero is False:
+        raise ValueError("Central conics are not supported")
     return sqrt(-parabola.det() / (a + c) ** 3)
 
 
@@ -229,6 +246,9 @@ def parabola_focal_length(parabola: Conic) -> Expr:
     *Proof*: like every point of the parabola, the vertex is equidistant from the focus
     and the directrix. It also lies on the focal axis between them, hence it bisects the
     focus-directrix segment.
+
+    Raises `ValueError` for provably central conics, and returns `0` or `nan` for
+    degenerate ones, like
+    [parabola_focal_parameter](#parabola.parabola_focal_parameter).
     """
-    a, c, _ = parabola.diagonal().flat()
-    return sqrt(-parabola.det() / (a + c) ** 3) / 2
+    return parabola_focal_parameter(parabola) / 2
