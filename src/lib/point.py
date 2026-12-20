@@ -71,12 +71,15 @@ def point_to_xy[F: Real | Complex](point: FinitePoint[F]) -> tuple[Expr, Expr]:
 
 
 def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]:
-    """Returns the components of a 2D direction vector or an ideal point."""
+    """Returns the components of a 2D direction vector or an ideal point.
+
+    Raises `ValueError` if the third coordinate is provably non-zero.
+    """
     if isinstance(direction, MatrixBase):
         dx, dy, *rest = direction.flat()
     else:
         dx, dy, *rest = map(sympify, direction)
-    if rest not in ([], [0]):
+    if len(rest) > 1 or (rest and rest[0].is_zero is False):
         raise ValueError("The direction must be a 2D vector or an ideal point.")
     return dx, dy
 

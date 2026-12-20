@@ -87,10 +87,16 @@ class TestDirectionToXy:
     def test_ideal_point(self):
         assert direction_to_xy((1, 2, 0)) == (1, 2)
         assert direction_to_xy(Matrix([1, 2, 0])) == (1, 2)
+        assert direction_to_xy((1, 2, 0.0)) == (1, 2)
+        assert direction_to_xy(Matrix([1, 2, 0.0])) == (1, 2)
 
     def test_finite_point(self):
         with pytest.raises(ValueError, match="must be a 2D vector or an ideal point"):
             direction_to_xy((1, 2, 1))
+
+    def test_undecidable_third_coordinate(self):
+        z = symbols("z")
+        assert direction_to_xy((1, 2, z)) == (1, 2)
 
     def test_wrong_length(self):
         with pytest.raises(ValueError, match="must be a 2D vector or an ideal point"):

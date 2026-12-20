@@ -721,6 +721,8 @@ def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]
 
 Returns the components of a 2D direction vector or an ideal point.
 
+Raises `ValueError` if the third coordinate is provably non-zero.
+
 <a id="point.point_to_vec3"></a>
 
 ## point\_to\_vec3
@@ -731,7 +733,7 @@ def point_to_vec3[F: Real | Complex](
 ) -> PointVector[F] | MatrixExpr
 ```
 
-([source](../src/lib/point.py#L88))
+([source](../src/lib/point.py#L91))
 
 Computes the homogeneous coordinates of a projective point.
 
@@ -746,7 +748,7 @@ row vectors to columns.
 def centroid(*points: FinitePoint[Complex]) -> Matrix
 ```
 
-([source](../src/lib/point.py#L110))
+([source](../src/lib/point.py#L113))
 
 Computes the centroid of a set of points.
 
@@ -763,7 +765,7 @@ def perpendicular_foot[F: Real | Complex](
 ) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L128))
+([source](../src/lib/point.py#L131))
 
 Computes the foot of the perpendicular through a point to a line.
 
