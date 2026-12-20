@@ -151,6 +151,10 @@ class TestConicCenter:
         symbolic_circle = circle((x, y), r=r)
         assert conic_center(symbolic_circle) == Matrix([x, y])
 
+    def test_complex_circle(self):
+        center = Matrix([1 + I, 2])
+        assert conic_center(circle(center, r=I)) == center
+
 
 class TestSemiAxisLengths:
     def test_circle_radius(self):

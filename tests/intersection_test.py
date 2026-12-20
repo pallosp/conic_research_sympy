@@ -33,6 +33,11 @@ class TestLineXLine:
         line = Matrix([1, 2, 3])
         assert line_x_line(line, line) == ZERO_POINT
 
+    def test_complex_lines(self):
+        assert is_nonzero_multiple(
+            line_x_line(vertical_line(I), horizontal_line(2)), [I, 2, 1]
+        )
+
 
 class TestConicXLine:
     def test_general_case(self):

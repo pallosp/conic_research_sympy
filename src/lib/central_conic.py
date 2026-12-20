@@ -93,10 +93,11 @@ def conic_from_center_and_points(
     return conic_matrix(a, b, c, d, e, f)
 
 
-def conic_center(conic: Conic) -> Matrix:
+def conic_center(conic: Conic[Complex]) -> Matrix:
     """Computes the center point of a conic.
 
-    Returns the point's coordinates as a 2D column vector.
+    Returns the point's coordinates as a 2D column vector, which is real for real
+    conics.
 
     *Formula*:
     [research/conic_properties/conic_center.py](../src/research/conic_properties/conic_center.py)

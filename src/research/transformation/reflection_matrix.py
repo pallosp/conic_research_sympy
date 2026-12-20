@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from sympy import Expr, Matrix, factor, pprint, symbols
 
-from lib.point import perpendicular_foot
+from lib.point import perpendicular_foot, point_to_xy
 from lib.transform import homography_from_samples
 
 if TYPE_CHECKING:
@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
 
 def reflect(point: tuple[Real, Real], axis: Matrix) -> tuple[Expr, Expr]:
-    foot = perpendicular_foot(point, axis)
-    return (2 * foot[0] - point[0], 2 * foot[1] - point[1])
+    foot_x, foot_y = point_to_xy(perpendicular_foot(point, axis))
+    return (2 * foot_x - point[0], 2 * foot_y - point[1])
 
 
 axis = Matrix(symbols("a:c"))

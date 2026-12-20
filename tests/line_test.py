@@ -1,5 +1,5 @@
 import pytest
-from sympy import Matrix, MatrixSymbol, Rational, symbols
+from sympy import I, Matrix, MatrixBase, MatrixSymbol, Rational, symbols
 from sympy.abc import x, y
 
 from lib.incidence import line_contains_point
@@ -12,6 +12,7 @@ from lib.line import (
     are_parallel,
     are_perpendicular,
     horizontal_line,
+    is_isotropic_line,
     line_between,
     line_normal,
     line_through_point,
@@ -22,7 +23,14 @@ from lib.line import (
     vertical_line,
 )
 from lib.matrix import is_nonzero_multiple
-from lib.point import ORIGIN, ZERO_POINT, centroid, ideal_point, ideal_point_on_line
+from lib.point import (
+    CIRCULAR_POINTS,
+    ORIGIN,
+    ZERO_POINT,
+    centroid,
+    ideal_point,
+    ideal_point_on_line,
+)
 
 
 class TestOffsetLine:
@@ -50,6 +58,13 @@ class TestPerpendicularLine:
     def test_symbolic(self):
         to_line = Matrix(symbols("a b c"))
         point = symbols("x y")
+        line = perpendicular_line(to_line, point)
+        assert line_contains_point(line, point)
+        assert are_perpendicular(line, to_line)
+
+    def test_complex(self):
+        to_line = Matrix([1, I, 2])
+        point = (I, 3)
         line = perpendicular_line(to_line, point)
         assert line_contains_point(line, point)
         assert are_perpendicular(line, to_line)
@@ -146,6 +161,18 @@ class TestPerpendicularBisector:
         assert line_contains_point(bisector, center)
         assert are_perpendicular(bisector, line_between(point1, point2))
 
+    def test_complex(self):
+        point1, point2 = (I, 0), (1, 2 * I)
+        bisector = perpendicular_bisector(point1, point2)
+        assert line_contains_point(bisector, centroid(point1, point2))
+        assert are_perpendicular(bisector, line_between(point1, point2))
+
+    def test_isotropic_offset(self):
+        # (1, i) is an isotropic vector: perpendicular to itself.
+        point1, point2 = (0, 0), (1, I)
+        bisector = perpendicular_bisector(point1, point2)
+        assert is_nonzero_multiple(bisector, line_between(point1, point2))
+
 
 class TestLineNormal:
     def test_numeric(self):
@@ -174,6 +201,11 @@ class TestAreParallel:
         assert are_parallel(Matrix([x, x * 2, 0]), Matrix([x * 2, x * 4, 0]))
         assert are_parallel(Matrix([x, x + x, 0]), Matrix([x, x + 1, 0])) is None
 
+    def test_complex(self):
+        line = Matrix([1, I, 2])
+        assert are_parallel(line, parallel_line(line, (I, 3)))
+        assert are_parallel(line, Matrix([I, 1, 2])) is False
+
 
 class TestArePerpendicular:
     def test_numeric(self):
@@ -183,3 +215,24 @@ class TestArePerpendicular:
 
     def test_symbolic(self):
         assert are_perpendicular(horizontal_line(y), vertical_line(x))
+
+
+class TestIsIsotropicLine:
+    @pytest.mark.parametrize("circular_point", CIRCULAR_POINTS)
+    def test_lines_through_circular_points(self, circular_point: MatrixBase) -> None:
+        assert is_isotropic_line(line_between((x, y), circular_point))
+
+    def test_self_perpendicular(self):
+        line = Matrix([1, I, 2])
+        assert is_isotropic_line(line)
+        assert are_perpendicular(line, line)
+
+    def test_real_line(self):
+        assert is_isotropic_line(X_AXIS) is False
+
+    def test_ideal_line(self):
+        assert is_isotropic_line(IDEAL_LINE) is False
+
+    def test_symbolic(self):
+        a = symbols("a")
+        assert is_isotropic_line(Matrix([a, a * I, 1])) is None

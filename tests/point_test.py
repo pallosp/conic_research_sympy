@@ -4,8 +4,8 @@ from sympy import I, Matrix, MatrixBase, MatrixSymbol, Rational, nan, symbols, z
 from lib.circle import circle
 from lib.conic_classes import is_circular
 from lib.degenerate_conic import DOUBLE_IDEAL_LINE, double_line_conic, point_conic
-from lib.incidence import conic_contains_point
-from lib.line import IDEAL_LINE, X_AXIS
+from lib.incidence import conic_contains_point, line_contains_point
+from lib.line import IDEAL_LINE, X_AXIS, are_perpendicular, line_between, line_normal
 from lib.matrix import is_nonzero_multiple, pivot_column
 from lib.point import (
     CIRCULAR_POINTS,
@@ -75,6 +75,9 @@ class TestPointToXy:
     def test_zero_vector(self):
         assert point_to_xy((0, 0, 0)) == (nan, nan)
 
+    def test_complex(self):
+        assert point_to_xy((2 * I, 4, 2)) == (I, 2)
+
 
 class TestDirectionToXy:
     def test_2d(self):
@@ -104,6 +107,12 @@ class TestIdealPointOnLine:
     def test_ideal_line(self):
         assert ideal_point_on_line(IDEAL_LINE) == ZERO_POINT
 
+    def test_complex_line(self):
+        line = Matrix([I, 1, 2])
+        point = ideal_point_on_line(line)
+        assert point[2] == 0
+        assert line_contains_point(line, point)
+
 
 class TestCentroid:
     def test_no_points(self):
@@ -121,18 +130,44 @@ class TestCentroid:
         expected = Matrix([Rational(2, 3), Rational(1, 3)])
         assert centroid((0, 0), (1, 0), (1, 1)) == expected
 
+    def test_complex(self):
+        assert centroid((I, 0), (1, 2 * I)) == Matrix([(1 + I) / 2, I])
+
 
 class TestPerpendicularFoot:
     def test_finite_point_and_line(self):
         point = (1, -1)
         line = Matrix([1, 1, -4])  # x+y=4
-        assert is_nonzero_multiple(perpendicular_foot(point, line), (3, 1))
+        assert is_nonzero_multiple(perpendicular_foot(point, line), (3, 1, 1))
 
-    def test_ideal_point_or_line(self):
-        nan_point = Matrix([nan, nan])
-        assert perpendicular_foot((1, 2), IDEAL_LINE) == nan_point
-        assert perpendicular_foot((1, 2, 0), Matrix([1, 2, 3])) == nan_point
-        assert perpendicular_foot((1, 2, 0), IDEAL_LINE) == nan_point
+    def test_ideal_point(self):
+        line = Matrix([1, 2, 3])
+        foot = perpendicular_foot((1, 0, 0), line)
+        assert is_nonzero_multiple(foot, ideal_point_on_line(line))
+
+    def test_ideal_point_in_normal_direction(self):
+        line = Matrix([1, 2, 3])
+        assert perpendicular_foot(line_normal(line), line) == ZERO_POINT
+
+    def test_ideal_line(self):
+        assert perpendicular_foot((1, 2), IDEAL_LINE) == ZERO_POINT
+        assert perpendicular_foot((1, 2, 0), IDEAL_LINE) == ZERO_POINT
+
+    def test_isotropic_line(self):
+        line = Matrix([1, I, 2])
+        foot = perpendicular_foot((0, 0), line)
+        assert is_nonzero_multiple(foot, ideal_point_on_line(line))
+
+    def test_point_on_isotropic_line(self):
+        line = Matrix([1, I, 2])
+        assert perpendicular_foot((-2, 0), line) == ZERO_POINT
+
+    def test_complex_point_and_line(self):
+        point = (I, 1)
+        line = Matrix([2, I, 3])
+        foot = perpendicular_foot(point, line)
+        assert line_contains_point(line, foot)
+        assert are_perpendicular(line_between(point, foot), line)
 
 
 class TestCircularPoints:

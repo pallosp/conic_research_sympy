@@ -11,12 +11,19 @@ from lib.point import point_to_vec3
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from lib.type_aliases import Conic, Line, Point, PolarConic, Simplifier
+    from lib.type_aliases import (
+        Complex,
+        Conic,
+        Line,
+        Point,
+        PolarConic,
+        Simplifier,
+    )
 
 
 def line_contains_point(
-    line: Line | MatrixExpr,
-    point: Point | MatrixExpr,
+    line: Line[Complex] | MatrixExpr,
+    point: Point[Complex] | MatrixExpr,
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -32,8 +39,8 @@ def line_contains_point(
 
 
 def conic_contains_point(
-    conic: Conic | MatrixExpr,
-    point: Point | MatrixExpr,
+    conic: Conic[Complex] | MatrixExpr,
+    point: Point[Complex] | MatrixExpr,
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -47,8 +54,8 @@ def conic_contains_point(
 
 
 def conic_contains_line(
-    conic: Conic,
-    line: Line,
+    conic: Conic[Complex],
+    line: Line[Complex],
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -66,8 +73,8 @@ def conic_contains_line(
 
 
 def is_tangent(
-    conic: Conic,
-    line: Line | MatrixExpr,
+    conic: Conic[Complex],
+    line: Line[Complex] | MatrixExpr,
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -250,7 +257,7 @@ def _polar_quadratic_form(polar_conic: PolarConic, point: Point) -> Expr:
 
 
 def are_collinear(
-    points: Sequence[Point],
+    points: Sequence[Point[Complex]],
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -267,7 +274,7 @@ def are_collinear(
 
 
 def are_concurrent(
-    lines: Sequence[Line],
+    lines: Sequence[Line[Complex]],
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -287,7 +294,7 @@ def are_concurrent(
 
 
 def are_on_same_conic(
-    points: Sequence[Point],
+    points: Sequence[Point[Complex]],
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
@@ -316,7 +323,7 @@ def are_on_same_conic(
 
 
 def are_cocircular(
-    points: Sequence[Point],
+    points: Sequence[Point[Complex]],
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:

@@ -6,14 +6,14 @@ from lib.matrix import conic_matrix
 from lib.point import point_to_vec3, point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, FinitePoint, Point, PointVector
+    from lib.type_aliases import Complex, Conic, FinitePoint, Point, PointVector, Real
 
 
-def circumcircle(
-    point1: Point,
-    point2: Point,
-    point3: Point,
-) -> Conic:
+def circumcircle[F: Real | Complex](
+    point1: Point[F],
+    point2: Point[F],
+    point3: Point[F],
+) -> Conic[F]:
     """Computes the circle through three points.
 
     If the points are in counterclockwise order, the sign of the matrix matches
@@ -49,11 +49,11 @@ def circumcircle(
     return conic_matrix(a, 0, a, d, e, f)
 
 
-def circumcenter(
-    point1: Point,
-    point2: Point,
-    point3: Point,
-) -> PointVector:
+def circumcenter[F: Real | Complex](
+    point1: Point[F],
+    point2: Point[F],
+    point3: Point[F],
+) -> PointVector[F]:
     """Computes the center of the circle through three points.
 
     Returns the center as a homogeneous 3D column vector.
@@ -86,11 +86,11 @@ def circumcenter(
     return Matrix([x, y, z])
 
 
-def steiner_ellipse(
-    point1: FinitePoint,
-    point2: FinitePoint,
-    point3: FinitePoint,
-) -> Conic:
+def steiner_ellipse[F: Real | Complex](
+    point1: FinitePoint[F],
+    point2: FinitePoint[F],
+    point3: FinitePoint[F],
+) -> Conic[F]:
     """Constructs the Steiner circumellipse for the given points.
 
     The ellipse goes through the three points and is centered at the triangle's
@@ -125,11 +125,11 @@ def steiner_ellipse(
     return conic_matrix(a, b, c, d, e, f)
 
 
-def steiner_inellipse(
-    point1: FinitePoint,
-    point2: FinitePoint,
-    point3: FinitePoint,
-) -> Conic:
+def steiner_inellipse[F: Real | Complex](
+    point1: FinitePoint[F],
+    point2: FinitePoint[F],
+    point3: FinitePoint[F],
+) -> Conic[F]:
     """Computes the Steiner inellipse for the given points.
 
     The ellipse is centered at the triangle's centroid, and is tangent to the

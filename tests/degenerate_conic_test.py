@@ -129,6 +129,10 @@ class TestSplitToLines:
 
 
 class TestExtractPoint:
+    def test_complex_line_pair(self):
+        conic = line_pair_conic(horizontal_line(I), vertical_line(2))
+        assert is_nonzero_multiple(extract_point(conic), [2, I, 1])
+
     def test_symbolic_real_point_conic(self):
         point = symbols("x y", real=True)
         zero_circle = circle(point, r=0)

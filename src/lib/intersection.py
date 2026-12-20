@@ -11,10 +11,10 @@ from lib.matrix import (
 )
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Line, PointVector
+    from lib.type_aliases import Complex, Conic, Line, PointVector, Real
 
 
-def line_x_line(line1: Line, line2: Line) -> PointVector:
+def line_x_line[F: Real | Complex](line1: Line[F], line2: Line[F]) -> PointVector[F]:
     """Computes the intersection of two lines.
 
     Returns an ideal point if the lines are parallel, or `[0, 0, 0]ᵀ` if they
@@ -24,9 +24,11 @@ def line_x_line(line1: Line, line2: Line) -> PointVector:
 
 
 def conic_x_line(
-    conic: Conic,
-    line: Line,
-) -> tuple[PointVector | PivotColumn, PointVector | TransposedPivotRow]:
+    conic: Conic[Complex],
+    line: Line[Complex],
+) -> tuple[
+    PointVector[Complex] | PivotColumn, PointVector[Complex] | TransposedPivotRow
+]:
     """Intersects a conic with a line. Returns two points.
 
     Special cases:

@@ -13,7 +13,7 @@ from lib.matrix import (
 from lib.point import point_to_vec3
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Line, Point, PointVector
+    from lib.type_aliases import Complex, Conic, Line, Point, PointVector, Real
 
 #: The zero matrix. Every point satisfies its equation.
 ZERO_CONIC: ImmutableMatrix = ImmutableMatrix.zeros(3, 3)
@@ -23,7 +23,7 @@ ZERO_CONIC: ImmutableMatrix = ImmutableMatrix.zeros(3, 3)
 DOUBLE_IDEAL_LINE: ImmutableMatrix = ImmutableMatrix.diag(0, 0, 1)
 
 
-def line_pair_conic(line1: Line, line2: Line) -> Conic:
+def line_pair_conic[F: Real | Complex](line1: Line[F], line2: Line[F]) -> Conic[F]:
     """Constructs a degenerate conic consisting of two lines.
 
     Formula: `C = (l₁ l₂ᵀ + l₂ l₁ᵀ) / 2`
@@ -43,7 +43,7 @@ def line_pair_conic(line1: Line, line2: Line) -> Conic:
     return (line1 * line2.T + line2 * line1.T) / 2
 
 
-def double_line_conic(line: Line) -> Conic:
+def double_line_conic[F: Real | Complex](line: Line[F]) -> Conic[F]:
     """Constructs a degenerate conic consisting of two coincident lines."""
     if line.shape != (3, 1):
         raise ValueError("The line must be a 3-dimensional column vector.")
@@ -79,8 +79,8 @@ def point_conic(point: Point) -> Conic:
 
 
 def split_to_lines(
-    conic: Conic,
-) -> tuple[Line | PivotColumn, Line | TransposedPivotRow]:
+    conic: Conic[Complex],
+) -> tuple[Line[Complex] | PivotColumn, Line[Complex] | TransposedPivotRow]:
     """Splits a degenerate conic into two lines.
 
     Special cases:
@@ -116,7 +116,9 @@ def split_to_lines(
     return pivot_column_and_row(conic + skew_matrix(q))  # pyright: ignore[reportOperatorIssue]
 
 
-def extract_point(degenerate_conic: Conic) -> PointVector | PivotColumn:
+def extract_point[F: Real | Complex](
+    degenerate_conic: Conic[F],
+) -> PointVector[F] | PivotColumn:
     """Extracts the point from a point conic or the intersection of the
     lines from a line pair conic.
 

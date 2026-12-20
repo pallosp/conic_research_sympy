@@ -52,6 +52,7 @@
   * [line\_normal](#line.line_normal)
   * [are\_parallel](#line.are_parallel)
   * [are\_perpendicular](#line.are_perpendicular)
+  * [is\_isotropic\_line](#line.is_isotropic_line)
   * [ZERO\_LINE](#line.ZERO_LINE)
   * [IDEAL\_LINE](#line.IDEAL_LINE)
   * [X\_AXIS](#line.X_AXIS)
@@ -233,6 +234,10 @@ coefficients may be complex. For example, `Conic[Complex]` is a conic whose
 coefficients may be complex. Type checkers tell real and complex values apart
 only for Python numbers, e.g. they reject `(1j, 0)` as a real `Point`. For
 SymPy values, [is_real_matrix](#matrix.is_real_matrix) tells at runtime.
+
+Circles and perpendicularity extend to complex coordinates through the
+[circular points](#point.CIRCULAR_POINTS). Distances don't: they take real
+arguments.
 
 Generic functions declare a type parameter `F: Real | Complex`, for the field
 ℝ or ℂ, to return real objects for real arguments:
@@ -648,7 +653,16 @@ The point at (0, 0)
 
 The circular points at infinity `(1 : i : 0)` and `(1 : -i : 0)`, also
 known as cyclic or isotropic points. They are complex conjugates of each
-other, and every circle passes through both of them.
+other, and define Euclidean notions projectively, also for complex
+coordinates:
+ - Circles are the conics through both of them.
+ - Two lines are perpendicular if the
+   [orthogonal involution](https://mathworld.wolfram.com/OrthogonalInvolution.html),
+   whose fixed points are the circular points, pairs their ideal points,
+   i.e. `a₁a₂ + b₁b₂ = 0`.
+ - The finite lines through them,
+   [isotropic lines](#line.is_isotropic_line), are perpendicular to
+   themselves.
 
 https://en.wikipedia.org/wiki/Circular_points_at_infinity
 
@@ -660,19 +674,19 @@ https://en.wikipedia.org/wiki/Circular_points_at_infinity
 def ideal_point[F: Real | Complex](x: F, y: F) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L34))
+([source](../src/lib/point.py#L43))
 
 Creates an ideal point at the given direction.
 
 <a id="point.ideal_point_on_line"></a>
 
-#### ideal\_point\_on\_line
+## ideal\_point\_on\_line
 
 ```python
-def ideal_point_on_line(line: Line) -> PointVector
+def ideal_point_on_line[F: Real | Complex](line: Line[F]) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L39))
+([source](../src/lib/point.py#L48))
 
 Returns the coordinates of the ideal point on the line.
 
@@ -683,15 +697,17 @@ If the line is the ideal line, returns `[0, 0, 0]ᵀ`.
 
 <a id="point.point_to_xy"></a>
 
-#### point\_to\_xy
+## point\_to\_xy
 
 ```python
-def point_to_xy(point: FinitePoint) -> tuple[Expr, Expr]
+def point_to_xy[F: Real | Complex](point: FinitePoint[F]) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L50))
+([source](../src/lib/point.py#L61))
 
 Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
+
+The coordinates are real for real points.
 
 <a id="point.direction_to_xy"></a>
 
@@ -701,7 +717,7 @@ Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
 def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L59))
+([source](../src/lib/point.py#L73))
 
 Returns the components of a 2D direction vector or an ideal point.
 
@@ -715,7 +731,7 @@ def point_to_vec3[F: Real | Complex](
 ) -> PointVector[F] | MatrixExpr
 ```
 
-([source](../src/lib/point.py#L74))
+([source](../src/lib/point.py#L88))
 
 Computes the homogeneous coordinates of a projective point.
 
@@ -727,29 +743,36 @@ row vectors to columns.
 #### centroid
 
 ```python
-def centroid(*points: FinitePoint) -> Matrix
+def centroid(*points: FinitePoint[Complex]) -> Matrix
 ```
 
-([source](../src/lib/point.py#L96))
+([source](../src/lib/point.py#L110))
 
 Computes the centroid of a set of points.
 
-Returns the point's coordinates as a 2D column vector.
+Returns the point's coordinates as a 2D column vector, which is real for real
+points.
 
 <a id="point.perpendicular_foot"></a>
 
-#### perpendicular\_foot
+## perpendicular\_foot
 
 ```python
-def perpendicular_foot(point: FinitePoint, line: Line) -> Matrix
+def perpendicular_foot[F: Real | Complex](
+    point: Point[F], line: Line[F]
+) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L113))
+([source](../src/lib/point.py#L128))
 
 Computes the foot of the perpendicular through a point to a line.
 
-Returns the foot point's coordinates as a 2D column vector.
-Degenerates to `[nan, nan]ᵀ` when `point`, `line` or both are infinite.
+Special cases:
+ - Returns the line's ideal point if `point` is ideal, or if `line` is
+   [isotropic](#line.is_isotropic_line).
+ - Returns `[0, 0, 0]ᵀ` if the foot is undefined: for the ideal line, for
+   the ideal point in the line's normal direction, and for a point on an
+   isotropic line.
 
 *Formula*: <https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_line>
 
@@ -765,7 +788,7 @@ Degenerates to `[nan, nan]ᵀ` when `point`, `line` or both are infinite.
 def horizontal_line[F: Real | Complex](y: F) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L19))
+([source](../src/lib/line.py#L20))
 
 Constructs a horizontal line with the given y-coordinate.
 
@@ -777,31 +800,33 @@ Constructs a horizontal line with the given y-coordinate.
 def vertical_line[F: Real | Complex](x: F) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L24))
+([source](../src/lib/line.py#L25))
 
 Constructs a vertical line with the given x-coordinate.
 
 <a id="line.line_between"></a>
 
-#### line\_between
+## line\_between
 
 ```python
-def line_between(point1: Point, point2: Point) -> Line
+def line_between[F: Real | Complex](point1: Point[F], point2: Point[F]) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L29))
+([source](../src/lib/line.py#L30))
 
 Connects two projective points with a line.
 
 <a id="line.parallel_line"></a>
 
-#### parallel\_line
+## parallel\_line
 
 ```python
-def parallel_line(with_line: Line, through_point: FinitePoint) -> Line
+def parallel_line[F: Real | Complex](
+    with_line: Line[F], through_point: FinitePoint[F]
+) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L37))
+([source](../src/lib/line.py#L38))
 
 Constructs a line through a point parallel to a line.
 
@@ -816,7 +841,7 @@ To shift a line by a given distance instead, use
 def offset_line(line: Line, distance: Real) -> Line
 ```
 
-([source](../src/lib/line.py#L51))
+([source](../src/lib/line.py#L52))
 
 Shifts a line by the given distance in the direction of its normal vector.
 
@@ -829,13 +854,15 @@ To construct a parallel line through a given point instead, use
 
 <a id="line.perpendicular_line"></a>
 
-#### perpendicular\_line
+## perpendicular\_line
 
 ```python
-def perpendicular_line(to_line: Line, through_point: FinitePoint) -> Line
+def perpendicular_line[F: Real | Complex](
+    to_line: Line[F], through_point: FinitePoint[F]
+) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L65))
+([source](../src/lib/line.py#L66))
 
 Constructs a line through a point perpendicular to a line.
 
@@ -852,7 +879,7 @@ def line_through_point(
 ) -> Line
 ```
 
-([source](../src/lib/line.py#L75))
+([source](../src/lib/line.py#L76))
 
 Constructs a line through a point with the given direction or normal vector.
 
@@ -879,7 +906,7 @@ Special cases:
 def angle_bisector(line1: Line, line2: Line) -> Line
 ```
 
-([source](../src/lib/line.py#L108))
+([source](../src/lib/line.py#L109))
 
 Constructs the angle bisector of two lines.
 
@@ -898,13 +925,15 @@ Special cases:
 
 <a id="line.perpendicular_bisector"></a>
 
-#### perpendicular\_bisector
+## perpendicular\_bisector
 
 ```python
-def perpendicular_bisector(point1: FinitePoint, point2: FinitePoint) -> Line
+def perpendicular_bisector[F: Real | Complex](
+    point1: FinitePoint[F], point2: FinitePoint[F]
+) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L129))
+([source](../src/lib/line.py#L130))
 
 Constructs the perpendicular bisector of two points.
 
@@ -916,7 +945,7 @@ Constructs the perpendicular bisector of two points.
 def line_normal(line: Line | MatrixExpr, *, toward: Point | None = None) -> PointVector
 ```
 
-([source](../src/lib/line.py#L139))
+([source](../src/lib/line.py#L140))
 
 Returns the normal vector of a line, represented as an ideal point.
 
@@ -938,10 +967,10 @@ Special cases:
 #### are\_parallel
 
 ```python
-def are_parallel(line1: Line, line2: Line) -> bool | None
+def are_parallel(line1: Line[Complex], line2: Line[Complex]) -> bool | None
 ```
 
-([source](../src/lib/line.py#L167))
+([source](../src/lib/line.py#L168))
 
 Tells whether line1 and line2 are parallel.
 
@@ -953,15 +982,38 @@ Considers the ideal line parallel to everything.
 #### are\_perpendicular
 
 ```python
-def are_perpendicular(line1: Line, line2: Line) -> bool | None
+def are_perpendicular(line1: Line[Complex], line2: Line[Complex]) -> bool | None
 ```
 
-([source](../src/lib/line.py#L178))
+([source](../src/lib/line.py#L179))
 
 Tells whether line1 and line2 are perpendicular.
 
 Returns `True` if they are perpendicular, `False` if not, `None` if
 undecidable. Considers the ideal line perpendicular to everything.
+
+<a id="line.is_isotropic_line"></a>
+
+#### is\_isotropic\_line
+
+```python
+def is_isotropic_line(line: Line[Complex]) -> bool | None
+```
+
+([source](../src/lib/line.py#L190))
+
+Tells whether a line is isotropic, i.e. a finite line through a
+[circular point](#point.CIRCULAR_POINTS).
+
+A line `ax + by + c = 0` is isotropic if `a² + b² = 0` and `(a, b) ≠ (0, 0)`,
+i.e. its slope is `±i`. Its normal vector is also its direction, so it's
+perpendicular to itself. The ideal line goes through both circular points,
+but isn't isotropic.
+
+Returns `True` if the line is isotropic, `False` if not, `None` if
+undecidable.
+
+*Definition*: <https://mathworld.wolfram.com/IsotropicLine.html>
 
 <a id="line.ZERO_LINE"></a>
 
@@ -999,7 +1051,7 @@ will evaluate to a positive value.
 #### signed\_area
 
 ```python
-def signed_area(*points: FinitePoint) -> Expr
+def signed_area(*points: FinitePoint[Complex]) -> Expr
 ```
 
 ([source](../src/lib/polygon.py#L11))
@@ -1019,10 +1071,12 @@ three points.
 
 <a id="triangle.circumcircle"></a>
 
-#### circumcircle
+## circumcircle
 
 ```python
-def circumcircle(point1: Point, point2: Point, point3: Point) -> Conic
+def circumcircle[F: Real | Complex](
+    point1: Point[F], point2: Point[F], point3: Point[F]
+) -> Conic[F]
 ```
 
 ([source](../src/lib/triangle.py#L12))
@@ -1047,10 +1101,12 @@ Special cases:
 
 <a id="triangle.circumcenter"></a>
 
-#### circumcenter
+## circumcenter
 
 ```python
-def circumcenter(point1: Point, point2: Point, point3: Point) -> PointVector
+def circumcenter[F: Real | Complex](
+    point1: Point[F], point2: Point[F], point3: Point[F]
+) -> PointVector[F]
 ```
 
 ([source](../src/lib/triangle.py#L52))
@@ -1073,12 +1129,12 @@ Special cases:
 
 <a id="triangle.steiner_ellipse"></a>
 
-#### steiner\_ellipse
+## steiner\_ellipse
 
 ```python
-def steiner_ellipse(
-    point1: FinitePoint, point2: FinitePoint, point3: FinitePoint
-) -> Conic
+def steiner_ellipse[F: Real | Complex](
+    point1: FinitePoint[F], point2: FinitePoint[F], point3: FinitePoint[F]
+) -> Conic[F]
 ```
 
 ([source](../src/lib/triangle.py#L89))
@@ -1094,12 +1150,12 @@ centroid.
 
 <a id="triangle.steiner_inellipse"></a>
 
-#### steiner\_inellipse
+## steiner\_inellipse
 
 ```python
-def steiner_inellipse(
-    point1: FinitePoint, point2: FinitePoint, point3: FinitePoint
-) -> Conic
+def steiner_inellipse[F: Real | Complex](
+    point1: FinitePoint[F], point2: FinitePoint[F], point3: FinitePoint[F]
+) -> Conic[F]
 ```
 
 ([source](../src/lib/triangle.py#L128))
@@ -2183,10 +2239,10 @@ It contains no finite points.
 
 <a id="degenerate_conic.line_pair_conic"></a>
 
-#### line\_pair\_conic
+## line\_pair\_conic
 
 ```python
-def line_pair_conic(line1: Line, line2: Line) -> Conic
+def line_pair_conic[F: Real | Complex](line1: Line[F], line2: Line[F]) -> Conic[F]
 ```
 
 ([source](../src/lib/degenerate_conic.py#L26))
@@ -2207,10 +2263,10 @@ the two gives the same quadratic form with the symmetric matrix
 
 <a id="degenerate_conic.double_line_conic"></a>
 
-#### double\_line\_conic
+## double\_line\_conic
 
 ```python
-def double_line_conic(line: Line) -> Conic
+def double_line_conic[F: Real | Complex](line: Line[F]) -> Conic[F]
 ```
 
 ([source](../src/lib/degenerate_conic.py#L46))
@@ -2256,8 +2312,8 @@ point from the resulting conic.
 
 ```python
 def split_to_lines(
-    conic: Conic,
-) -> tuple[Line | PivotColumn, Line | TransposedPivotRow]
+    conic: Conic[Complex],
+) -> tuple[Line[Complex] | PivotColumn, Line[Complex] | TransposedPivotRow]
 ```
 
 ([source](../src/lib/degenerate_conic.py#L81))
@@ -2294,10 +2350,12 @@ be their intersection point.
 
 <a id="degenerate_conic.extract_point"></a>
 
-#### extract\_point
+## extract\_point
 
 ```python
-def extract_point(degenerate_conic: Conic) -> PointVector | PivotColumn
+def extract_point[F: Real | Complex](
+    degenerate_conic: Conic[F],
+) -> PointVector[F] | PivotColumn
 ```
 
 ([source](../src/lib/degenerate_conic.py#L119))
@@ -2681,14 +2739,15 @@ May return
 #### conic\_center
 
 ```python
-def conic_center(conic: Conic) -> Matrix
+def conic_center(conic: Conic[Complex]) -> Matrix
 ```
 
 ([source](../src/lib/central_conic.py#L96))
 
 Computes the center point of a conic.
 
-Returns the point's coordinates as a 2D column vector.
+Returns the point's coordinates as a 2D column vector, which is real for real
+conics.
 
 *Formula*:
 [research/conic_properties/conic_center.py](../src/research/conic_properties/conic_center.py)
@@ -2701,7 +2760,7 @@ Returns the point's coordinates as a 2D column vector.
 def primary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L114))
+([source](../src/lib/central_conic.py#L115))
 
 Computes the center-vertex distance of a conic.
 
@@ -2745,7 +2804,7 @@ The returned value is:
 def secondary_radius(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L152))
+([source](../src/lib/central_conic.py#L153))
 
 Computes the semi-conjugate axis length of a conic.
 
@@ -2783,7 +2842,7 @@ def radius_in_direction(
 ) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L182))
+([source](../src/lib/central_conic.py#L183))
 
 Computes the length of the conic radius in the given direction.
 
@@ -2804,7 +2863,7 @@ it. Its direction can be specified either as
 def linear_eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L219))
+([source](../src/lib/central_conic.py#L220))
 
 Computes the linear eccentricity of a conic section.
 
@@ -2851,7 +2910,7 @@ Return value by conic type:
 def center_directrix_distance(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L262))
+([source](../src/lib/central_conic.py#L263))
 
 Computes the signed distance from a conic's center to a directrix.
 
@@ -2894,7 +2953,7 @@ corresponding focus.
 def center_to_focus_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L306))
+([source](../src/lib/central_conic.py#L307))
 
 Returns the 2D vector from a conic's center to one of its foci.
 
@@ -2923,7 +2982,7 @@ Result by conic type:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L334))
+([source](../src/lib/central_conic.py#L335))
 
 Computes the focus points of a central conic.
 
@@ -2939,7 +2998,7 @@ on the same side of the center as the `i`th vertex returned by
 def central_conic_directrices(conic: Conic) -> tuple[Line, Line]
 ```
 
-([source](../src/lib/central_conic.py#L346))
+([source](../src/lib/central_conic.py#L347))
 
 Computes the directrices of a central conic.
 
@@ -2985,7 +3044,7 @@ coinciding directrices is unspecified.
 def center_to_vertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L404))
+([source](../src/lib/central_conic.py#L405))
 
 Vector from the center of a conic to one of its vertices.
 
@@ -3015,7 +3074,7 @@ Result by conic type:
 def central_conic_vertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L429))
+([source](../src/lib/central_conic.py#L430))
 
 Computes the vertices of a central conic.
 
@@ -3043,7 +3102,7 @@ Result by conic type:
 def center_to_covertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L453))
+([source](../src/lib/central_conic.py#L454))
 
 Vector from the center of a conic to one of its covertices.
 
@@ -3073,7 +3132,7 @@ Result by conic type:
 def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L478))
+([source](../src/lib/central_conic.py#L479))
 
 Computes the covertices of a central conic.
 
@@ -3104,7 +3163,7 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L505))
+([source](../src/lib/central_conic.py#L506))
 
 Scales a conic section from its center with a factor of zero.
 
@@ -3385,8 +3444,8 @@ the center:
 
 ```python
 def parabolas_through_points(
-    p1: Point, p2: Point, p3: Point, p4: Point
-) -> tuple[Conic, Conic]
+    p1: Point[Complex], p2: Point[Complex], p3: Point[Complex], p4: Point[Complex]
+) -> tuple[Conic[Complex], Conic[Complex]]
 ```
 
 ([source](../src/lib/parabola.py#L13))
@@ -3876,14 +3935,14 @@ Special cases:
 
 ```python
 def line_contains_point(
-    line: Line | MatrixExpr,
-    point: Point | MatrixExpr,
+    line: Line[Complex] | MatrixExpr,
+    point: Point[Complex] | MatrixExpr,
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L17))
+([source](../src/lib/incidence.py#L24))
 
 Tells whether `point` is on `line`.
 
@@ -3897,14 +3956,14 @@ undecidable.
 
 ```python
 def conic_contains_point(
-    conic: Conic | MatrixExpr,
-    point: Point | MatrixExpr,
+    conic: Conic[Complex] | MatrixExpr,
+    point: Point[Complex] | MatrixExpr,
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L34))
+([source](../src/lib/incidence.py#L41))
 
 Checks if a point lies on a conic.
 
@@ -3918,11 +3977,11 @@ undecidable.
 
 ```python
 def conic_contains_line(
-    conic: Conic, line: Line, *, simplifier: Simplifier = expand
+    conic: Conic[Complex], line: Line[Complex], *, simplifier: Simplifier = expand
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L49))
+([source](../src/lib/incidence.py#L56))
 
 Checks if a line lies on a conic.
 
@@ -3939,11 +3998,14 @@ result is undecidable.
 
 ```python
 def is_tangent(
-    conic: Conic, line: Line | MatrixExpr, *, simplifier: Simplifier = expand
+    conic: Conic[Complex],
+    line: Line[Complex] | MatrixExpr,
+    *,
+    simplifier: Simplifier = expand,
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L68))
+([source](../src/lib/incidence.py#L75))
 
 Tells whether a line is tangent to a conic, i.e. it intersects the conic
 at two coinciding points.
@@ -3972,7 +4034,7 @@ def is_inside(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L94))
+([source](../src/lib/incidence.py#L101))
 
 Tells whether a point is inside a conic.
 
@@ -4007,7 +4069,7 @@ def is_outside(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L127))
+([source](../src/lib/incidence.py#L134))
 
 Tells whether a point is outside a conic.
 
@@ -4046,7 +4108,7 @@ def polar_conic_contains_point(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L164))
+([source](../src/lib/incidence.py#L171))
 
 Checks if a point lies on a conic that is specified in polar form.
 
@@ -4067,7 +4129,7 @@ def is_inside_polar_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L182))
+([source](../src/lib/incidence.py#L189))
 
 Tells whether a point is [inside](#incidence.is_inside) a conic that is
 specified in polar form.
@@ -4096,7 +4158,7 @@ def is_outside_polar_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L213))
+([source](../src/lib/incidence.py#L220))
 
 Tells whether a point is [outside](#incidence.is_outside) a conic that
 is specified in polar form.
@@ -4121,11 +4183,11 @@ polar matrix, up to scale.<br>
 
 ```python
 def are_collinear(
-    points: Sequence[Point], *, simplifier: Simplifier = expand
+    points: Sequence[Point[Complex]], *, simplifier: Simplifier = expand
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L252))
+([source](../src/lib/incidence.py#L259))
 
 Tells whether n points are collinear.
 
@@ -4138,11 +4200,11 @@ polynomial before it gets compared to zero. Returns `None` if undecidable.
 
 ```python
 def are_concurrent(
-    lines: Sequence[Line], *, simplifier: Simplifier = expand
+    lines: Sequence[Line[Complex]], *, simplifier: Simplifier = expand
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L269))
+([source](../src/lib/incidence.py#L276))
 
 Tells whether n lines are concurrent, i.e. go through the same point.
 
@@ -4159,11 +4221,11 @@ formula described at
 
 ```python
 def are_on_same_conic(
-    points: Sequence[Point], *, simplifier: Simplifier = expand
+    points: Sequence[Point[Complex]], *, simplifier: Simplifier = expand
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L289))
+([source](../src/lib/incidence.py#L296))
 
 Tells whether up to 6 points lie on the same conic section.
 
@@ -4182,11 +4244,11 @@ section 10.2 (Conics and Cross-Ratios)
 
 ```python
 def are_cocircular(
-    points: Sequence[Point], *, simplifier: Simplifier = expand
+    points: Sequence[Point[Complex]], *, simplifier: Simplifier = expand
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L318))
+([source](../src/lib/incidence.py#L325))
 
 Tells whether n points lie on the same circle.
 
@@ -4207,10 +4269,10 @@ https://upcommons.upc.edu/entities/publication/2001f976-4a50-4415-a706-79bbb2ca4
 
 <a id="intersection.line_x_line"></a>
 
-#### line\_x\_line
+## line\_x\_line
 
 ```python
-def line_x_line(line1: Line, line2: Line) -> PointVector
+def line_x_line[F: Real | Complex](line1: Line[F], line2: Line[F]) -> PointVector[F]
 ```
 
 ([source](../src/lib/intersection.py#L17))
@@ -4226,8 +4288,10 @@ coincide.
 
 ```python
 def conic_x_line(
-    conic: Conic, line: Line
-) -> tuple[PointVector | PivotColumn, PointVector | TransposedPivotRow]
+    conic: Conic[Complex], line: Line[Complex]
+) -> tuple[
+    PointVector[Complex] | PivotColumn, PointVector[Complex] | TransposedPivotRow
+]
 ```
 
 ([source](../src/lib/intersection.py#L26))

@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from sympy import ImmutableMatrix, Matrix, MatrixBase, MatrixExpr, sign, sqrt
+from sympy.core.logic import fuzzy_and, fuzzy_not
 
 from lib.point import direction_to_xy, ideal_point, point_to_vec3, point_to_xy
 
@@ -26,18 +27,18 @@ def vertical_line[F: Real | Complex](x: F) -> Line[F]:
     return Matrix([-1, 0, x])
 
 
-def line_between(
-    point1: Point,
-    point2: Point,
-) -> Line:
+def line_between[F: Real | Complex](
+    point1: Point[F],
+    point2: Point[F],
+) -> Line[F]:
     """Connects two projective points with a line."""
     return point_to_vec3(point1).cross(point_to_vec3(point2))
 
 
-def parallel_line(
-    with_line: Line,
-    through_point: FinitePoint,
-) -> Line:
+def parallel_line[F: Real | Complex](
+    with_line: Line[F],
+    through_point: FinitePoint[F],
+) -> Line[F]:
     """Constructs a line through a point parallel to a line.
 
     To shift a line by a given distance instead, use
@@ -62,10 +63,10 @@ def offset_line(line: Line, distance: Real) -> Line:
     return Matrix([a, b, c - distance * sqrt(a * a + b * b)])
 
 
-def perpendicular_line(
-    to_line: Line,
-    through_point: FinitePoint,
-) -> Line:
+def perpendicular_line[F: Real | Complex](
+    to_line: Line[F],
+    through_point: FinitePoint[F],
+) -> Line[F]:
     """Constructs a line through a point perpendicular to a line."""
     x, y = point_to_xy(through_point)
     a, b, _ = to_line.flat()
@@ -126,10 +127,10 @@ def angle_bisector(line1: Line, line2: Line) -> Line:
     return line1 * l2 - line2 * l1
 
 
-def perpendicular_bisector(
-    point1: FinitePoint,
-    point2: FinitePoint,
-) -> Line:
+def perpendicular_bisector[F: Real | Complex](
+    point1: FinitePoint[F],
+    point2: FinitePoint[F],
+) -> Line[F]:
     """Constructs the perpendicular bisector of two points."""
     x1, y1 = point_to_xy(point1)
     x2, y2 = point_to_xy(point2)
@@ -164,7 +165,7 @@ def line_normal(
     return normal * sign(line.dot(point_to_vec3(toward)).factor())
 
 
-def are_parallel(line1: Line, line2: Line) -> bool | None:
+def are_parallel(line1: Line[Complex], line2: Line[Complex]) -> bool | None:
     """Tells whether line1 and line2 are parallel.
 
     Returns `True` if they are parallel, `False` if not, `None` if undecidable.
@@ -175,7 +176,7 @@ def are_parallel(line1: Line, line2: Line) -> bool | None:
     return (a1 * b2 - a2 * b1).expand().is_zero
 
 
-def are_perpendicular(line1: Line, line2: Line) -> bool | None:
+def are_perpendicular(line1: Line[Complex], line2: Line[Complex]) -> bool | None:
     """Tells whether line1 and line2 are perpendicular.
 
     Returns `True` if they are perpendicular, `False` if not, `None` if
@@ -184,6 +185,25 @@ def are_perpendicular(line1: Line, line2: Line) -> bool | None:
     a1, b1, _ = line1.flat()
     a2, b2, _ = line2.flat()
     return (a1 * a2 + b1 * b2).expand().is_zero
+
+
+def is_isotropic_line(line: Line[Complex]) -> bool | None:
+    """Tells whether a line is isotropic, i.e. a finite line through a
+    [circular point](#point.CIRCULAR_POINTS).
+
+    A line `ax + by + c = 0` is isotropic if `a² + b² = 0` and `(a, b) ≠ (0, 0)`,
+    i.e. its slope is `±i`. Its normal vector is also its direction, so it's
+    perpendicular to itself. The ideal line goes through both circular points,
+    but isn't isotropic.
+
+    Returns `True` if the line is isotropic, `False` if not, `None` if
+    undecidable.
+
+    *Definition*: <https://mathworld.wolfram.com/IsotropicLine.html>
+    """
+    a, b, _ = line.flat()
+    norm_is_zero = (a**2 + b**2).expand().is_zero
+    return fuzzy_and([norm_is_zero, fuzzy_not(Matrix([a, b]).is_zero_matrix)])
 
 
 #: The zero vector `(0 : 0 : 0)`. It doesn't represent any line. Functions

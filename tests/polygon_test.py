@@ -1,4 +1,4 @@
-from sympy import Matrix, Rational, symbols
+from sympy import I, Matrix, Rational, symbols
 
 from lib.polygon import signed_area
 
@@ -20,6 +20,9 @@ class TestSignedArea:
 
     def test_full_precision(self):
         assert signed_area((0, 0), (1, 0), (0, 1)) == Rational(1, 2)
+
+    def test_complex(self):
+        assert signed_area((0, 0), (2 * I, 0), (0, 3)) == 3 * I
 
     def test_symbolic_triangle(self):
         x1, y1, x2, y2, x3, y3 = symbols("x1 y1 x2 y2 x3 y3")

@@ -5,10 +5,10 @@ from sympy import Expr, S
 from lib.point import point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import FinitePoint
+    from lib.type_aliases import Complex, FinitePoint
 
 
-def signed_area(*points: FinitePoint) -> Expr:
+def signed_area(*points: FinitePoint[Complex]) -> Expr:
     """Computes the signed area of the polygon with the given vertices.
 
     The area is positive if the vertices are in counterclockwise order, and

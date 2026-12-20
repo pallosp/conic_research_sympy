@@ -7,15 +7,15 @@ from lib.matrix import conic_coefficients
 from lib.point import ideal_point, point_to_vec3, point_to_xy
 
 if TYPE_CHECKING:
-    from lib.type_aliases import Conic, Line, Point, PointVector
+    from lib.type_aliases import Complex, Conic, Line, Point, PointVector
 
 
 def parabolas_through_points(
-    p1: Point,
-    p2: Point,
-    p3: Point,
-    p4: Point,
-) -> tuple[Conic, Conic]:
+    p1: Point[Complex],
+    p2: Point[Complex],
+    p3: Point[Complex],
+    p4: Point[Complex],
+) -> tuple[Conic[Complex], Conic[Complex]]:
     """Computes the two parabolas that go through four points.
 
     Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent)

@@ -1,13 +1,13 @@
-from sympy import Matrix, symbols
+from sympy import I, Matrix, symbols
 from sympy.abc import x, y
 
 from lib.central_conic import conic_center
 from lib.circle import circle
 from lib.degenerate_conic import line_pair_conic
-from lib.incidence import conic_contains_point
+from lib.incidence import conic_contains_point, is_tangent
 from lib.line import IDEAL_LINE, line_between
 from lib.matrix import conic_coefficients, is_nonzero_multiple, is_positive_multiple
-from lib.point import centroid, ideal_point, point_to_vec3
+from lib.point import CIRCULAR_POINTS, centroid, ideal_point, point_to_vec3
 from lib.triangle import (
     circumcenter,
     circumcircle,
@@ -56,6 +56,23 @@ class TestCircumcircle:
     def test_coincident_points(self):
         assert circumcircle((1, 2), (1, 2), (5, 7)).is_zero_matrix
 
+    def test_complex_points(self):
+        p1, p2, p3 = (1 + I, 2), (3, I), (0, 1)
+        conic = circumcircle(p1, p2, p3)
+        assert conic_contains_point(conic, p1)
+        assert conic_contains_point(conic, p2)
+        assert conic_contains_point(conic, p3)
+
+    def test_points_on_isotropic_line(self):
+        # p1, p2 and the circular point I are collinear, so the conic through
+        # p1, p2, p3, I and J splits into two lines.
+        i, j = CIRCULAR_POINTS
+        p1, p2, p3 = (0, 0), (1, I), (2, 3)
+        assert is_nonzero_multiple(
+            circumcircle(p1, p2, p3),
+            line_pair_conic(line_between(p1, i), line_between(p3, j)),
+        )
+
 
 class TestCircumcenter:
     def test_finite_points(self):
@@ -84,6 +101,11 @@ class TestCircumcenter:
     def test_coincident_points(self):
         assert circumcenter((1, 2), (1, 2), (5, 7)).is_zero_matrix
 
+    def test_complex_points(self):
+        points = (1 + I, 2), (3, I), (0, 1)
+        center = conic_center(circumcircle(*points))
+        assert is_nonzero_multiple(circumcenter(*points), point_to_vec3(center))
+
 
 class TestSteinerEllipse:
     def test_circumellipse(self):
@@ -105,3 +127,19 @@ class TestSteinerEllipse:
         assert conic_contains_point(ellipse, point_to_vec3(centroid(p3, p1)))
         assert conic_contains_point(ellipse, point_to_vec3(centroid(p1, p2)))
         assert conic_center(ellipse) == centroid(p1, p2, p3)
+
+    def test_complex_circumellipse(self):
+        p1, p2, p3 = (1 + I, 2), (3, I), (0, 1)
+        ellipse = steiner_ellipse(p1, p2, p3)
+        assert conic_contains_point(ellipse, p1)
+        assert conic_contains_point(ellipse, p2)
+        assert conic_contains_point(ellipse, p3)
+        assert is_nonzero_multiple(conic_center(ellipse), centroid(p1, p2, p3))
+
+    def test_complex_inellipse(self):
+        p1, p2, p3 = (1 + I, 2), (3, I), (0, 1)
+        ellipse = steiner_inellipse(p1, p2, p3)
+        assert is_tangent(ellipse, line_between(p2, p3))
+        assert is_tangent(ellipse, line_between(p3, p1))
+        assert is_tangent(ellipse, line_between(p1, p2))
+        assert is_nonzero_multiple(conic_center(ellipse), centroid(p1, p2, p3))

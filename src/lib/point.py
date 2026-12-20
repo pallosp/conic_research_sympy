@@ -22,7 +22,16 @@ ORIGIN: ImmutableMatrix = ImmutableMatrix([0, 0, 1])
 
 #: The circular points at infinity `(1 : i : 0)` and `(1 : -i : 0)`, also
 #: known as cyclic or isotropic points. They are complex conjugates of each
-#: other, and every circle passes through both of them.
+#: other, and define Euclidean notions projectively, also for complex
+#: coordinates:
+#:  - Circles are the conics through both of them.
+#:  - Two lines are perpendicular if the
+#:    [orthogonal involution](https://mathworld.wolfram.com/OrthogonalInvolution.html),
+#:    whose fixed points are the circular points, pairs their ideal points,
+#:    i.e. `a₁a₂ + b₁b₂ = 0`.
+#:  - The finite lines through them,
+#:    [isotropic lines](#line.is_isotropic_line), are perpendicular to
+#:    themselves.
 #:
 #: https://en.wikipedia.org/wiki/Circular_points_at_infinity
 CIRCULAR_POINTS: tuple[ImmutableMatrix, ImmutableMatrix] = (
@@ -36,7 +45,7 @@ def ideal_point[F: Real | Complex](x: F, y: F) -> PointVector[F]:
     return Matrix([x, y, 0])
 
 
-def ideal_point_on_line(line: Line) -> PointVector:
+def ideal_point_on_line[F: Real | Complex](line: Line[F]) -> PointVector[F]:
     """Returns the coordinates of the ideal point on the line.
 
     The first two coordinates specify the line's direction. The third one is
@@ -47,8 +56,13 @@ def ideal_point_on_line(line: Line) -> PointVector:
     return ideal_point(line[1], -line[0])
 
 
-def point_to_xy(point: FinitePoint) -> tuple[Expr, Expr]:
-    """Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple."""
+# Generic rather than FinitePoint[Complex]: mypy rejects passing list[F] as
+# list[Complex], since lists are invariant.
+def point_to_xy[F: Real | Complex](point: FinitePoint[F]) -> tuple[Expr, Expr]:
+    """Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
+
+    The coordinates are real for real points.
+    """
     if len(point) not in (2, 3):
         raise ValueError("The point must be a 2D or 3D vector, list or tuple.")
     x, y, *z = Matrix(point).flat()
@@ -93,10 +107,11 @@ def point_to_vec3[F: Real | Complex](
     raise ValueError("The point must be a 2D or 3D vector, list or tuple.")
 
 
-def centroid(*points: FinitePoint) -> Matrix:
+def centroid(*points: FinitePoint[Complex]) -> Matrix:
     """Computes the centroid of a set of points.
 
-    Returns the point's coordinates as a 2D column vector.
+    Returns the point's coordinates as a 2D column vector, which is real for real
+    points.
     """
     n = len(points)
     if n == 0:
@@ -110,18 +125,21 @@ def centroid(*points: FinitePoint) -> Matrix:
     return Matrix([cx / n, cy / n])
 
 
-def perpendicular_foot(
-    point: FinitePoint,
-    line: Line,
-) -> Matrix:
+def perpendicular_foot[F: Real | Complex](
+    point: Point[F],
+    line: Line[F],
+) -> PointVector[F]:
     """Computes the foot of the perpendicular through a point to a line.
 
-    Returns the foot point's coordinates as a 2D column vector.
-    Degenerates to `[nan, nan]ᵀ` when `point`, `line` or both are infinite.
+    Special cases:
+     - Returns the line's ideal point if `point` is ideal, or if `line` is
+       [isotropic](#line.is_isotropic_line).
+     - Returns `[0, 0, 0]ᵀ` if the foot is undefined: for the ideal line, for
+       the ideal point in the line's normal direction, and for a point on an
+       isotropic line.
 
     *Formula*: <https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_line>
     """
-    x, y = point_to_xy(point)
-    a, b, c = line.flat()
-    f = (a * x + b * y + c) / (a * a + b * b)
-    return Matrix([x - a * f, y - b * f])
+    p = point_to_vec3(point)
+    a, b, _ = line.flat()
+    return (a**2 + b**2) * p - line.dot(p) * Matrix([a, b, 0])

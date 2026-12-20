@@ -18,6 +18,10 @@ type Real = Expr | int | float
 #: only for Python numbers, e.g. they reject `(1j, 0)` as a real `Point`. For
 #: SymPy values, [is_real_matrix](#matrix.is_real_matrix) tells at runtime.
 #:
+#: Circles and perpendicularity extend to complex coordinates through the
+#: [circular points](#point.CIRCULAR_POINTS). Distances don't: they take real
+#: arguments.
+#:
 #: Generic functions declare a type parameter `F: Real | Complex`, for the field
 #: ℝ or ℂ, to return real objects for real arguments:
 #: ```python
@@ -33,9 +37,11 @@ type Point[F: Real | Complex = Real] = (
     | tuple[F, F]
     | tuple[F, F, F]
     # Lists are invariant, so list[F] alone would reject e.g. list[Expr].
+    # list[Real] makes Point[Real] a subtype of Point[Complex].
     | list[Expr]
     | list[int]
     | list[float]
+    | list[Real]
     | list[F]
 )
 
