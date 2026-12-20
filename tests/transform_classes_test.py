@@ -211,6 +211,9 @@ class TestIsInvolution:
         t = Matrix.zeros(3, 3)
         assert is_involution(t) is False
 
+    def test_possibly_zero_scalar_matrix(self):
+        assert is_involution(Symbol("x") * Matrix.eye(3)) is None
+
     def test_identity_matrix(self):
         t = Matrix.eye(3)
         assert is_involution(t) is True
