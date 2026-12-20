@@ -98,15 +98,37 @@ def conics_from_points_and_tangent(
 ) -> tuple[Conic, Conic]:
     """Computes the two conics that go through four points and touch a line.
 
-    For real input the conics are real iff
-    `(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄] ≥ 0`,
-    where `t` is the tangent and `[pᵢ pⱼ pₖ]` is the determinant of three
-    points. Otherwise the returned matrices are complex. The two conics
-    coincide if this product is zero, i.e. if a point lies on the tangent or
-    three points are collinear.
-
     For the ideal line as the tangent, the simpler
     [parabolas_through_points](#parabola.parabolas_through_points) may be used.
+
+    Result for real, distinct points and a real tangent `t`. The diagonal points
+    are where the line through two of the points meets the line through the
+    other two. The sign is that of
+    `(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where
+    `[pᵢ pⱼ pₖ]` is the determinant of three points.
+
+    | sign | position of points                  | result                       |
+    |------|-------------------------------------|------------------------------|
+    | +    | no diagonal point on `t`            | real non-degenerate conics   |
+    | +    | one diagonal point on `t`           | non-degenerate + line pair ¹ |
+    | +    | two diagonal points on `t`          | line pairs ¹                 |
+    | -    | any                                 | complex conjugate conics ²   |
+    | 0    | three collinear, no point on `t`    | 2x same line pair ³          |
+    | 0    | three collinear, one of them on `t` | 2x same line pair ³ ⁵        |
+    | 0    | three collinear, the fourth on `t`  | 2x same line pair ⁴          |
+    | 0    | one on `t`, no three collinear      | 2x same non-degenerate conic |
+    | 0    | two on `t`, any collinearity        | 2x same line pair ⁴ ⁵        |
+    | 0    | three on `t`                        | zero matrices                |
+    | 0    | four collinear                      | zero matrices                |
+
+    ¹ Two lines, each through two of the points, meeting on `t`.<br>
+    ² Non-degenerate.<br>
+    ³ The line through the collinear points and one through the fourth point,
+    meeting on `t`.<br>
+    ⁴ The line through the points off `t`, and `t`.<br>
+    ⁵ Depending on the order of the points, one of the conics may be a zero matrix.
+
+    Two coincident points or a zero tangent result in zero matrices.
 
     *Formula*:
     [research/construction/conics_from_points_and_tangent.py](../src/research/construction/conics_from_points_and_tangent.py)

@@ -76,6 +76,7 @@ class TestParabolasThroughPoints:
         conics = parabolas_through_points((0, 0), (4, 0), (0, 4), (1, 1))
         conic1, conic2 = map(expand, conics)
         assert is_real_matrix(conic1) is False
+        assert is_parabola(conic1)
         assert is_nonzero_multiple(conic1, conic2.conjugate())
 
     def test_same_as_tangent_to_ideal_line(self):

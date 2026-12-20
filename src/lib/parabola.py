@@ -24,24 +24,24 @@ def parabolas_through_points(
 
     | sign | points                                  | result                          |
     |------|-----------------------------------------|---------------------------------|
-    | +    | convex quadrilateral, no parallel sides | two real parabolas              |
-    | +    | trapezoid, not a parallelogram          | a parabola, the parallel sides  |
-    | +    | parallelogram                           | the two pairs of parallel sides |
-    | -    | concave quadrilateral                   | two complex conjugate conics    |
-    | 0    | four finite, exactly three collinear    | the same line pair twice ¹      |
-    | 0    | one ideal, no three collinear           | the same parabola twice         |
-    | 0    | one ideal, collinear with exactly two   | the same line pair twice ¹ ³    |
-    | 0    | one ideal, off the others' common line  | the same line pair twice ²      |
-    | 0    | two ideal                               | the same line pair twice ² ³    |
-    | 0    | three ideal                             | two zero matrices               |
-    | 0    | four collinear                          | two zero matrices               |
+    | +    | convex quadrilateral, no parallel sides | real parabolas                  |
+    | +    | trapezoid, not a parallelogram          | a parabola + the parallel sides |
+    | +    | parallelogram                           | the pairs of parallel sides     |
+    | -    | concave quadrilateral                   | complex conjugate parabolas     |
+    | 0    | three collinear, no ideal point         | 2x same line pair ¹             |
+    | 0    | three collinear, one of them ideal      | 2x same line pair ¹ ³           |
+    | 0    | three collinear, the fourth ideal       | 2x same line pair ²             |
+    | 0    | one ideal, no three collinear           | 2x same parabola                |
+    | 0    | two ideal, any collinearity             | 2x same line pair ² ³           |
+    | 0    | three ideal                             | zero matrices                   |
+    | 0    | four collinear                          | zero matrices                   |
 
     ¹ The line through the three collinear points and its parallel through the
     fourth point.<br>
     ² The line through the finite points and the ideal line.<br>
     ³ Depending on the order of the points, one of them may be a zero matrix.
 
-    Two coincident points result in two zero matrices.
+    Two coincident points result in zero matrices.
     """
     p1, p2, p3, p4 = [point_to_vec3(p) for p in [p1, p2, p3, p4]]
     # Same pencil of conics as in conic_through_points.

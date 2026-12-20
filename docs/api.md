@@ -1143,15 +1143,37 @@ def conics_from_points_and_tangent(p1: Point, p2: Point, p3: Point, p4: Point,
 
 Computes the two conics that go through four points and touch a line.
 
-For real input the conics are real iff
-`(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄] ≥ 0`,
-where `t` is the tangent and `[pᵢ pⱼ pₖ]` is the determinant of three
-points. Otherwise the returned matrices are complex. The two conics
-coincide if this product is zero, i.e. if a point lies on the tangent or
-three points are collinear.
-
 For the ideal line as the tangent, the simpler
 [parabolas_through_points](#parabola.parabolas_through_points) may be used.
+
+Result for real, distinct points and a real tangent `t`. The diagonal points
+are where the line through two of the points meets the line through the
+other two. The sign is that of
+`(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where
+`[pᵢ pⱼ pₖ]` is the determinant of three points.
+
+| sign | position of points                  | result                       |
+|------|-------------------------------------|------------------------------|
+| +    | no diagonal point on `t`            | real non-degenerate conics   |
+| +    | one diagonal point on `t`           | non-degenerate + line pair ¹ |
+| +    | two diagonal points on `t`          | line pairs ¹                 |
+| -    | any                                 | complex conjugate conics ²   |
+| 0    | three collinear, no point on `t`    | 2x same line pair ³          |
+| 0    | three collinear, one of them on `t` | 2x same line pair ³ ⁵        |
+| 0    | three collinear, the fourth on `t`  | 2x same line pair ⁴          |
+| 0    | one on `t`, no three collinear      | 2x same non-degenerate conic |
+| 0    | two on `t`, any collinearity        | 2x same line pair ⁴ ⁵        |
+| 0    | three on `t`                        | zero matrices                |
+| 0    | four collinear                      | zero matrices                |
+
+¹ Two lines, each through two of the points, meeting on `t`.<br>
+² Non-degenerate.<br>
+³ The line through the collinear points and one through the fourth point,
+meeting on `t`.<br>
+⁴ The line through the points off `t`, and `t`.<br>
+⁵ Depending on the order of the points, one of the conics may be a zero matrix.
+
+Two coincident points or a zero tangent result in zero matrices.
 
 *Formula*:
 [research/construction/conics_from_points_and_tangent.py](../src/research/construction/conics_from_points_and_tangent.py)
@@ -1165,7 +1187,7 @@ def conic_from_focus_and_directrix(focus: FinitePoint, directrix: Line,
                                    eccentricity: Scalar) -> Conic
 ```
 
-([source](../src/lib/conic.py#L136))
+([source](../src/lib/conic.py#L158))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
@@ -1213,7 +1235,7 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L185))
+([source](../src/lib/conic.py#L207))
 
 Computes the eccentricity of a conic section.
 
@@ -1280,7 +1302,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L250))
+([source](../src/lib/conic.py#L272))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1325,7 +1347,7 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L298))
+([source](../src/lib/conic.py#L320))
 
 Computes the signed distance from a conic's focus to the nearest vertex.
 Also known as the periapsis distance.
@@ -1370,7 +1392,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L343))
+([source](../src/lib/conic.py#L365))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1408,7 +1430,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L377))
+([source](../src/lib/conic.py#L399))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1435,7 +1457,7 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L399))
+([source](../src/lib/conic.py#L421))
 
 Returns the axis of symmetry through the conic's [generalized center point](
 #conic.projective_conic_center), perpendicular to the focal axis.
@@ -1470,7 +1492,7 @@ preserve the conjugate axis of the original real or imaginary ellipse.<br>
 def directrix_pair_conic(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/conic.py#L428))
+([source](../src/lib/conic.py#L450))
 
 Computes the line pair conic formed by the directrices of a conic.
 
@@ -1508,7 +1530,7 @@ Result by conic type:
 def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L460))
+([source](../src/lib/conic.py#L482))
 
 Computes the directrices of a conic.
 
@@ -1574,7 +1596,7 @@ def ideal_points(
 ) -> tuple[PointVector | MatrixExpr, PointVector | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L542))
+([source](../src/lib/conic.py#L564))
 
 Computes the ideal points on a conic section.
 
@@ -1605,7 +1627,7 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L572))
+([source](../src/lib/conic.py#L594))
 
 Computes the generalized projective center of a conic.
 
@@ -1629,7 +1651,7 @@ For other line pair conics and ideal point conics returns `[0, 0, 0]ᵀ`.
 def pole_point(conic: Conic, polar_line: Line) -> PointVector
 ```
 
-([source](../src/lib/conic.py#L590))
+([source](../src/lib/conic.py#L612))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1650,7 +1672,7 @@ def polar_line(conic: Conic,
                pole_point: Point | MatrixExpr) -> Line | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L608))
+([source](../src/lib/conic.py#L630))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1681,7 +1703,7 @@ References:
 def tangent_pair_conic(conic: Conic, point: Point) -> Conic
 ```
 
-([source](../src/lib/conic.py#L634))
+([source](../src/lib/conic.py#L656))
 
 Computes the line pair conic consisting of the two tangent lines of a
 conic through a point.
@@ -1722,7 +1744,7 @@ def tangents_through_point(
         point: Point) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L668))
+([source](../src/lib/conic.py#L690))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -3274,24 +3296,24 @@ coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
 
 | sign | points                                  | result                          |
 |------|-----------------------------------------|---------------------------------|
-| +    | convex quadrilateral, no parallel sides | two real parabolas              |
-| +    | trapezoid, not a parallelogram          | a parabola, the parallel sides  |
-| +    | parallelogram                           | the two pairs of parallel sides |
-| -    | concave quadrilateral                   | two complex conjugate conics    |
-| 0    | four finite, exactly three collinear    | the same line pair twice ¹      |
-| 0    | one ideal, no three collinear           | the same parabola twice         |
-| 0    | one ideal, collinear with exactly two   | the same line pair twice ¹ ³    |
-| 0    | one ideal, off the others' common line  | the same line pair twice ²      |
-| 0    | two ideal                               | the same line pair twice ² ³    |
-| 0    | three ideal                             | two zero matrices               |
-| 0    | four collinear                          | two zero matrices               |
+| +    | convex quadrilateral, no parallel sides | real parabolas                  |
+| +    | trapezoid, not a parallelogram          | a parabola + the parallel sides |
+| +    | parallelogram                           | the pairs of parallel sides     |
+| -    | concave quadrilateral                   | complex conjugate parabolas     |
+| 0    | three collinear, no ideal point         | 2x same line pair ¹             |
+| 0    | three collinear, one of them ideal      | 2x same line pair ¹ ³           |
+| 0    | three collinear, the fourth ideal       | 2x same line pair ²             |
+| 0    | one ideal, no three collinear           | 2x same parabola                |
+| 0    | two ideal, any collinearity             | 2x same line pair ² ³           |
+| 0    | three ideal                             | zero matrices                   |
+| 0    | four collinear                          | zero matrices                   |
 
 ¹ The line through the three collinear points and its parallel through the
 fourth point.<br>
 ² The line through the finite points and the ideal line.<br>
 ³ Depending on the order of the points, one of them may be a zero matrix.
 
-Two coincident points result in two zero matrices.
+Two coincident points result in zero matrices.
 
 <a id="parabola.parabola_directrix"></a>
 
