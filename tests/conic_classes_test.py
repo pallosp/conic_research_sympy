@@ -53,6 +53,11 @@ class TestIsDegenerate:
         assert is_degenerate(ZERO_RADIUS_CIRCLE) is True
         assert is_degenerate(CIRCLE) is False
 
+    def test_complex(self):
+        complex_conic = Matrix.diag(1, I, 1)
+        assert is_degenerate(complex_conic) is False
+        assert is_nondegenerate(complex_conic) is True
+
     def test_general_symbolic_conic(self):
         assert is_degenerate(conic_matrix(*symbols("a:f"))) is None
         assert is_nondegenerate(conic_matrix(*symbols("a:f"))) is None

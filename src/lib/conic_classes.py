@@ -36,7 +36,7 @@ def is_nondegenerate(
     determinant before it gets compared to zero. Returns `None` if the result
     is undecidable.
     """
-    return simplifier(conic.det()).is_nonzero
+    return fuzzy_not(simplifier(conic.det()).is_zero)
 
 
 def is_central_conic(
