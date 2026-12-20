@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
-"""Derives the latus rectum formula in two ways: from the eccentricity and the
-focal parameter, and from the radii of central conics.
+"""Derives the latus rectum formula in two ways: from the eccentricity and the focal
+parameter, and from the radii of central conics.
 """
 
 from sympy import (

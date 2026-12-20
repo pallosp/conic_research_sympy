@@ -11,10 +11,9 @@ if TYPE_CHECKING:
 def signed_area(*points: FinitePoint[Complex]) -> Expr:
     """Computes the signed area of the polygon with the given vertices.
 
-    The area is positive if the vertices are in counterclockwise order, and
-    negative if they are in clockwise order. For a self-intersecting polygon,
-    it is the sum of the signed areas of its loops. It is zero for fewer than
-    three points.
+    The area is positive if the vertices are in counterclockwise order, and negative if
+    they are in clockwise order. For a self-intersecting polygon, it is the sum of the
+    signed areas of its loops. It is zero for fewer than three points.
 
     *Formula*: <https://en.wikipedia.org/wiki/Shoelace_formula>
     """

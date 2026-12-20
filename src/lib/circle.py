@@ -19,12 +19,12 @@ def circle[F: Real | Complex](
 
     Exactly one of `r` and `point` must be specified.
 
-    The conic's value at the center is non-negative (`r²` for a finite
-    radius `r`), so the sign of the matrix is the same for both constructions.
+    The conic's value at the center is non-negative (`r²` for a finite radius `r`), so
+    the sign of the matrix is the same for both constructions.
 
-    If `center` is an ideal point, the result is a matrix with `nan` and/or
-    `zoo` entries. If `point` is an ideal point and the center is finite, the
-    result is the double ideal line.
+    If `center` is an ideal point, the result is a matrix with `nan` and/or `zoo`
+    entries. If `point` is an ideal point and the center is finite, the result is the
+    double ideal line.
 
     *Formula*:
     [research/construction/circle.py](../src/research/construction/circle.py)
@@ -65,22 +65,21 @@ def circle_radius(conic: Conic) -> Expr:
 def director_circle(conic: Conic) -> Conic:
     """Computes the director circle of a conic.
 
-    It's also called orthoptic circle or Fermat–Apollonius circle. It's the
-    locus of points from which the two tangents of the conic are
-    perpendicular.
+    It's also called orthoptic circle or Fermat–Apollonius circle. It's the locus of
+    points from which the two tangents of the conic are perpendicular.
 
     Return value by conic type:
 
     - *Ellipses*: a real circle.
-    - *Hyperbolas*: a real circle, zero-radius circle or imaginary circle for
-      acute, rectangular and obtuse hyperbolas, respectively.
+    - *Hyperbolas*: a real circle, zero-radius circle or imaginary circle for acute,
+      rectangular and obtuse hyperbolas, respectively.
     - *Imaginary ellipses*: an imaginary circle.
-    - *Parabolas*: the line pair of the
-      [directrix](#parabola.parabola_directrix) and the ideal line.
-    - *Finite point conics and line pairs crossing at a finite point*: a
-      zero-radius circle at that point.
-    - *Ideal point conics and line pairs crossing at an ideal point*: the
-      double ideal line.
+    - *Parabolas*: the line pair of the [directrix](#parabola.parabola_directrix) and
+      the ideal line.
+    - *Finite point conics and line pairs crossing at a finite point*: a zero-radius
+      circle at that point.
+    - *Ideal point conics and line pairs crossing at an ideal point*: the double ideal
+      line.
     - *Double lines and the zero matrix*: the zero matrix.
 
     *Definition*: <https://en.wikipedia.org/wiki/Director_circle><br>

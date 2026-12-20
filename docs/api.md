@@ -333,12 +333,12 @@ def sqrt_complex(z: Expr) -> tuple[Expr, Expr]
 
 Computes the principal square root of a complex number.
 
-Returns `(re(√z), im(√z))` expressed with `sqrt` and `Piecewise`.
-If the sign of `im(z)` is unknown, `Piecewise` stays unevaluated.
+Returns `(re(√z), im(√z))` expressed with `sqrt` and `Piecewise`. If the sign of
+`im(z)` is unknown, `Piecewise` stays unevaluated.
 
-Unlike `sqrt(z).as_real_imag()`, which goes through `atan2(im(z), re(z))`,
-it doesn't become `nan` when `z` is substituted with 0 later.
-See https://github.com/sympy/sympy/issues/29000 for more details.
+Unlike `sqrt(z).as_real_imag()`, which goes through `atan2(im(z), re(z))`, it
+doesn't become `nan` when `z` is substituted with 0 later. See
+https://github.com/sympy/sympy/issues/29000 for more details.
 
 *Identities*:
 - sqrt_complex(z) = [outer_product_root](#matrix.outer_product_root)([[|z| +
@@ -433,15 +433,13 @@ def quadratic_form(
 
 ([source](../src/lib/matrix.py#L178))
 
-Computes the quadratic form for a n⨯n symmetric matrix and an n-element
-column vector.
+Computes the quadratic form for a n⨯n symmetric matrix and an n-element column
+vector.
 
-Use case: when `sym_matrix` and `vector` represent a conic and a projective
-point, respectively, the quadratic form is zero iff the point is on the
-conic.
+Use case: when `sym_matrix` and `vector` represent a conic and a projective point,
+respectively, the quadratic form is zero iff the point is on the conic.
 
-The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the
-result.
+The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the result.
 
 *Formula*: `vᵀ·M·v`
 
@@ -453,19 +451,19 @@ result.
 class MatrixFunction(MatrixExpr)
 ```
 
-([source](../src/lib/matrix.py#L212))
+([source](../src/lib/matrix.py#L210))
 
-Base class of matrix valued functions of a matrix, which stay
-unevaluated until the result can be determined.
+Base class of matrix valued functions of a matrix, which stay unevaluated until
+the result can be determined.
 
 Subclasses implement
- - `eval(cls, matrix)` as a class method, returning the result or `None` if
-   it depends on undecidable assumptions, like `sympy.Function.eval`;
- - the `shape` property of the result.
+- `eval(cls, matrix)` as a class method, returning the result or `None` if it
+  depends on undecidable assumptions, like `sympy.Function.eval`;
+- the `shape` property of the result.
 
-The argument may be an unevaluated `MatrixExpr` itself. Unevaluated
-instances are `MatrixExpr`s too. Substitutions such as `subs` rebuild them,
-which retries the evaluation.
+The argument may be an unevaluated `MatrixExpr` itself. Unevaluated instances are
+`MatrixExpr`s too. Substitutions such as `subs` rebuild them, which retries the
+evaluation.
 
 <a id="matrix.MatrixFunction.__new__"></a>
 
@@ -477,7 +475,7 @@ def __new__(
 ) -> MatrixBase | Self
 ```
 
-([source](../src/lib/matrix.py#L240))
+([source](../src/lib/matrix.py#L238))
 
 Evaluates the function if possible, unless `evaluate` is false.
 
@@ -490,7 +488,7 @@ Evaluates the function if possible, unless `evaluate` is false.
 def matrix() -> MatrixBase | MatrixExpr
 ```
 
-([source](../src/lib/matrix.py#L256))
+([source](../src/lib/matrix.py#L254))
 
 The argument of the function.
 
@@ -502,7 +500,7 @@ The argument of the function.
 def skew_matrix(vector3: MatrixBase | MatrixExpr) -> MatrixBase | SkewMatrix
 ```
 
-([source](../src/lib/matrix.py#L302))
+([source](../src/lib/matrix.py#L300))
 
 Creates a skew-symmetric matrix from a 3D column vector.
 
@@ -510,8 +508,8 @@ Properties:
 - The matrix turns cross products into matrix products: `skew(v)·w = v⨯w`
 - The skew matrix of a cross product `skew(v⨯w)` expands to `w·vᵀ - v·wᵀ`
 
-Returns an explicit matrix for an explicit vector, and an unevaluated
-`SkewMatrix` for a matrix expression.
+Returns an explicit matrix for an explicit vector, and an unevaluated `SkewMatrix`
+for a matrix expression.
 
 <a id="matrix.pivot_column"></a>
 
@@ -521,17 +519,17 @@ Returns an explicit matrix for an explicit vector, and an unevaluated
 def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn
 ```
 
-([source](../src/lib/matrix.py#L349))
+([source](../src/lib/matrix.py#L347))
 
 Returns the column of a matrix for its first provably nonzero element.
 
 The result is a zero vector in case of a zero matrix.
 
-Returns an unevaluated column vector shaped `MatrixExpr` if none of the
-elements can be proven non-zero.
+Returns an unevaluated column vector shaped `MatrixExpr` if none of the elements can
+be proven non-zero.
 
-[pivot_column_and_row](#matrix.pivot_column_and_row) also returns the row
-of the same pivot.
+[pivot_column_and_row](#matrix.pivot_column_and_row) also returns the row of the
+same pivot.
 
 <a id="matrix.pivot_column_and_row"></a>
 
@@ -543,15 +541,15 @@ def pivot_column_and_row(
 ) -> tuple[MatrixBase | PivotColumn, MatrixBase | TransposedPivotRow]
 ```
 
-([source](../src/lib/matrix.py#L363))
+([source](../src/lib/matrix.py#L361))
 
-Returns the column and the transposed row of a matrix for its first
-provably nonzero element, i.e. two column vectors.
+Returns the column and the transposed row of a matrix for its first provably
+nonzero element, i.e. two column vectors.
 
 The column is the same as [pivot_column](#matrix.pivot_column)`(matrix)`.
 
-Returns unevaluated column vector shaped `MatrixExpr`s if none of the
-elements can be proven non-zero.
+Returns unevaluated column vector shaped `MatrixExpr`s if none of the elements can
+be proven non-zero.
 
 <a id="matrix.outer_product_root"></a>
 
@@ -563,16 +561,15 @@ def outer_product_root(
 ) -> MatrixBase | OuterProductRoot
 ```
 
-([source](../src/lib/matrix.py#L409))
+([source](../src/lib/matrix.py#L407))
 
 Finds a vector `v` such that `v·vᵀ` equals the given symmetric matrix.
 
-Such a vector exists iff the matrix has rank ≤ 1. It is unique up to sign,
-and may be complex. The result is unspecified for other matrices.
+Such a vector exists iff the matrix has rank ≤ 1. It is unique up to sign, and may
+be complex. The result is unspecified for other matrices.
 
-Returns a zero vector in case of a zero matrix, or an unevaluated column
-vector shaped `MatrixExpr` if none of the diagonal elements can be proven
-to be non-zero.
+Returns a zero vector in case of a zero matrix, or an unevaluated column vector
+shaped `MatrixExpr` if none of the diagonal elements can be proven to be non-zero.
 
 *Formula*: `M.col(i) / √Mᵢᵢ` for any `i` with `Mᵢᵢ ≠ 0`, since
 `(v·vᵀ).col(i) = v·vᵢ` and `(v·vᵀ)ᵢᵢ = vᵢ²`.
@@ -585,12 +582,12 @@ to be non-zero.
 def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L427))
+([source](../src/lib/matrix.py#L424))
 
 Checks if all elements of a matrix are real.
 
-Checks unevaluated matrix expressions element-wise. Returns a bool or `None`
-if undecidable.
+Checks unevaluated matrix expressions element-wise. Returns a bool or `None` if
+undecidable.
 
 <a id="matrix.is_definite_matrix"></a>
 
@@ -602,13 +599,13 @@ def is_definite_matrix(
 ) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L438))
+([source](../src/lib/matrix.py#L435))
 
 Checks if a real matrix is either positive or negative definite.
 
-Takes an optional `simplifier` callback that simplifies the diagonal
-elements and the leading principal minors before their signs get checked.
-Returns a bool or `None` if the definitess can't be decided.
+Takes an optional `simplifier` callback that simplifies the diagonal elements and
+the leading principal minors before their signs get checked. Returns a bool or
+`None` if the definitess can't be decided.
 
 <a id="matrix.is_full_rank"></a>
 
@@ -618,17 +615,16 @@ Returns a bool or `None` if the definitess can't be decided.
 def is_full_rank(matrix: MatrixBase, *, simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L477))
+([source](../src/lib/matrix.py#L474))
 
 Tells whether a matrix has full rank.
 
-Takes an optional `simplifier` callback that simplifies the determinant
-before it gets compared to zero. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the determinant before it
+gets compared to zero. Returns `None` if the result is undecidable.
 
 *Algorithm*: checks whether the determinant of the matrix, or of its
-[Gram matrix](https://en.wikipedia.org/wiki/Gram_matrix) if it's not
-square, is nonzero.
+[Gram matrix](https://en.wikipedia.org/wiki/Gram_matrix) if it's not square, is
+nonzero.
 
 <a id="point"></a>
 
@@ -690,8 +686,8 @@ def ideal_point_on_line[F: Real | Complex](line: Line[F]) -> PointVector[F]
 
 Returns the coordinates of the ideal point on the line.
 
-The first two coordinates specify the line's direction. The third one is
-always zero.
+The first two coordinates specify the line's direction. The third one is always
+zero.
 
 If the line is the ideal line, returns `[0, 0, 0]ᵀ`.
 
@@ -737,8 +733,8 @@ def point_to_vec3[F: Real | Complex](
 
 Computes the homogeneous coordinates of a projective point.
 
-Returns 3D column vectors as they are, without copying, and transposes 3D
-row vectors to columns.
+Returns 3D column vectors as they are, without copying, and transposes 3D row
+vectors to columns.
 
 <a id="point.centroid"></a>
 
@@ -770,11 +766,10 @@ def perpendicular_foot[F: Real | Complex](
 Computes the foot of the perpendicular through a point to a line.
 
 Special cases:
- - Returns the line's ideal point if `point` is ideal, or if `line` is
-   [isotropic](#line.is_isotropic_line).
- - Returns `[0, 0, 0]ᵀ` if the foot is undefined: for the ideal line, for
-   the ideal point in the line's normal direction, and for a point on an
-   isotropic line.
+- Returns the line's ideal point if `point` is ideal, or if `line` is
+  [isotropic](#line.is_isotropic_line).
+- Returns `[0, 0, 0]ᵀ` if the foot is undefined: for the ideal line, for the ideal
+  point in the line's normal direction, and for a point on an isotropic line.
 
 *Formula*: <https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_line>
 
@@ -832,8 +827,7 @@ def parallel_line[F: Real | Complex](
 
 Constructs a line through a point parallel to a line.
 
-To shift a line by a given distance instead, use
-[offset_line](#line.offset_line).
+To shift a line by a given distance instead, use [offset_line](#line.offset_line).
 
 <a id="line.offset_line"></a>
 
@@ -843,13 +837,13 @@ To shift a line by a given distance instead, use
 def offset_line(line: Line, distance: Real) -> Line
 ```
 
-([source](../src/lib/line.py#L52))
+([source](../src/lib/line.py#L51))
 
 Shifts a line by the given distance in the direction of its normal vector.
 
-The normal vector is the one returned by [line_normal](#line.line_normal)
-by default. Negative distances shift the line in the opposite direction.
-The ideal line is left unchanged.
+The normal vector is the one returned by [line_normal](#line.line_normal) by
+default. Negative distances shift the line in the opposite direction. The ideal line
+is left unchanged.
 
 To construct a parallel line through a given point instead, use
 [parallel_line](#line.parallel_line).
@@ -864,7 +858,7 @@ def perpendicular_line[F: Real | Complex](
 ) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L66))
+([source](../src/lib/line.py#L65))
 
 Constructs a line through a point perpendicular to a line.
 
@@ -881,20 +875,20 @@ def line_through_point(
 ) -> Line
 ```
 
-([source](../src/lib/line.py#L76))
+([source](../src/lib/line.py#L75))
 
 Constructs a line through a point with the given direction or normal vector.
 
 The direction can be specified as
- - a 2D direction vector: `direction=(dx, dy)`
- - an ideal point on the line: `direction=(dx, dy, 0)`
- - a 2D normal vector: `normal=(nx, ny)`
- - an ideal point on the perpendicular line: `normal=(nx, ny, 0)`
+- a 2D direction vector: `direction=(dx, dy)`
+- an ideal point on the line: `direction=(dx, dy, 0)`
+- a 2D normal vector: `normal=(nx, ny)`
+- an ideal point on the perpendicular line: `normal=(nx, ny, 0)`
 
 Special cases:
- - returns `[0, 0, 0]ᵀ` for a zero direction or normal vector
- - raises a `ValueError` unless exactly one of `direction` and `normal` is
-   given, or if the given vector has wrong shape
+- returns `[0, 0, 0]ᵀ` for a zero direction or normal vector
+- raises a `ValueError` unless exactly one of `direction` and `normal` is given, or
+  if the given vector has wrong shape
 
 *Identities*:
 - [line_normal](#line.line_normal)(line_through_point(p, normal=(x, y))) =
@@ -908,19 +902,19 @@ Special cases:
 def angle_bisector(line1: Line, line2: Line) -> Line
 ```
 
-([source](../src/lib/line.py#L109))
+([source](../src/lib/line.py#L108))
 
 Constructs the angle bisector of two lines.
 
-Chooses the bisector whose points substituted into the lines' equations have
-the same sign. Negate one of the lines to get the other angle bisector.
+Chooses the bisector whose points substituted into the lines' equations have the
+same sign. Negate one of the lines to get the other angle bisector.
 
 Special cases:
- - AngleBisector(parallel finite lines, opposite direction) = center line
- - AngleBisector(coincident finite lines, same direction) = `[0, 0, 0]ᵀ`
- - AngleBisector(other parallel finite lines, same direction) = ideal line
- - AngleBisector(ideal line, ideal line) = `[0, 0, 0]ᵀ`
- - AngleBisector(ideal line, finite line) = ideal line
+- AngleBisector(parallel finite lines, opposite direction) = center line
+- AngleBisector(coincident finite lines, same direction) = `[0, 0, 0]ᵀ`
+- AngleBisector(other parallel finite lines, same direction) = ideal line
+- AngleBisector(ideal line, ideal line) = `[0, 0, 0]ᵀ`
+- AngleBisector(ideal line, finite line) = ideal line
 
 *Formula*:
 [research/construction/angle_bisector.py](../src/research/construction/angle_bisector.py)
@@ -935,7 +929,7 @@ def perpendicular_bisector[F: Real | Complex](
 ) -> Line[F]
 ```
 
-([source](../src/lib/line.py#L130))
+([source](../src/lib/line.py#L129))
 
 Constructs the perpendicular bisector of two points.
 
@@ -947,17 +941,17 @@ Constructs the perpendicular bisector of two points.
 def line_normal(line: Line | MatrixExpr, *, toward: Point | None = None) -> PointVector
 ```
 
-([source](../src/lib/line.py#L140))
+([source](../src/lib/line.py#L139))
 
 Returns the normal vector of a line, represented as an ideal point.
 
-By default, it points to the [positive side](#distance.point_line_distance) of
-the line. If a `toward` point is given, the normal is flipped when
-`line · toward < 0`. For finite points `(x, y)` or `[x, y, z]ᵀ` with `z > 0`, it
-thus points toward the half-plane containing the point.
+By default, it points to the [positive side](#distance.point_line_distance) of the
+line. If a `toward` point is given, the normal is flipped when `line · toward < 0`.
+For finite points `(x, y)` or `[x, y, z]ᵀ` with `z > 0`, it thus points toward the
+half-plane containing the point.
 
 Special cases:
- - `[0, 0, 0]ᵀ` for the ideal line, or if `toward` lies on the line
+- `[0, 0, 0]ᵀ` for the ideal line, or if `toward` lies on the line
 
 *Identities*:
 - line · line_normal(line) > 0 — for finite real lines
@@ -972,7 +966,7 @@ Special cases:
 def are_parallel(line1: Line[Complex], line2: Line[Complex]) -> bool | None
 ```
 
-([source](../src/lib/line.py#L168))
+([source](../src/lib/line.py#L167))
 
 Tells whether line1 and line2 are parallel.
 
@@ -987,12 +981,12 @@ Considers the ideal line parallel to everything.
 def are_perpendicular(line1: Line[Complex], line2: Line[Complex]) -> bool | None
 ```
 
-([source](../src/lib/line.py#L179))
+([source](../src/lib/line.py#L178))
 
 Tells whether line1 and line2 are perpendicular.
 
-Returns `True` if they are perpendicular, `False` if not, `None` if
-undecidable. Considers the ideal line perpendicular to everything.
+Returns `True` if they are perpendicular, `False` if not, `None` if undecidable.
+Considers the ideal line perpendicular to everything.
 
 <a id="line.is_isotropic_line"></a>
 
@@ -1002,18 +996,16 @@ undecidable. Considers the ideal line perpendicular to everything.
 def is_isotropic_line(line: Line[Complex]) -> bool | None
 ```
 
-([source](../src/lib/line.py#L190))
+([source](../src/lib/line.py#L189))
 
 Tells whether a line is isotropic, i.e. a finite line through a
 [circular point](#point.CIRCULAR_POINTS).
 
-A line `ax + by + c = 0` is isotropic if `a² + b² = 0` and `(a, b) ≠ (0, 0)`,
-i.e. its slope is `±i`. Its normal vector is also its direction, so it's
-perpendicular to itself. The ideal line goes through both circular points,
-but isn't isotropic.
+A line `ax + by + c = 0` is isotropic if `a² + b² = 0` and `(a, b) ≠ (0, 0)`, i.e.
+its slope is `±i`. Its normal vector is also its direction, so it's perpendicular to
+itself. The ideal line goes through both circular points, but isn't isotropic.
 
-Returns `True` if the line is isotropic, `False` if not, `None` if
-undecidable.
+Returns `True` if the line is isotropic, `False` if not, `None` if undecidable.
 
 *Definition*: <https://mathworld.wolfram.com/IsotropicLine.html>
 
@@ -1060,10 +1052,9 @@ def signed_area(*points: FinitePoint[Complex]) -> Expr
 
 Computes the signed area of the polygon with the given vertices.
 
-The area is positive if the vertices are in counterclockwise order, and
-negative if they are in clockwise order. For a self-intersecting polygon,
-it is the sum of the signed areas of its loops. It is zero for fewer than
-three points.
+The area is positive if the vertices are in counterclockwise order, and negative if
+they are in clockwise order. For a self-intersecting polygon, it is the sum of the
+signed areas of its loops. It is zero for fewer than three points.
 
 *Formula*: <https://en.wikipedia.org/wiki/Shoelace_formula>
 
@@ -1086,16 +1077,16 @@ def circumcircle[F: Real | Complex](
 Computes the circle through three points.
 
 If the points are in counterclockwise order, the sign of the matrix matches
-`circle()`: the conic's value at the center is non-negative. In clockwise
-order, the matrix is negated.
+`circle()`: the conic's value at the center is non-negative. In clockwise order, the
+matrix is negated.
 
 Special cases:
- - If the points are collinear, the result is the union of their common
-   line and the ideal line.
- - If exactly one point is ideal, the result is the union of the line
-   through the two finite points and the ideal line.
- - If two points coincide, or at least two points are ideal, the result is
-   a zero matrix.
+- If the points are collinear, the result is the union of their common line and the
+  ideal line.
+- If exactly one point is ideal, the result is the union of the line through the two
+  finite points and the ideal line.
+- If two points coincide, or at least two points are ideal, the result is a zero
+  matrix.
 
 *Definition*: <https://en.wikipedia.org/wiki/Circumcircle><br>
 *Formula*:
@@ -1118,12 +1109,12 @@ Computes the center of the circle through three points.
 Returns the center as a homogeneous 3D column vector.
 
 Special cases:
- - If the points are collinear, the result is the ideal point
-   perpendicular to their common line.
- - If exactly one point is ideal, the result is the ideal point
-   perpendicular to the line through the two finite points.
- - If two points coincide, or at least two points are ideal, the result is
-   a zero vector.
+- If the points are collinear, the result is the ideal point perpendicular to their
+  common line.
+- If exactly one point is ideal, the result is the ideal point perpendicular to the
+  line through the two finite points.
+- If two points coincide, or at least two points are ideal, the result is a zero
+  vector.
 
 *Definition*: <https://en.wikipedia.org/wiki/Circumcircle><br>
 *Formula*:
@@ -1164,8 +1155,8 @@ def steiner_inellipse[F: Real | Complex](
 
 Computes the Steiner inellipse for the given points.
 
-The ellipse is centered at the triangle's centroid, and is tangent to the
-triangle's sides at their midpoints.
+The ellipse is centered at the triangle's centroid, and is tangent to the triangle's
+sides at their midpoints.
 
 *Definition*: <https://en.wikipedia.org/wiki/Steiner_inellipse><br>
 *Formula*:
@@ -1214,12 +1205,12 @@ def conic_through_points[F: Real | Complex](
 
 Computes the conic that goes through the given points.
 
-Returns the conic matrix, or a zero matrix if the result is ambiguous.
-The result is unique if no 2 points coincide and no 4 points are collinear.
-The result is non-degenerate if no 3 points are collinear.
+Returns the conic matrix, or a zero matrix if the result is ambiguous. The result is
+unique if no 2 points coincide and no 4 points are collinear. The result is
+non-degenerate if no 3 points are collinear.
 
-*Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry,
-section 10.1
+*Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry, section
+10.1
 
 <a id="conic.conics_from_points_and_tangent"></a>
 
@@ -1238,11 +1229,10 @@ Computes the two conics that go through four points and touch a line.
 For the ideal line as the tangent, the simpler
 [parabolas_through_points](#parabola.parabolas_through_points) may be used.
 
-Result for real, distinct points and a real tangent `t`. The diagonal points
-are where the line through two of the points meets the line through the
-other two. The sign is that of
-`(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where
-`[pᵢ pⱼ pₖ]` is the determinant of three points.
+Result for real, distinct points and a real tangent `t`. The diagonal points are
+where the line through two of the points meets the line through the other two. The
+sign is that of `(t·p₁)(t·p₂)(t·p₃)(t·p₄)·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`,
+where `[pᵢ pⱼ pₖ]` is the determinant of three points.
 
 | sign | position of points                  | result                       |
 |------|-------------------------------------|------------------------------|
@@ -1260,8 +1250,8 @@ other two. The sign is that of
 
 ¹ Two lines, each through two of the points, meeting on `t`.<br>
 ² Non-degenerate.<br>
-³ The line through the collinear points and one through the fourth point,
-meeting on `t`.<br>
+³ The line through the collinear points and one through the fourth point, meeting on
+`t`.<br>
 ⁴ The line through the points off `t`, and `t`.<br>
 ⁵ Depending on the order of the points, one of the conics may be a zero matrix.
 
@@ -1280,17 +1270,17 @@ def conic_from_focus_and_directrix[F: Real | Complex](
 ) -> Conic[F]
 ```
 
-([source](../src/lib/conic.py#L170))
+([source](../src/lib/conic.py#L169))
 
 Constructs a conic from its focus, directrix and eccentricity.
 
-The result is never a circle, because the parameters can't determine its
-radius: all concentric circles share the same focus (their center),
-directrix (the ideal line) and eccentricity (0).
+The result is never a circle, because the parameters can't determine its radius: all
+concentric circles share the same focus (their center), directrix (the ideal line)
+and eccentricity (0).
 
-Negating `eccentricity` gives the same conic, so the table lists only
-non-negative real, imaginary and infinite eccentricities. Other complex
-eccentricities yield complex conic matrices.
+Negating `eccentricity` gives the same conic, so the table lists only non-negative
+real, imaginary and infinite eccentricities. Other complex eccentricities yield
+complex conic matrices.
 
 Result by directrix, focus and eccentricity:
 
@@ -1314,8 +1304,8 @@ Result by directrix, focus and eccentricity:
   perpendicular to each other if `eccentricity = √2`.<br>
 ² Rectangular if `eccentricity = √2`.
 
-The focus must be a finite point. An ideal focus yields a matrix with `zoo`
-or `nan` elements.
+The focus must be a finite point. An ideal focus yields a matrix with `zoo` or `nan`
+elements.
 
 *Formula*:
 [research/construction/conic_from_focus_and_directrix.py](../src/research/construction/conic_from_focus_and_directrix.py)
@@ -1328,12 +1318,12 @@ or `nan` elements.
 def eccentricity(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L219))
+([source](../src/lib/conic.py#L218))
 
 Computes the eccentricity of a conic section.
 
-The eccentricity is the constant ratio of a conic point's distance from a
-focus and from the corresponding directrix. See
+The eccentricity is the constant ratio of a conic point's distance from a focus and
+from the corresponding directrix. See
 [conic_from_focus_and_directrix](#conic.conic_from_focus_and_directrix).
 
 Return value by conic type:
@@ -1360,8 +1350,8 @@ Return value by conic type:
   eccentricity as the ellipse. It's 0 for zero-radius circles.<br>
 ³ Like parabolas, these conics have a zero discriminant. As `ε → 0`, the parabolas
   `y² = εx + k` approach parallel lines if `k > 0`, a double line if `k = 0`, and an
-  ideal point conic if `k < 0`.
-  See [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
+  ideal point conic if `k < 0`. See
+  [ConicNormFactor](#conic_direction.ConicNormFactor).<br>
 ⁴ One for each angle bisector, i.e. (generalized) focal axis. Evaluate
   `(eccentricity(conic), eccentricity(-conic))` to get both. Both are `√2` for
   perpendicular lines.
@@ -1395,7 +1385,7 @@ Return value by conic type:
 def focal_parameter(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L284))
+([source](../src/lib/conic.py#L283))
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
@@ -1414,8 +1404,8 @@ Return value by conic type:
 ¹ The directrix is the ideal line.<br>
 ² The focus and the directrix are real, but lie on opposite sides of the center.
 
-*Sign*: `CD - CF`, where `C` is the center, `F` the focus and `D` the directrix.
-The distances are signed, positive towards the focus. Positive for parabolas.
+*Sign*: `CD - CF`, where `C` is the center, `F` the focus and `D` the directrix. The
+distances are signed, positive towards the focus. Positive for parabolas.
 
 *Identities*:
 - focal_parameter = [latus_rectum](#conic.latus_rectum) / (2 ·
@@ -1440,10 +1430,10 @@ The distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L332))
+([source](../src/lib/conic.py#L331))
 
-Computes the signed distance from a conic's focus to the nearest vertex.
-Also known as the periapsis distance.
+Computes the signed distance from a conic's focus to the nearest vertex. Also
+known as the periapsis distance.
 
 Return value by conic type:
 
@@ -1485,7 +1475,7 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L377))
+([source](../src/lib/conic.py#L376))
 
 Computes the length of the chord through a focus, parallel to the directrix.
 
@@ -1502,8 +1492,8 @@ Return value by conic type:
 | any line ∪ ideal line         | `nan`                          |
 | zero matrix                   | `nan`                          |
 
-¹ Negative like the hyperbola's [focal parameter](#conic.focal_parameter), so
-  that the identities below hold for all non-circular conics.
+¹ Negative like the hyperbola's [focal parameter](#conic.focal_parameter), so that
+  the identities below hold for all non-circular conics.
 
 *Identities*:
 - latus_rectum = 2 · [focal_parameter](#conic.focal_parameter) ·
@@ -1523,7 +1513,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L411))
+([source](../src/lib/conic.py#L410))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1531,16 +1521,16 @@ Properties:
 - Returns `[0, 0, 0]ᵀ` for circles and
   [circular conics](#conic_classes.is_circular).
 - Point conics constructed by
-  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-  preserve the focal axis of the original real or imaginary ellipse.
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) preserve the
+  focal axis of the original real or imaginary ellipse.
 - Line pair conics constructed by
-  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
-  have no such property.
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola) have no
+  such property.
 - For crossing lines `l₁` and `l₂`, the focal axis of
   [line_pair_conic](#degenerate_conic.line_pair_conic)(l₁, l₂) and
   [angle_bisector](#line.angle_bisector)(l₁, l₂) coincide.
-- The focal axis of parallel line pairs is their center line; that of
-  double lines is the line itself.
+- The focal axis of parallel line pairs is their center line; that of double lines
+  is the line itself.
 
 <a id="conic.conjugate_axis"></a>
 
@@ -1550,10 +1540,11 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L433))
+([source](../src/lib/conic.py#L432))
 
-Returns the axis of symmetry through the conic's [generalized center point](
-#conic.projective_conic_center), perpendicular to the focal axis.
+Returns the axis of symmetry through the conic's
+[generalized center point](#conic.projective_conic_center), perpendicular to the
+focal axis.
 
 It's the [polar line](#conic.polar_line) of the ideal point representing the
 [focal axis direction](#conic_direction.focal_axis_direction).
@@ -1571,8 +1562,8 @@ Result by conic type:
 | other degenerate conic             | `[0, 0, 0]ᵀ`                     |
 
 ¹ Point conics constructed by
-[shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-preserve the conjugate axis of the original real or imaginary ellipse.<br>
+[shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) preserve the
+conjugate axis of the original real or imaginary ellipse.<br>
 ² [angle_bisector](#line.angle_bisector)(l₁, -l₂) for
 [line_pair_conic](#degenerate_conic.line_pair_conic)(l₁, l₂). The
 [focal axis](#conic.focal_axis) is the other angle bisector.
@@ -1594,8 +1585,8 @@ focus. By
 [Plücker's definition](https://en.wikipedia.org/wiki/Focus_(geometry)#Generalizations),
 the foci are where the tangents through the
 [circular points](#point.CIRCULAR_POINTS) meet, so a circle's center is a double
-focus. A parabola's second focus is its ideal point, as a
-limiting case. Both points have the ideal line as their polar.
+focus. A parabola's second focus is its ideal point, as a limiting case. Both points
+have the ideal line as their polar.
 
 Result by conic type:
 
@@ -1631,8 +1622,8 @@ For central conics, the `n`th directrix belongs to the `n`th focus returned by
 [central_conic_foci](#central_conic.central_conic_foci), so the first directrix
 belongs to the focus in the
 [focal axis direction](#conic_direction.focal_axis_direction) from the center. For
-non-degenerate conics, each directrix is its focus's
-[polar line](#conic.polar_line) up to scale.
+non-degenerate conics, each directrix is its focus's [polar line](#conic.polar_line)
+up to scale.
 
 A parabola's directrices are its [directrix](#parabola.parabola_directrix) and the
 ideal line, the polar of its ideal point. Use
@@ -1654,16 +1645,15 @@ Result by conic type:
 
 For symbolic conics the lines may be unevaluated `MatrixExpr`s, like for
 [split_to_lines](#degenerate_conic.split_to_lines). For central conics,
-[central_conic_directrices](#central_conic.central_conic_directrices) always
-returns explicit matrices.
+[central_conic_directrices](#central_conic.central_conic_directrices) always returns
+explicit matrices.
 
-*Sign*: each directrix's [normal vector](#line.line_normal) points in the
-direction from its focus to the center. Hence an ellipse lies on the
-[positive side](#distance.point_line_distance) of both directrices, each
-hyperbola branch on the negative side of its own directrix, and a parabola on
-the positive side of its directrix, like for
-[parabola_directrix](#parabola.parabola_directrix). The orientation of ideal
-lines and coinciding directrices is unspecified.
+*Sign*: each directrix's [normal vector](#line.line_normal) points in the direction
+from its focus to the center. Hence an ellipse lies on the
+[positive side](#distance.point_line_distance) of both directrices, each hyperbola
+branch on the negative side of its own directrix, and a parabola on the positive
+side of its directrix, like for [parabola_directrix](#parabola.parabola_directrix).
+The orientation of ideal lines and coinciding directrices is unspecified.
 
 *Identities* for all central conics:
 - [point_line_distance](#distance.point_line_distance)(center, directrixᵢ) =
@@ -1673,8 +1663,8 @@ lines and coinciding directrices is unspecified.
 
 *Algorithm*: splits [directrix_pair_conic](#conic.directrix_pair_conic) like
 [split_to_lines](#degenerate_conic.split_to_lines), but chooses the sign of the
-lines' intersection point to put them in the order above, then orients them.
-Like there, the only branches are the pivot selections.
+lines' intersection point to put them in the order above, then orients them. Like
+there, the only branches are the pivot selections.
 
 *Formula*:
 [research/conic_properties/directrix_pair_conic.py](../src/research/conic_properties/directrix_pair_conic.py)
@@ -1689,25 +1679,25 @@ def ideal_points(
 ) -> tuple[PointVector[Complex] | MatrixExpr, PointVector[Complex] | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L576))
+([source](../src/lib/conic.py#L575))
 
 Computes the ideal points on a conic section.
 
 Returns two points. Special cases:
- - For parabolas these are the same point.
- - For ellipses these are the complex conjugates of each other.
- - Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the ideal line.
- - May return unevaluated `MatrixExpr`s for symbolic conics.
+- For parabolas these are the same point.
+- For ellipses these are the complex conjugates of each other.
+- Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the ideal line.
+- May return unevaluated `MatrixExpr`s for symbolic conics.
 
-The computation is based on intersecting the conic with the ideal line, i.e.
-solving the homogeneous quadratic equation `[x, y, 0]·C·[x, y, 0]ᵀ = 0`.
-The sign of `b² - a·c`, a quarter of its discriminant, tells whether the
-points are real or complex, and whether they coincide.
+The computation is based on intersecting the conic with the ideal line, i.e. solving
+the homogeneous quadratic equation `[x, y, 0]·C·[x, y, 0]ᵀ = 0`. The sign of
+`b² - a·c`, a quarter of its discriminant, tells whether the points are real or
+complex, and whether they coincide.
 
 An alternative formula for non-degenerate central conics is
-`[r₁·cos(α) ∓ 𝑖·r₂·sin(α), r₁·sin(α) ± 𝑖·r₂·cos(α), 0]ᵀ`, where `α` is the
-angle between the focal axis and the x-axis, and `r₁` and `r₂` are the conic
-radii. Note that `r₂` is imaginary in case of hyperbolas.
+`[r₁·cos(α) ∓ 𝑖·r₂·sin(α), r₁·sin(α) ± 𝑖·r₂·cos(α), 0]ᵀ`, where `α` is the angle
+between the focal axis and the x-axis, and `r₁` and `r₂` are the conic radii. Note
+that `r₂` is imaginary in case of hyperbolas.
 
 *Research*:
 [research/conic_properties/ideal_points.py](../src/research/conic_properties/ideal_points.py)
@@ -1720,16 +1710,16 @@ radii. Note that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center[F: Real | Complex](conic: Conic[F]) -> PointVector[F]
 ```
 
-([source](../src/lib/conic.py#L606))
+([source](../src/lib/conic.py#L605))
 
 Computes the generalized projective center of a conic.
 
-It's equivalent to [conic_center](#central_conic.conic_center) (returns a
-finite point) for
- - real and imaginary ellipses
- - hyperbolas
- - conics consisting of a single finite (Euclidean) point
- - crossing finite line pairs
+It's equivalent to [conic_center](#central_conic.conic_center) (returns a finite
+point) for
+- real and imaginary ellipses
+- hyperbolas
+- conics consisting of a single finite (Euclidean) point
+- crossing finite line pairs
 
 For parabolas returns the ideal point on it
 ([proof](../src/research/conic_properties/parabola_center.py))
@@ -1746,14 +1736,14 @@ def pole_point[F: Real | Complex](
 ) -> PointVector[F]
 ```
 
-([source](../src/lib/conic.py#L624))
+([source](../src/lib/conic.py#L623))
 
 Computes the pole point of a conic with respect to the given polar line.
 
-If the conic is degenerate, i.e. it factors into `l₁` and `l₂` real or
-complex conjugate lines, the pole is
- - `[0, 0, 0]ᵀ` if `l₁`, `l₂`, and `polar_line` are concurrent;
- - the intersection of `l₁` and `l₂` otherwise.
+If the conic is degenerate, i.e. it factors into `l₁` and `l₂` real or complex
+conjugate lines, the pole is
+- `[0, 0, 0]ᵀ` if `l₁`, `l₂`, and `polar_line` are concurrent;
+- the intersection of `l₁` and `l₂` otherwise.
 
 See [polar_line](#conic.polar_line) for references and example pole/polar
 relationships.
@@ -1768,7 +1758,7 @@ def polar_line[F: Real | Complex](
 ) -> Line[F] | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L646))
+([source](../src/lib/conic.py#L645))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1786,10 +1776,10 @@ Example pole/polar relationships:
 | ideal point on directrix | focal axis                |
 
 References:
- - https://en.wikipedia.org/wiki/Pole_and_polar#Calculating_the_pole_of_a_line
- - Berndt Schwerdtfeger,
-   [Invariants of curves of second order](https://berndt-schwerdtfeger.de/wp-content/uploads/pdf/c2.pdf),
-   §3.5. Tangents and polars.
+- https://en.wikipedia.org/wiki/Pole_and_polar#Calculating_the_pole_of_a_line
+- Berndt Schwerdtfeger,
+  [Invariants of curves of second order](https://berndt-schwerdtfeger.de/wp-content/uploads/pdf/c2.pdf),
+  §3.5. Tangents and polars.
 
 <a id="conic.tangent_pair_conic"></a>
 
@@ -1799,15 +1789,15 @@ References:
 def tangent_pair_conic[F: Real | Complex](conic: Conic[F], point: Point[F]) -> Conic[F]
 ```
 
-([source](../src/lib/conic.py#L675))
+([source](../src/lib/conic.py#L674))
 
-Computes the line pair conic consisting of the two tangent lines of a
-conic through a point.
+Computes the line pair conic consisting of the two tangent lines of a conic
+through a point.
 
 The result is real for real inputs, even if the tangents are complex.
 
-Unlike [tangents_through_point](#conic.tangents_through_point), it doesn't
-split the line pair, so the result is always an explicit matrix.
+Unlike [tangents_through_point](#conic.tangents_through_point), it doesn't split the
+line pair, so the result is always an explicit matrix.
 
 Result by conic type and point position, for real inputs:
 
@@ -1827,10 +1817,10 @@ Result by conic type and point position, for real inputs:
 *Formula*: `skew(p)ᵀ·adj(C)·skew(p)`
 
 *Proof*:
- 1. A line `l` is tangent to `C` iff `lᵀ·adj(C)·l = 0`.
- 2. A point `q` is on a tangent through `p` iff the line through them,
-    `p⨯q = skew(p)·q`, is tangent.
- 3. Substituting 2 into 1: `qᵀ·skew(p)ᵀ·adj(C)·skew(p)·q = 0`.
+1. A line `l` is tangent to `C` iff `lᵀ·adj(C)·l = 0`.
+2. A point `q` is on a tangent through `p` iff the line through them,
+   `p⨯q = skew(p)·q`, is tangent.
+3. Substituting 2 into 1: `qᵀ·skew(p)ᵀ·adj(C)·skew(p)·q = 0`.
 
 <a id="conic.tangents_through_point"></a>
 
@@ -1842,12 +1832,12 @@ def tangents_through_point(
 ) -> tuple[Line[Complex] | MatrixExpr, Line[Complex] | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L711))
+([source](../src/lib/conic.py#L710))
 
 Computes the two tangent lines of a conic through a point.
 
-They touch the conic where the point's [polar line](#conic.polar_line)
-intersects it.
+They touch the conic where the point's [polar line](#conic.polar_line) intersects
+it.
 
 Result by conic type and point position, for real inputs:
 
@@ -1886,12 +1876,11 @@ def is_degenerate(
 
 Tells whether the conic is degenerate.
 
-Degenerate conics consist of a single projective point or a pair of
-projective lines. The zero matrix is also considered degenerate.
+Degenerate conics consist of a single projective point or a pair of projective
+lines. The zero matrix is also considered degenerate.
 
-Takes an optional `simplifier` callback that simplifies the conic matrix
-determinant before it gets compared to zero. Returns `None` if the result
-is undecidable.
+Takes an optional `simplifier` callback that simplifies the conic matrix determinant
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 <a id="conic_classes.is_nondegenerate"></a>
 
@@ -1903,16 +1892,14 @@ def is_nondegenerate(
 ) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L29))
+([source](../src/lib/conic_classes.py#L28))
 
 Tells whether the conic is non-degenerate.
 
-Non-degenerate conics include real or imaginary ellipses, parabolas and
-hyperbolas.
+Non-degenerate conics include real or imaginary ellipses, parabolas and hyperbolas.
 
-Takes an optional `simplifier` callback that simplifies the conic matrix
-determinant before it gets compared to zero. Returns `None` if the result
-is undecidable.
+Takes an optional `simplifier` callback that simplifies the conic matrix determinant
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 <a id="conic_classes.is_central_conic"></a>
 
@@ -1924,15 +1911,15 @@ def is_central_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L46))
+([source](../src/lib/conic_classes.py#L43))
 
 Tells whether a conic has a finite center of symmetry.
 
 The center may have complex coordinates if the conic's coefficients are complex.
 
-Takes an optional `simplifier` callback that simplifies the central
-conicness polynomial before it gets compared to zero. Returns `None` if
-the result is undecidable.
+Takes an optional `simplifier` callback that simplifies the central conicness
+polynomial before it gets compared to zero. Returns `None` if the result is
+undecidable.
 
 <a id="conic_classes.is_finite_conic"></a>
 
@@ -1944,15 +1931,14 @@ def is_finite_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L62))
+([source](../src/lib/conic_classes.py#L59))
 
 Tells whether all points on the conic are finite.
 
 Returns `False` if any coefficient is non-real.
 
-Takes an optional `simplifier` callback that simplifies the finiteness
-polynomial before it gets compared to zero. Returns `None` if the result
-is undecidable.
+Takes an optional `simplifier` callback that simplifies the finiteness polynomial
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 <a id="conic_classes.is_imaginary_ellipse"></a>
 
@@ -1964,19 +1950,18 @@ def is_imaginary_ellipse(
 ) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L80))
+([source](../src/lib/conic_classes.py#L76))
 
 Tells whether the conic is an imaginary ellipse.
 
-Imaginary ellipses have real center and focus points, but imaginary radii
-and eccentricity. In addition, all solutions of their conic equations are
-points with complex coordinates.
+Imaginary ellipses have real center and focus points, but imaginary radii and
+eccentricity. In addition, all solutions of their conic equations are points with
+complex coordinates.
 
 Returns `False` if any coefficient is non-real.
 
-Takes an optional `simplifier` callback that simplifies the polynomials
-whose signs decide the conic type. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the polynomials whose signs
+decide the conic type. Returns `None` if the result is undecidable.
 
 <a id="conic_classes.is_ellipse"></a>
 
@@ -1988,17 +1973,15 @@ def is_ellipse(
 ) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L102))
+([source](../src/lib/conic_classes.py#L97))
 
 Tells whether the conic is an ellipse.
 
-Returns `False` for
-[imaginary ellipses](#conic_classes.is_imaginary_ellipse) and for conics
-with non-real coefficients.
+Returns `False` for [imaginary ellipses](#conic_classes.is_imaginary_ellipse) and
+for conics with non-real coefficients.
 
-Takes an optional `simplifier` callback that simplifies the polynomials
-whose signs decide the conic type. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the polynomials whose signs
+decide the conic type. Returns `None` if the result is undecidable.
 
 <a id="conic_classes.is_circle"></a>
 
@@ -2008,7 +1991,7 @@ undecidable.
 def is_circle(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L127))
+([source](../src/lib/conic_classes.py#L120))
 
 Tells whether the conic is a circle.
 
@@ -2024,13 +2007,12 @@ undecidable.
 def is_complex_circle(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L145))
+([source](../src/lib/conic_classes.py#L138))
 
 Tells whether the conic is a circle with real or complex coefficients.
 
-Such conics are non-degenerate and go through the circular points
-`(1, ±i, 0)`. They include the imaginary circles. Returns `None` if
-undecidable.
+Such conics are non-degenerate and go through the circular points `(1, ±i, 0)`. They
+include the imaginary circles. Returns `None` if undecidable.
 
 <a id="conic_classes.is_parabola"></a>
 
@@ -2040,7 +2022,7 @@ undecidable.
 def is_parabola(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L155))
+([source](../src/lib/conic_classes.py#L147))
 
 Tells whether the conic is a parabola.
 
@@ -2056,7 +2038,7 @@ undecidable.
 def is_complex_parabola(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L165))
+([source](../src/lib/conic_classes.py#L157))
 
 Tells whether the conic is a parabola with real or complex coefficients.
 
@@ -2071,7 +2053,7 @@ undecidable.
 def is_hyperbola(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L174))
+([source](../src/lib/conic_classes.py#L166))
 
 Tells whether the conic is a hyperbola.
 
@@ -2085,7 +2067,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_rectangular_hyperbola(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L188))
+([source](../src/lib/conic_classes.py#L180))
 
 Tells whether the conic is a rectangular hyperbola.
 
@@ -2104,14 +2086,14 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_circular(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L202))
+([source](../src/lib/conic_classes.py#L194))
 
-Tells whether there is a single center point around which the conic is
-invariant under all rotations.
+Tells whether there is a single center point around which the conic is invariant
+under all rotations.
 
-Circles, imaginary circles, zero-radius circles have such circular symmetry.
-Double ideal lines are not considered circular. The center may have complex
-coordinates if the conic's coefficients are complex.
+Circles, imaginary circles, zero-radius circles have such circular symmetry. Double
+ideal lines are not considered circular. The center may have complex coordinates if
+the conic's coefficients are complex.
 
 Returns `None` if undecidable.
 
@@ -2123,14 +2105,14 @@ Returns `None` if undecidable.
 def is_line_pair(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L216))
+([source](../src/lib/conic_classes.py#L208))
 
 Tells whether the conic is the union of two real projective lines.
 
 A conic is a line pair, such as `x² - y² = 0`, iff it
- - is degenerate,
- - is not the zero matrix, and
- - splits to two real lines.
+- is degenerate,
+- is not the zero matrix, and
+- splits to two real lines.
 
 The lines may coincide, be parallel, or include the ideal line.
 
@@ -2144,13 +2126,13 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_double_line(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L245))
+([source](../src/lib/conic_classes.py#L237))
 
 Tells whether the conic consists of two coincident real projective lines.
 
 Returns `False` if any coefficient is non-real, unlike
-[is_complex_double_line](#conic_classes.is_complex_double_line). Returns
-`None` if undecidable.
+[is_complex_double_line](#conic_classes.is_complex_double_line). Returns `None` if
+undecidable.
 
 <a id="conic_classes.is_complex_double_line"></a>
 
@@ -2160,10 +2142,10 @@ Returns `False` if any coefficient is non-real, unlike
 def is_complex_double_line(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L255))
+([source](../src/lib/conic_classes.py#L247))
 
-Tells whether the conic consists of two coincident real or complex
-projective lines.
+Tells whether the conic consists of two coincident real or complex projective
+lines.
 
 Returns `None` if undecidable.
 
@@ -2175,13 +2157,13 @@ Returns `None` if undecidable.
 def is_point_conic(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L273))
+([source](../src/lib/conic_classes.py#L265))
 
 Tells whether the conic consists of a single real projective point.
 
 A conic is a point conic, such as `x² + y² = 0` or `y² + 1 = 0`, iff it
- - is degenerate, and
- - splits to two non-real complex conjugate lines.
+- is degenerate, and
+- splits to two non-real complex conjugate lines.
 
 The point is the lines' only real point, their intersection. It may be
 [finite](#conic_classes.is_finite_point_conic) or
@@ -2197,7 +2179,7 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_finite_point_conic(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L306))
+([source](../src/lib/conic_classes.py#L298))
 
 Tells whether the conic consists of a single finite (Euclidean) point.
 
@@ -2211,14 +2193,14 @@ Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 def is_ideal_point_conic(conic: Conic[Complex]) -> bool | None
 ```
 
-([source](../src/lib/conic_classes.py#L314))
+([source](../src/lib/conic_classes.py#L306))
 
 Tells whether the conic consists of a single ideal point.
 
 A conic is an ideal point conic, such as `y² + 1 = 0`, iff it
- - is degenerate,
- - has coinciding ideal points, and
- - splits to two non-real complex conjugate lines.
+- is degenerate,
+- has coinciding ideal points, and
+- splits to two non-real complex conjugate lines.
 
 Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
 
@@ -2253,15 +2235,14 @@ Constructs a degenerate conic consisting of two lines.
 
 Formula: `C = (l₁ l₂ᵀ + l₂ l₁ᵀ) / 2`
 
-Derivation: a point `p` lies on line `l` iff `pᵀ l = lᵀ p = 0`, so it
-lies on the line pair iff
+Derivation: a point `p` lies on line `l` iff `pᵀ l = lᵀ p = 0`, so it lies on the
+line pair iff
 
     (pᵀ l₁)(l₂ᵀ p) = pᵀ (l₁ l₂ᵀ) p = 0
 
-The matrix `M = l₁ l₂ᵀ` defines this quadratic form but is not symmetric.
-Since `pᵀ M p` is a number, it equals its transpose `pᵀ Mᵀ p`. Averaging
-the two gives the same quadratic form with the symmetric matrix
-`(M + Mᵀ) / 2`.
+The matrix `M = l₁ l₂ᵀ` defines this quadratic form but is not symmetric. Since
+`pᵀ M p` is a number, it equals its transpose `pᵀ Mᵀ p`. Averaging the two gives the
+same quadratic form with the symmetric matrix `(M + Mᵀ) / 2`.
 
 <a id="degenerate_conic.double_line_conic"></a>
 
@@ -2271,7 +2252,7 @@ the two gives the same quadratic form with the symmetric matrix
 def double_line_conic[F: Real | Complex](line: Line[F]) -> Conic[F]
 ```
 
-([source](../src/lib/degenerate_conic.py#L46))
+([source](../src/lib/degenerate_conic.py#L45))
 
 Constructs a degenerate conic consisting of two coincident lines.
 
@@ -2283,30 +2264,28 @@ Constructs a degenerate conic consisting of two coincident lines.
 def point_conic(point: Point) -> Conic
 ```
 
-([source](../src/lib/degenerate_conic.py#L53))
+([source](../src/lib/degenerate_conic.py#L52))
 
 Constructs a conic that degenerates to a single point.
 
-Let the point's homogeneous coordinates be `(x, y, z)` and let
-the variable point on the conic be `v = (X, Y, Z)`. The conic is
-defined by the quadratic form `vᵀ C v = 0`.
+Let the point's homogeneous coordinates be `(x, y, z)` and let the variable point on
+the conic be `v = (X, Y, Z)`. The conic is defined by the quadratic form
+`vᵀ C v = 0`.
 
 For a conic consisting of just the given point, the condition
-`x : y : z = X : Y : Z` must hold. Such conics can be expressed by the
-equation
+`x : y : z = X : Y : Z` must hold. Such conics can be expressed by the equation
 
     λ₁(Y*z - Z*y)² + λ₂(Z*x - X*z)² + λ₃(X*y - Y*x)² = 0
 
-where `λ₁`, `λ₂` and `λ₃` are either all positive or all negative.
-This function returns the corresponding conic matrix for the choice
-`λ₁ = λ₂ = λ₃ = -1`.
+where `λ₁`, `λ₂` and `λ₃` are either all positive or all negative. This function
+returns the corresponding conic matrix for the choice `λ₁ = λ₂ = λ₃ = -1`.
 
-An alternative way to construct the point conic is to take the tangent lines
-through the point to an imaginary ellipse. The choice of the diag(-1, -1, -1)
-imaginary unit circle yields the same conic matrix.
+An alternative way to construct the point conic is to take the tangent lines through
+the point to an imaginary ellipse. The choice of the diag(-1, -1, -1) imaginary unit
+circle yields the same conic matrix.
 
-Hint: Use [extract_point](#degenerate_conic.extract_point) to recover the
-point from the resulting conic.
+Hint: Use [extract_point](#degenerate_conic.extract_point) to recover the point from
+the resulting conic.
 
 <a id="degenerate_conic.split_to_lines"></a>
 
@@ -2318,37 +2297,34 @@ def split_to_lines(
 ) -> tuple[Line[Complex] | PivotColumn, Line[Complex] | TransposedPivotRow]
 ```
 
-([source](../src/lib/degenerate_conic.py#L81))
+([source](../src/lib/degenerate_conic.py#L78))
 
 Splits a degenerate conic into two lines.
 
 Special cases:
- - For non-degenerate conics the result is unspecified.
- - For point conics the lines are complex conjugates.
- - Returns two `[0, 0, 0]ᵀ` vectors for the zero matrix.
- - For symbolic conics the lines may be unevaluated `MatrixExpr`s, or
-   explicit matrices with unevaluated elements such as
-   `OuterProductRoot(...)[0, 0]`. Substitutions evaluate them once the
-   result becomes decidable.
+- For non-degenerate conics the result is unspecified.
+- For point conics the lines are complex conjugates.
+- Returns two `[0, 0, 0]ᵀ` vectors for the zero matrix.
+- For symbolic conics the lines may be unevaluated `MatrixExpr`s, or explicit
+  matrices with unevaluated elements such as `OuterProductRoot(...)[0, 0]`.
+  Substitutions evaluate them once the result becomes decidable.
 
-*Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry,
-section 11.1
+*Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry, section
+11.1
 
 The conic is `C = l₁·l₂ᵀ + l₂·l₁ᵀ` for some lines `l₁` and `l₂` (see
-[line_pair_conic](#degenerate_conic.line_pair_conic)). Let `q = l₁⨯l₂`
-be their intersection point.
+[line_pair_conic](#degenerate_conic.line_pair_conic)). Let `q = l₁⨯l₂` be their
+intersection point.
 
- 1. `C - skew(q) = 2·l₁·l₂ᵀ` and `C + skew(q) = 2·l₂·l₁ᵀ`, because
-    `skew(l₁⨯l₂) = l₂·l₁ᵀ - l₁·l₂ᵀ` (see [skew_matrix](#matrix.skew_matrix)).
- 2. `adj(C) = -q·qᵀ`
-    ([proof](../src/research/matrices/line_pair_adjugate.py)), so
-    [outer_product_root](#matrix.outer_product_root) recovers `q` from
-    `C` up to sign. The sign only swaps the lines. For point conics `q`
-    is imaginary; for double lines it's zero.
- 3. `l₁·l₂ᵀ` has rank 1: its columns are multiples of `l₁` and its rows
-    are multiples of `l₂`.
-    [pivot_column_and_row](#matrix.pivot_column_and_row) takes the column
-    and the row of a non-zero element.
+1. `C - skew(q) = 2·l₁·l₂ᵀ` and `C + skew(q) = 2·l₂·l₁ᵀ`, because
+   `skew(l₁⨯l₂) = l₂·l₁ᵀ - l₁·l₂ᵀ` (see [skew_matrix](#matrix.skew_matrix)).
+2. `adj(C) = -q·qᵀ` ([proof](../src/research/matrices/line_pair_adjugate.py)), so
+   [outer_product_root](#matrix.outer_product_root) recovers `q` from `C` up to
+   sign. The sign only swaps the lines. For point conics `q` is imaginary; for
+   double lines it's zero.
+3. `l₁·l₂ᵀ` has rank 1: its columns are multiples of `l₁` and its rows are multiples
+   of `l₂`. [pivot_column_and_row](#matrix.pivot_column_and_row) takes the column
+   and the row of a non-zero element.
 
 <a id="degenerate_conic.extract_point"></a>
 
@@ -2360,30 +2336,29 @@ def extract_point[F: Real | Complex](
 ) -> PointVector[F] | PivotColumn
 ```
 
-([source](../src/lib/degenerate_conic.py#L119))
+([source](../src/lib/degenerate_conic.py#L113))
 
-Extracts the point from a point conic or the intersection of the
-lines from a line pair conic.
+Extracts the point from a point conic or the intersection of the lines from a
+line pair conic.
 
-This point is the conic's *singular point*: the point `p` for which
-`C·p = 0`, i.e. whose [polar line](#conic.polar_line) is undefined.
-Non-degenerate conics have no singular points, while every point of a
-double line is singular.
+This point is the conic's *singular point*: the point `p` for which `C·p = 0`, i.e.
+whose [polar line](#conic.polar_line) is undefined. Non-degenerate conics have no
+singular points, while every point of a double line is singular.
 
 Special cases:
- - Returns `[0, 0, 0]ᵀ` for double line pairs.
- - Returns an unspecified 3D column vector if the conic is not degenerate.
- - May return an unevaluated `MatrixExpr` for symbolic conics.
+- Returns `[0, 0, 0]ᵀ` for double line pairs.
+- Returns an unspecified 3D column vector if the conic is not degenerate.
+- May return an unevaluated `MatrixExpr` for symbolic conics.
 
 *Algorithm*:
 
-Let the rows of the conic matrix be `r₁`, `r₂` and `r₃`. The point `p` is
-on the conic iff `pᵀ C p = 0`, i.e. `p·(r₁·p, r₂·p, r₃·p) = 0`.
+Let the rows of the conic matrix be `r₁`, `r₂` and `r₃`. The point `p` is on the
+conic iff `pᵀ C p = 0`, i.e. `p·(r₁·p, r₂·p, r₃·p) = 0`.
 
 `p = r₁⨯r₂` is a solution, because `r₁·(r₁⨯r₂) = 0`, `r₂·(r₁⨯r₂) = 0` and
-`r₃·(r₁⨯r₂) = det C = 0`. So are `p = r₂⨯r₃` and `p = r₃⨯r₁`. When the
-conic matrix is a rank 2 matrix (point conic or non-coincident line pair),
-at least one of these is a non-zero vector.
+`r₃·(r₁⨯r₂) = det C = 0`. So are `p = r₂⨯r₃` and `p = r₃⨯r₁`. When the conic matrix
+is a rank 2 matrix (point conic or non-coincident line pair), at least one of these
+is a non-zero vector.
 
 Since `C` is symmetric, these cross products are the columns of `adj(C)`.
 
@@ -2414,15 +2389,15 @@ passes.
 1. If `det(C) ≠ 0`, the factor `sign(det(C))` makes `det(N)` positive.
 2. If the upper left 2×2 block `[[a, b], [b, c]]` is semidefinite and nonzero
    (`b² ≤ a·c` and `a+c ≠ 0`), the factor `-sign(a+c)` makes it negative
-   semidefinite in `N`. If `C` is semidefinite, `N` becomes negative
-   semidefinite too.
+   semidefinite in `N`. If `C` is semidefinite, `N` becomes negative semidefinite
+   too.
 3. If `C` is semidefinite and nonzero, the factor `-sign(f)` where `f = C[2, 2]`
    makes `N` negative semidefinite. After rule 2, this only applies when `f` is the
    only nonzero element of `C`.
 4. Otherwise, the factor is 1.
 
-The table lists the definiteness of `N` and of its upper left 2×2 block.
-Circles count as ellipses.
+The table lists the definiteness of `N` and of its upper left 2×2 block. Circles
+count as ellipses.
 
 | conic               | N             | N[:2, :2]       | factor                   |
 |---------------------|---------------|-----------------|--------------------------|
@@ -2506,15 +2481,15 @@ Returns -1 for conics with `b² > a·c`, 1 otherwise.
 | hyperbola, crossing line pair | -1    |
 | other conic                   | 1     |
 
-Multiplying a property by it makes the property directed for hyperbolas,
-while keeping it positive for parabolas. `sign(a·c - b²)` would do the former,
-but it is 0 for parabolas.
+Multiplying a property by it makes the property directed for hyperbolas, while
+keeping it positive for parabolas. `sign(a·c - b²)` would do the former, but it is 0
+for parabolas.
 
 Directed properties let ellipses and hyperbolas share their identities. E.g.
 [focal parameter](#conic.focal_parameter) =
 [secondary radius](#central_conic.secondary_radius)² /
-[linear eccentricity](#central_conic.linear_eccentricity) holds for both, while
-an unsigned focal parameter would need a minus sign for hyperbolas.
+[linear eccentricity](#central_conic.linear_eccentricity) holds for both, while an
+unsigned focal parameter would need a minus sign for hyperbolas.
 
 <a id="conic_direction.focal_axis_direction"></a>
 
@@ -2531,24 +2506,21 @@ Returns the ideal point representing the direction of a conic's focal axis.
 The focal axis is also known as the transverse axis.
 
 Properties:
-- The focal axis is treated as an undirected line; its angle to the
-  horizontal lies in the (-π/2, π/2] interval. For the full direction of a
-  parabola, use [parabola_direction](#parabola.parabola_direction) instead.
+- The focal axis is treated as an undirected line; its angle to the horizontal lies
+  in the (-π/2, π/2] interval. For the full direction of a parabola, use
+  [parabola_direction](#parabola.parabola_direction) instead.
 - Returns `[0, 0, 0]ᵀ` for circles and
-  [circular conics](#conic_classes.is_circular), including zero-radius
-  circles.
+  [circular conics](#conic_classes.is_circular), including zero-radius circles.
 - Point conics constructed by
-  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-  preserve the axis direction of the original real or imaginary ellipse.
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) preserve the
+  axis direction of the original real or imaginary ellipse.
 - Line pair conics constructed by
-  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
-  have no such property.
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola) have no
+  such property.
 - For crossing lines `l₁` and `l₂`, the focal axis of
   [line_pair_conic](#degenerate_conic.line_pair_conic)(l₁, l₂) and
-  [angle_bisector](#line.angle_bisector)(l₁, l₂) point in the same
-  direction.
-- The focal axis of parallel line pairs and double lines is parallel to
-  the lines.
+  [angle_bisector](#line.angle_bisector)(l₁, l₂) point in the same direction.
+- The focal axis of parallel line pairs and double lines is parallel to the lines.
 
 *Identities*:
 - x² : y² : x·y<br>
@@ -2575,24 +2547,23 @@ Properties:
 def conjugate_axis_direction(conic: Conic) -> PointVector
 ```
 
-([source](../src/lib/conic_direction.py#L245))
+([source](../src/lib/conic_direction.py#L242))
 
 Returns the ideal point representing the direction of a conic's conjugate axis.
 
 It's equivalent to the ideal point on the directrix.
 
 Properties:
-- The conjugate axis is treated as an undirected line; its angle to the
-  horizontal lies in the (0, π] interval.
+- The conjugate axis is treated as an undirected line; its angle to the horizontal
+  lies in the (0, π] interval.
 - Returns `[0, 0, 0]ᵀ` for circles and
-  [circular conics](#conic_classes.is_circular), including zero-radius
-  circles.
+  [circular conics](#conic_classes.is_circular), including zero-radius circles.
 - Point conics constructed by
-  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-  preserve the axis direction of the original real or imaginary ellipse.
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) preserve the
+  axis direction of the original real or imaginary ellipse.
 - Line pair conics constructed by
-  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
-  have no such property.
+  [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola) have no
+  such property.
 
 *Identities*:
 - x² : y² : x·y<br>
@@ -2613,12 +2584,12 @@ Properties:
 def focal_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L280))
+([source](../src/lib/conic_direction.py#L276))
 
 Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
 
-The [focal axis direction](#conic_direction.focal_axis_direction) is a
-corresponding eigenvector. The other eigenvalue is the
+The [focal axis direction](#conic_direction.focal_axis_direction) is a corresponding
+eigenvector. The other eigenvalue is the
 [conjugate eigenvalue](#conic_direction.conjugate_eigenvalue).
 
 Return value by conic type:
@@ -2655,7 +2626,7 @@ Return value by conic type:
 def conjugate_eigenvalue(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic_direction.py#L318))
+([source](../src/lib/conic_direction.py#L314))
 
 Computes the conjugate axis eigenvalue of a conic's upper left 2×2 block.
 
@@ -2727,11 +2698,11 @@ def conic_from_center_and_points(
 Computes the conic section with the given center and perimeter points.
 
 May return
- - an ellipse;
- - a hyperbola;
- - a parallel line pair;
- - zero matrix if the solution is ambiguous, which happens when some of the
-   (`center`, `pᵢ`, `pⱼ`) triples are collinear.
+- an ellipse;
+- a hyperbola;
+- a parallel line pair;
+- zero matrix if the solution is ambiguous, which happens when some of the
+  (`center`, `pᵢ`, `pⱼ`) triples are collinear.
 
 *Formula*:
 [research/construction/steiner_ellipse.py](../src/research/construction/steiner_ellipse.py)
@@ -2767,15 +2738,15 @@ def primary_radius(conic: Conic) -> Expr
 Computes the center-vertex distance of a conic.
 
 This corresponds to the semi-major axis length of real ellipses. In case of
-[imaginary ellipses](#conic_classes.is_imaginary_ellipse) however the
-focal axis is the shorter one in terms of absolute value.
+[imaginary ellipses](#conic_classes.is_imaginary_ellipse) however the focal axis is
+the shorter one in terms of absolute value.
 
 The returned value is:
- - a positive number for ellipses and hyperbolas;
- - infinity for parabolas;
- - an imaginary number for imaginary ellipses;
- - `nan` for ideal point conics;
- - 0 for the other degenerate conics.
+- a positive number for ellipses and hyperbolas;
+- infinity for parabolas;
+- an imaginary number for imaginary ellipses;
+- `nan` for ideal point conics;
+- 0 for the other degenerate conics.
 
 *Identities*:
 - primary_radius = √([linear_eccentricity](#central_conic.linear_eccentricity)² +
@@ -2810,17 +2781,17 @@ def secondary_radius(conic: Conic) -> Expr
 
 Computes the semi-conjugate axis length of a conic.
 
-This corresponds to the semi-minor axis length of real ellipses. In case of
-of imaginary ellipses however the conjugate axis is the longer one in terms
-absolute value. Hyperbolas intersect their conjugate axis at complex points,
-therefore the secondary radius will be a complex number.
+This corresponds to the semi-minor axis length of real ellipses. In case of of
+imaginary ellipses however the conjugate axis is the longer one in terms absolute
+value. Hyperbolas intersect their conjugate axis at complex points, therefore the
+secondary radius will be a complex number.
 
 The returned value is:
- - a positive number for ellipses;
- - infinity for parabolas;
- - an imaginary number for hyperbolas and imaginary ellipses;
- - `nan` for ideal point conics;
- - 0 for the other degenerate conics.
+- a positive number for ellipses;
+- infinity for parabolas;
+- an imaginary number for hyperbolas and imaginary ellipses;
+- `nan` for ideal point conics;
+- 0 for the other degenerate conics.
 
 *Identities*:
 - secondary_radius = √([primary_radius](#central_conic.primary_radius)² -
@@ -2848,11 +2819,11 @@ def radius_in_direction(
 
 Computes the length of the conic radius in the given direction.
 
-The radius is the line segment connecting the conic's center and a point on
-it. Its direction can be specified either as
- - a 2D direction vector: `direction=(dx, dy)`;
- - an ideal point on the radius line: `direction=(dx, dy, 0)`;
- - an angle to the horizontal in radians: `angle=pi / 2`.
+The radius is the line segment connecting the conic's center and a point on it. Its
+direction can be specified either as
+- a 2D direction vector: `direction=(dx, dy)`;
+- an ideal point on the radius line: `direction=(dx, dy, 0)`;
+- an angle to the horizontal in radians: `angle=pi / 2`.
 
 *Formula*:
 [research/conic_properties/conic_radius_in_direction.py](../src/research/conic_properties/conic_radius_in_direction.py)
@@ -2869,8 +2840,7 @@ def linear_eccentricity(conic: Conic) -> Expr
 
 Computes the linear eccentricity of a conic section.
 
-The linear eccentricity is the distance between the center and a focus
-point.
+The linear eccentricity is the distance between the center and a focus point.
 
 Return value by conic type:
 
@@ -2912,7 +2882,7 @@ Return value by conic type:
 def center_directrix_distance(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/central_conic.py#L263))
+([source](../src/lib/central_conic.py#L262))
 
 Computes the signed distance from a conic's center to a directrix.
 
@@ -2955,7 +2925,7 @@ corresponding focus.
 def center_to_focus_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L307))
+([source](../src/lib/central_conic.py#L306))
 
 Returns the 2D vector from a conic's center to one of its foci.
 
@@ -2965,15 +2935,15 @@ Result by conic type:
 
 - Ellipses and hyperbolas: a real vector pointing in the
   [focal axis direction](#conic_direction.focal_axis_direction), like
-  [center_to_vertex_vector](#central_conic.center_to_vertex_vector).
-  Circles yield `[0, 0]ᵀ`.
-- [Imaginary ellipses](#conic_classes.is_imaginary_ellipse): a real vector,
-  since their center and foci are real. It points in the focal axis direction,
-  parallel to the [primary radius](#central_conic.primary_radius), which for
-  imaginary ellipses is the semi-axis with the smaller absolute value.
-  Imaginary circles yield `[0, 0]ᵀ`.
-- Degenerate [central conics](#conic_classes.is_central_conic), i.e.
-  finite point conics and line pairs crossing at a finite point: `[0, 0]ᵀ`.
+  [center_to_vertex_vector](#central_conic.center_to_vertex_vector). Circles yield
+  `[0, 0]ᵀ`.
+- [Imaginary ellipses](#conic_classes.is_imaginary_ellipse): a real vector, since
+  their center and foci are real. It points in the focal axis direction, parallel to
+  the [primary radius](#central_conic.primary_radius), which for imaginary ellipses
+  is the semi-axis with the smaller absolute value. Imaginary circles yield
+  `[0, 0]ᵀ`.
+- Degenerate [central conics](#conic_classes.is_central_conic), i.e. finite point
+  conics and line pairs crossing at a finite point: `[0, 0]ᵀ`.
 - Conics without a finite center: the vector has infinite or `nan` elements.
 
 <a id="central_conic.central_conic_foci"></a>
@@ -2984,12 +2954,12 @@ Result by conic type:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L335))
+([source](../src/lib/central_conic.py#L334))
 
 Computes the focus points of a central conic.
 
-Returns a pair of 2D vectors. For ellipses and hyperbolas, the `i`th focus lies
-on the same side of the center as the `i`th vertex returned by
+Returns a pair of 2D vectors. For ellipses and hyperbolas, the `i`th focus lies on
+the same side of the center as the `i`th vertex returned by
 [central_conic_vertices](#central_conic.central_conic_vertices).
 
 <a id="central_conic.central_conic_directrices"></a>
@@ -3000,13 +2970,13 @@ on the same side of the center as the `i`th vertex returned by
 def central_conic_directrices(conic: Conic) -> tuple[Line, Line]
 ```
 
-([source](../src/lib/central_conic.py#L347))
+([source](../src/lib/central_conic.py#L346))
 
 Computes the directrices of a central conic.
 
 The `i`th directrix belongs to the `i`th focus returned by
-[central_conic_foci](#central_conic.central_conic_foci). For non-degenerate
-conics, it's the focus's [polar line](#conic.polar_line) up to scale.
+[central_conic_foci](#central_conic.central_conic_foci). For non-degenerate conics,
+it's the focus's [polar line](#conic.polar_line) up to scale.
 
 This function is only meaningful for central conics. For parabolas, use
 [parabola_directrix](#parabola.parabola_directrix) instead, or
@@ -3023,8 +2993,8 @@ Result by conic type:
 | other finite point conic, crossing lines             | 2x conjugate axis  |
 | [non-central conic](#conic_classes.is_central_conic) | 2x `[0, 0, 0]ᵀ`    |
 
-*Sign*: each directrix's [normal vector](#line.line_normal) points in the
-direction from its focus to the center. Hence an ellipse lies on the
+*Sign*: each directrix's [normal vector](#line.line_normal) points in the direction
+from its focus to the center. Hence an ellipse lies on the
 [positive side](#distance.point_line_distance) of both directrices, and each
 hyperbola branch on the negative side of its own directrix. The orientation of
 coinciding directrices is unspecified.
@@ -3046,7 +3016,7 @@ coinciding directrices is unspecified.
 def center_to_vertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L405))
+([source](../src/lib/central_conic.py#L404))
 
 Vector from the center of a conic to one of its vertices.
 
@@ -3076,7 +3046,7 @@ Result by conic type:
 def central_conic_vertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L430))
+([source](../src/lib/central_conic.py#L429))
 
 Computes the vertices of a central conic.
 
@@ -3104,7 +3074,7 @@ Result by conic type:
 def center_to_covertex_vector(conic: Conic) -> Matrix
 ```
 
-([source](../src/lib/central_conic.py#L454))
+([source](../src/lib/central_conic.py#L453))
 
 Vector from the center of a conic to one of its covertices.
 
@@ -3134,12 +3104,12 @@ Result by conic type:
 def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]
 ```
 
-([source](../src/lib/central_conic.py#L479))
+([source](../src/lib/central_conic.py#L478))
 
 Computes the covertices of a central conic.
 
-The covertices are the endpoints of the minor axis of an ellipse. For
-hyperbolas, they are complex points.
+The covertices are the endpoints of the minor axis of an ellipse. For hyperbolas,
+they are complex points.
 
 Returns a pair of 2D column vectors.
 
@@ -3165,16 +3135,16 @@ Result by conic type:
 def shrink_conic_to_zero(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/central_conic.py#L506))
+([source](../src/lib/central_conic.py#L505))
 
 Scales a conic section from its center with a factor of zero.
 
-Turns hyperbolas to line pair conics consisting of their asymptotes, and
-ellipses to point conics.
+Turns hyperbolas to line pair conics consisting of their asymptotes, and ellipses to
+point conics.
 
 This transformation is only meaningful for
-[central conics](#conic_classes.is_central_conic): for other
-conic types the result matrix will have infinite or `nan` elements.
+[central conics](#conic_classes.is_central_conic): for other conic types the result
+matrix will have infinite or `nan` elements.
 
 *Formula*:
 [research/transformation/scale_conic_from_center.py](../src/research/transformation/scale_conic_from_center.py)
@@ -3199,12 +3169,12 @@ Creates a circle from its center and either its radius or a point on it.
 
 Exactly one of `r` and `point` must be specified.
 
-The conic's value at the center is non-negative (`r²` for a finite
-radius `r`), so the sign of the matrix is the same for both constructions.
+The conic's value at the center is non-negative (`r²` for a finite radius `r`), so
+the sign of the matrix is the same for both constructions.
 
-If `center` is an ideal point, the result is a matrix with `nan` and/or
-`zoo` entries. If `point` is an ideal point and the center is finite, the
-result is the double ideal line.
+If `center` is an ideal point, the result is a matrix with `nan` and/or `zoo`
+entries. If `point` is an ideal point and the center is finite, the result is the
+double ideal line.
 
 *Formula*:
 [research/construction/circle.py](../src/research/construction/circle.py)
@@ -3243,22 +3213,21 @@ def director_circle(conic: Conic) -> Conic
 
 Computes the director circle of a conic.
 
-It's also called orthoptic circle or Fermat–Apollonius circle. It's the
-locus of points from which the two tangents of the conic are
-perpendicular.
+It's also called orthoptic circle or Fermat–Apollonius circle. It's the locus of
+points from which the two tangents of the conic are perpendicular.
 
 Return value by conic type:
 
 - *Ellipses*: a real circle.
-- *Hyperbolas*: a real circle, zero-radius circle or imaginary circle for
-  acute, rectangular and obtuse hyperbolas, respectively.
+- *Hyperbolas*: a real circle, zero-radius circle or imaginary circle for acute,
+  rectangular and obtuse hyperbolas, respectively.
 - *Imaginary ellipses*: an imaginary circle.
-- *Parabolas*: the line pair of the
-  [directrix](#parabola.parabola_directrix) and the ideal line.
-- *Finite point conics and line pairs crossing at a finite point*: a
-  zero-radius circle at that point.
-- *Ideal point conics and line pairs crossing at an ideal point*: the
-  double ideal line.
+- *Parabolas*: the line pair of the [directrix](#parabola.parabola_directrix) and
+  the ideal line.
+- *Finite point conics and line pairs crossing at a finite point*: a zero-radius
+  circle at that point.
+- *Ideal point conics and line pairs crossing at an ideal point*: the double ideal
+  line.
 - *Double lines and the zero matrix*: the zero matrix.
 
 *Definition*: <https://en.wikipedia.org/wiki/Director_circle><br>
@@ -3298,11 +3267,11 @@ def ellipse[F: Real | Complex](
 
 ([source](../src/lib/ellipse.py#L14))
 
-Constructs an ellipse from its center, radii, and either the
-direction vector of the first radius or its angle to horizontal.
+Constructs an ellipse from its center, radii, and either the direction vector of
+the first radius or its angle to horizontal.
 
-If neither `r1_angle` nor `r1_direction` is given, `r1` is horizontal.
-The signs of the radii don't matter.
+If neither `r1_angle` nor `r1_direction` is given, `r1` is horizontal. The signs of
+the radii don't matter.
 
 Result by the radii:
 
@@ -3316,8 +3285,8 @@ Result by the radii:
 | 0         | ≠ 0       | double line through the center along `r2` |
 | 0         | 0         | zero matrix                               |
 
-`r1_direction` doesn't have to be a unit vector. If it's the zero vector,
-the result is the zero matrix.
+`r1_direction` doesn't have to be a unit vector. If it's the zero vector, the result
+is the zero matrix.
 
 *Formula*:
 [research/construction/ellipse_from_params.py](../src/research/construction/ellipse_from_params.py)
@@ -3345,8 +3314,8 @@ Result by the points' positions:
 | distinct   | between the foci, inclusive | double line through the foci |
 | distinct   | elsewhere                   | ellipse                      |
 
-The points must be finite. If any of them is ideal, the result contains
-`nan` elements.
+The points must be finite. If any of them is ideal, the result contains `nan`
+elements.
 
 *Formula*:
 [research/construction/ellipse_from_foci_and_point.py](../src/research/construction/ellipse_from_foci_and_point.py)
@@ -3402,10 +3371,9 @@ Return values for other conics:
   - non-circular finite point conics: imaginary angle
   - ideal point conics: 0
 - *line pairs*
-   - crossing lines: positive angle; α or π/2-α depending on the lines'
-     directions
-   - parallel lines, double lines: 0
-   - conics containing the ideal line: `nan`
+  - crossing lines: positive angle; α or π/2-α depending on the lines' directions
+  - parallel lines, double lines: 0
+  - conics containing the ideal line: `nan`
 
 *Identities*:
 - asymptote_focal_axis_angle = acos(1 / [eccentricity](#conic.eccentricity))
@@ -3421,16 +3389,15 @@ Return values for other conics:
 def asymptote_conic(hyperbola: Conic) -> Conic
 ```
 
-([source](../src/lib/hyperbola.py#L63))
+([source](../src/lib/hyperbola.py#L62))
 
 Computes the line pair conic representing the hyperbola's asymptotes.
 
-Turns ellipses into point conics at their center, preserving the axis
-directions. The function is equivalent to
+Turns ellipses into point conics at their center, preserving the axis directions.
+The function is equivalent to
 [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero).
 
-For non-degenerate hyperbolas, the asymptotes are the tangents through
-the center:
+For non-degenerate hyperbolas, the asymptotes are the tangents through the center:
 [tangent_pair_conic](#conic.tangent_pair_conic)`(hyperbola, center)`.
 
 *Research*:
@@ -3454,11 +3421,11 @@ def parabolas_through_points(
 
 Computes the two parabolas that go through four points.
 
-Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent)
-with the ideal line as the tangent, but simpler to evaluate.
+Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent) with
+the ideal line as the tangent, but simpler to evaluate.
 
-Result for real, distinct points. The quadrilaterals are the ones the points
-are vertices of, in any order. The sign is that of
+Result for real, distinct points. The quadrilaterals are the ones the points are
+vertices of, in any order. The sign is that of
 `z₁z₂z₃z₄·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where `zᵢ` is the last
 coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
 
@@ -3477,8 +3444,8 @@ coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
 | 0    | four collinear                          | zero matrices                   |
 
 ¹ See [is_complex_parabola](#conic_classes.is_complex_parabola).<br>
-² The line through the three collinear points and its parallel through the
-fourth point.<br>
+² The line through the three collinear points and its parallel through the fourth
+point.<br>
 ³ The line through the finite points and the ideal line.<br>
 ⁴ Depending on the order of the points, one of them may be a zero matrix.
 
@@ -3582,11 +3549,10 @@ def parabola_direction(parabola: Conic) -> PointVector
 Computes the direction of a parabola modulo 2π.
 
 Unlike [focal_axis_direction](#conic_direction.focal_axis_direction), which
-determines the direction only modulo π, this function resolves the full
-orientation.
+determines the direction only modulo π, this function resolves the full orientation.
 
-Returns the ideal point representing the parabola’s direction. This point
-coincides with both the ideal point lying on the parabola and its
+Returns the ideal point representing the parabola’s direction. This point coincides
+with both the ideal point lying on the parabola and its
 [projective_conic_center](#conic.projective_conic_center).
 
 <a id="parabola.parabola_axis"></a>
@@ -3597,7 +3563,7 @@ coincides with both the ideal point lying on the parabola and its
 def parabola_axis(parabola: Conic) -> Line
 ```
 
-([source](../src/lib/parabola.py#L183))
+([source](../src/lib/parabola.py#L182))
 
 Computes a parabola's focal axis line.
 
@@ -3625,7 +3591,7 @@ Result by conic type:
 def parabola_focal_parameter(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L208))
+([source](../src/lib/parabola.py#L207))
 
 Computes the parabola's focus-directrix distance.
 
@@ -3644,18 +3610,18 @@ Computes the parabola's focus-directrix distance.
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L222))
+([source](../src/lib/parabola.py#L221))
 
-Computes the parabola's focal length, i.e. the distance between its focus
-and vertex. Also known as the periapsis distance.
+Computes the parabola's focal length, i.e. the distance between its focus and
+vertex. Also known as the periapsis distance.
 
 *Identities*:
 - parabola_focal_length =
   [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2
 
-*Proof*: like every point of the parabola, the vertex is equidistant from
-the focus and the directrix. It also lies on the focal axis between them,
-hence it bisects the focus-directrix segment.
+*Proof*: like every point of the parabola, the vertex is equidistant from the focus
+and the directrix. It also lies on the focal axis between them, hence it bisects the
+focus-directrix segment.
 
 <a id="polar_conic"></a>
 
@@ -3663,9 +3629,9 @@ hence it bisects the focus-directrix segment.
 
 Utilities for conic sections in polar parametric form.
 
-Polar conic sections are represented as parametric curves with angle θ, where
-each point is the image of a point on the unit circle (`x² + y² = 1`) under a
-projective transformation:
+Polar conic sections are represented as parametric curves with angle θ, where each point
+is the image of a point on the unit circle (`x² + y² = 1`) under a projective
+transformation:
 
 ```
        ⎡a  b  c⎤   ⎡cos θ⎤
@@ -3731,8 +3697,8 @@ def point_at_angle(polar_conic: PolarConic, theta: Real) -> PointVector
 
 ([source](../src/lib/polar_conic.py#L62))
 
-Computes the coordinates of the projective point on a polar conic
-corresponding to a certain angle.
+Computes the coordinates of the projective point on a polar conic corresponding
+to a certain angle.
 
 <a id="polar_conic.angle_at_point"></a>
 
@@ -3812,12 +3778,12 @@ def ellipse_to_polar_matrix(
 Converts an ellipse to a polar conic matrix representation.
 
 The resulting polar form has the following properties:
- - The vertices and covertices are separated by an angular distance of π/2.
- - The secants between α and α+π go through the ellipse center.
- - The homogeneous z-coordinates of all points on the curve are equal to 1.
- - The curve goes counterclockwise. To reverse its direction, negate the
-   middle column of the matrix.
- - The point corresponding to angle 0 is determined by the `start` parameter.
+- The vertices and covertices are separated by an angular distance of π/2.
+- The secants between α and α+π go through the ellipse center.
+- The homogeneous z-coordinates of all points on the curve are equal to 1.
+- The curve goes counterclockwise. To reverse its direction, negate the middle
+  column of the matrix.
+- The point corresponding to angle 0 is determined by the `start` parameter.
 
 *Formula*:
 [research/construction/polar_ellipse.py](../src/research/construction/polar_ellipse.py)
@@ -3837,9 +3803,9 @@ def hyperbola_to_polar_matrix(
 Converts a hyperbola to a polar conic matrix representation.
 
 The resulting polar form has the following properties:
- - The vertices and ideal points are separated by an angular distance of π/2.
- - The secants between α and α+π go through the center point.
- - The point corresponding to angle 0 is determined by the `start` parameter.
+- The vertices and ideal points are separated by an angular distance of π/2.
+- The secants between α and α+π go through the center point.
+- The point corresponding to angle 0 is determined by the `start` parameter.
 
 *Formula*:
 [research/construction/polar_hyperbola.py](../src/research/construction/polar_hyperbola.py)
@@ -3878,12 +3844,12 @@ def point_point_distance(point1: Point, point2: Point) -> Expr
 
 Computes the distance between two points.
 
-The result doesn't depend on the points' homogeneous scaling. For complex
-points it's the principal square root of the squared distance.
+The result doesn't depend on the points' homogeneous scaling. For complex points
+it's the principal square root of the squared distance.
 
 Special cases:
- - the distance between finite and ideal points is infinity
- - the distance between two ideal points is `nan`
+- the distance between finite and ideal points is infinity
+- the distance between two ideal points is `nan`
 
 <a id="distance.point_line_distance"></a>
 
@@ -3897,13 +3863,12 @@ def point_line_distance(point: FinitePoint, line: Line | MatrixExpr) -> Expr
 
 Computes the signed distance between a point and a projective line.
 
-*Sign*: positive on the side the line's [normal vector](#line.line_normal)
-points to, negative on the other side. Negating the line flips the sign.
+*Sign*: positive on the side the line's [normal vector](#line.line_normal) points
+to, negative on the other side. Negating the line flips the sign.
 
 Special cases:
- - the distance between finite points and the ideal line is `zoo` (unsigned
-   infinity)
- - the distance between ideal points and any line is `nan`
+- the distance between finite points and the ideal line is `zoo` (unsigned infinity)
+- the distance between ideal points and any line is `nan`
 
 <a id="distance.parallel_line_distance"></a>
 
@@ -3913,19 +3878,19 @@ Special cases:
 def parallel_line_distance(line1: Line, line2: Line) -> Expr
 ```
 
-([source](../src/lib/distance.py#L50))
+([source](../src/lib/distance.py#L49))
 
 Computes the signed distance between two parallel lines.
 
-The return value is positive if the two lines have the same direction,
-negative otherwise.
+The return value is positive if the two lines have the same direction, negative
+otherwise.
 
 Special cases:
 - Returns infinity if one of the lines is the ideal line.
 - Returns `nan` if both lines are ideal lines.
 - Raises a `ValueError` if the lines are provably not parallel.
-- Returns an unspecified value if the lines cross at a finite point, but
-  Sympy cannot prove this fact.
+- Returns an unspecified value if the lines cross at a finite point, but Sympy
+  cannot prove this fact.
 
 <a id="incidence"></a>
 
@@ -3948,9 +3913,8 @@ def line_contains_point(
 
 Tells whether `point` is on `line`.
 
-Takes an optional `simplifier` callback that simplifies the incidence
-polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the incidence polynomial
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 <a id="incidence.conic_contains_point"></a>
 
@@ -3965,13 +3929,12 @@ def conic_contains_point(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L41))
+([source](../src/lib/incidence.py#L40))
 
 Checks if a point lies on a conic.
 
-Takes an optional `simplifier` callback that simplifies the incidence
-polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the incidence polynomial
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 <a id="incidence.conic_contains_line"></a>
 
@@ -3983,13 +3946,13 @@ def conic_contains_line(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L56))
+([source](../src/lib/incidence.py#L54))
 
 Checks if a line lies on a conic.
 
 Takes an optional `simplifier` callback that simplifies the elements of the
-containment matrix before it gets compared to zero. Returns `None` if the
-result is undecidable.
+containment matrix before it gets compared to zero. Returns `None` if the result is
+undecidable.
 
 *Formula*:
 [research/incidence/conic_line_containment.py](../src/research/incidence/conic_line_containment.py)
@@ -4007,22 +3970,21 @@ def is_tangent(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L75))
+([source](../src/lib/incidence.py#L73))
 
-Tells whether a line is tangent to a conic, i.e. it intersects the conic
-at two coinciding points.
+Tells whether a line is tangent to a conic, i.e. it intersects the conic at two
+coinciding points.
 
 Special cases:
-- Line pair conics: lines through the intersection of the pair are
-  tangent, including the lines of the pair.
+- Line pair conics: lines through the intersection of the pair are tangent,
+  including the lines of the pair.
 - Double line conics: every line is tangent.
 - Ideal line: tangent iff the conic is not
-  [central](#conic_classes.is_central_conic), e.g. parabolas, parallel
-  line pairs, and line pairs containing the ideal line.
+  [central](#conic_classes.is_central_conic), e.g. parabolas, parallel line pairs,
+  and line pairs containing the ideal line.
 
-Takes an optional `simplifier` callback that simplifies the tangency
-polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the tangency polynomial
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 *Formula*: `lᵀ·adj(C)·l = 0`, i.e. the line is on the dual conic.
 
@@ -4036,12 +3998,12 @@ def is_inside(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L101))
+([source](../src/lib/incidence.py#L98))
 
 Tells whether a point is inside a conic.
 
-For non-degenerate conics, a point is inside iff no real tangent of the conic
-passes through it.
+For non-degenerate conics, a point is inside iff no real tangent of the conic passes
+through it.
 
 | conic                                 | inside points                       |
 |---------------------------------------|-------------------------------------|
@@ -4071,12 +4033,12 @@ def is_outside(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L134))
+([source](../src/lib/incidence.py#L131))
 
 Tells whether a point is outside a conic.
 
-For non-degenerate conics, a point is outside iff two different real
-tangents of the conic pass through it.
+For non-degenerate conics, a point is outside iff two different real tangents of the
+conic pass through it.
 
 | conic                               | outside points                      |
 |-------------------------------------|-------------------------------------|
@@ -4089,8 +4051,7 @@ tangents of the conic pass through it.
 
 ¹ For hyperbolas: the points between the branches, including the center.
 
-Points on the conic are neither [inside](#incidence.is_inside) nor
-outside.
+Points on the conic are neither [inside](#incidence.is_inside) nor outside.
 
 Assumes a real conic matrix and real point coordinates. Takes an optional
 `simplifier` callback that simplifies the sign polynomial before its sign is
@@ -4110,13 +4071,12 @@ def polar_conic_contains_point(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L171))
+([source](../src/lib/incidence.py#L167))
 
 Checks if a point lies on a conic that is specified in polar form.
 
-Takes an optional `simplifier` callback that simplifies the incidence
-polynomial before it gets compared to zero. Returns `None` if the result is
-undecidable.
+Takes an optional `simplifier` callback that simplifies the incidence polynomial
+before it gets compared to zero. Returns `None` if the result is undecidable.
 
 *Formula*:
 [research/incidence/polar_conic_point_incidence.py](../src/research/incidence/polar_conic_point_incidence.py)
@@ -4131,22 +4091,22 @@ def is_inside_polar_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L189))
+([source](../src/lib/incidence.py#L184))
 
-Tells whether a point is [inside](#incidence.is_inside) a conic that is
-specified in polar form.
+Tells whether a point is [inside](#incidence.is_inside) a conic that is specified
+in polar form.
 
-The point is inside iff its preimage under the polar matrix is inside the
-unit circle. Degenerate polar conics, i.e. ones with a singular matrix,
-have no inside points.
+The point is inside iff its preimage under the polar matrix is inside the unit
+circle. Degenerate polar conics, i.e. ones with a singular matrix, have no inside
+points.
 
-Assumes a real polar matrix and a real point. Takes an optional
-`simplifier` callback that simplifies the sign polynomial before its sign
-is determined. Returns `None` if undecidable.
+Assumes a real polar matrix and a real point. Takes an optional `simplifier`
+callback that simplifies the sign polynomial before its sign is determined. Returns
+`None` if undecidable.
 
 *Formula*: `det(polar_conic) ≠ 0` and `w² > u² + v²`, where
-`[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the
-polar matrix, up to scale.<br>
+`[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the polar
+matrix, up to scale.<br>
 *Proof*:
 [research/incidence/point_inside_polar_conic.py](../src/research/incidence/point_inside_polar_conic.py)
 
@@ -4160,22 +4120,22 @@ def is_outside_polar_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L220))
+([source](../src/lib/incidence.py#L215))
 
-Tells whether a point is [outside](#incidence.is_outside) a conic that
-is specified in polar form.
+Tells whether a point is [outside](#incidence.is_outside) a conic that is
+specified in polar form.
 
-The point is outside iff its preimage under the polar matrix is outside the
-unit circle. Degenerate polar conics, i.e. ones with a singular matrix,
-have no outside points.
+The point is outside iff its preimage under the polar matrix is outside the unit
+circle. Degenerate polar conics, i.e. ones with a singular matrix, have no outside
+points.
 
-Assumes a real polar matrix and a real point. Takes an optional
-`simplifier` callback that simplifies the sign polynomial before its sign
-is determined. Returns `None` if undecidable.
+Assumes a real polar matrix and a real point. Takes an optional `simplifier`
+callback that simplifies the sign polynomial before its sign is determined. Returns
+`None` if undecidable.
 
 *Formula*: `det(polar_conic) ≠ 0` and `w² < u² + v²`, where
-`[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the
-polar matrix, up to scale.<br>
+`[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the polar
+matrix, up to scale.<br>
 *Proof*:
 [research/incidence/point_inside_polar_conic.py](../src/research/incidence/point_inside_polar_conic.py)
 
@@ -4189,12 +4149,12 @@ def are_collinear(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L259))
+([source](../src/lib/incidence.py#L254))
 
 Tells whether n points are collinear.
 
-Takes an optional `simplifier` callback that simplifies the collinearity
-polynomial before it gets compared to zero. Returns `None` if undecidable.
+Takes an optional `simplifier` callback that simplifies the collinearity polynomial
+before it gets compared to zero. Returns `None` if undecidable.
 
 <a id="incidence.are_concurrent"></a>
 
@@ -4206,16 +4166,15 @@ def are_concurrent(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L276))
+([source](../src/lib/incidence.py#L271))
 
 Tells whether n lines are concurrent, i.e. go through the same point.
 
-Takes an optional callback that simplifies the concurrence polynomial
-before it gets compared to zero. Returns `None` if undecidable.
+Takes an optional callback that simplifies the concurrence polynomial before it gets
+compared to zero. Returns `None` if undecidable.
 
-Leverages the projective point-line duality, and uses the collinearity
-formula described at
-<https://en.wikipedia.org/wiki/Incidence_(geometry)#Collinearity>
+Leverages the projective point-line duality, and uses the collinearity formula
+described at <https://en.wikipedia.org/wiki/Incidence_(geometry)#Collinearity>
 
 <a id="incidence.are_on_same_conic"></a>
 
@@ -4227,15 +4186,15 @@ def are_on_same_conic(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L296))
+([source](../src/lib/incidence.py#L290))
 
 Tells whether up to 6 points lie on the same conic section.
 
-Takes an optional `simplifier` callback that simplifies the incidence
-polynomial before it gets compared to zero. Returns `None` if undecidable.
+Takes an optional `simplifier` callback that simplifies the incidence polynomial
+before it gets compared to zero. Returns `None` if undecidable.
 
-*Formula*: Jürgen Richter-Gebert, Perspectives on Projective Geometry,
-section 10.2 (Conics and Cross-Ratios)
+*Formula*: Jürgen Richter-Gebert, Perspectives on Projective Geometry, section 10.2
+(Conics and Cross-Ratios)
 
 *Research*:
 [research/incidence/conconicity.py](../src/research/incidence/conconicity.py)
@@ -4250,12 +4209,12 @@ def are_cocircular(
 ) -> bool | None
 ```
 
-([source](../src/lib/incidence.py#L325))
+([source](../src/lib/incidence.py#L319))
 
 Tells whether n points lie on the same circle.
 
-Note that four collinear points, as well as three collinear points and an
-arbitrary ideal point are also considered cocircular.
+Note that four collinear points, as well as three collinear points and an arbitrary
+ideal point are also considered cocircular.
 
 Takes an optional `simplifier` callback that simplifies the cocircularity
 determinant before it gets compared to zero. Returns `None` if undecidable.
@@ -4281,8 +4240,7 @@ def line_x_line[F: Real | Complex](line1: Line[F], line2: Line[F]) -> PointVecto
 
 Computes the intersection of two lines.
 
-Returns an ideal point if the lines are parallel, or `[0, 0, 0]ᵀ` if they
-coincide.
+Returns an ideal point if the lines are parallel, or `[0, 0, 0]ᵀ` if they coincide.
 
 <a id="intersection.conic_x_line"></a>
 
@@ -4296,20 +4254,20 @@ def conic_x_line(
 ]
 ```
 
-([source](../src/lib/intersection.py#L26))
+([source](../src/lib/intersection.py#L25))
 
 Intersects a conic with a line. Returns two points.
 
 Special cases:
- - The intersection points coincide if the line is tangent to the conic.
- - They are complex conjugates if the line doesn't intersect the conic at
-   a real point.
- - May return unevaluated `MatrixExpr`s for symbolic conics or lines,
-   when none of the intersection matrix elements can be proven non-zero.
- - Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the entire line.
+- The intersection points coincide if the line is tangent to the conic.
+- They are complex conjugates if the line doesn't intersect the conic at a real
+  point.
+- May return unevaluated `MatrixExpr`s for symbolic conics or lines, when none of
+  the intersection matrix elements can be proven non-zero.
+- Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the entire line.
 
-*Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry,
-section 11.3
+*Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry, section
+11.3
 
 <a id="transform"></a>
 
@@ -4327,8 +4285,8 @@ def transform_point(point: Point, transformation: Transformation) -> PointVector
 
 Applies a projective transformation to a projective point.
 
-Returns a 3D column vector even if the input point is specified with only
-two coordinates.
+Returns a 3D column vector even if the input point is specified with only two
+coordinates.
 
 <a id="transform.transform_line"></a>
 
@@ -4421,8 +4379,8 @@ def scale_xy(
 
 ([source](../src/lib/transform.py#L90))
 
-Computes the projective transformation matrix for scaling along the x-
-and y-axes.
+Computes the projective transformation matrix for scaling along the x- and
+y-axes.
 
 <a id="transform.scale"></a>
 
@@ -4451,9 +4409,9 @@ def homography_from_samples(
 
 Computes the transformation that maps one quadrilateral to another.
 
-Takes 4 projective source and 4 projective target points. Both the source
-and the target quadrilaterals must be non-degenerate. Returns a 3x3
-projective transformation matrix.
+Takes 4 projective source and 4 projective target points. Both the source and the
+target quadrilaterals must be non-degenerate. Returns a 3x3 projective
+transformation matrix.
 
 *Research*:
 [research/transformation/homography_from_samples.py](../src/research/transformation/homography_from_samples.py)
@@ -4476,12 +4434,12 @@ def is_homography(
 
 Checks whether a transformation matrix represents a homography.
 
-A homography (projective transformation) matrix is a non-singular 3×3
-matrix, up to scale.
+A homography (projective transformation) matrix is a non-singular 3×3 matrix, up to
+scale.
 
-The optional `simplifier` is applied to the determinant before comparing it
-to zero. If the determinant cannot be decided to be zero or non-zero after
-simplification, the function returns `None`.
+The optional `simplifier` is applied to the determinant before comparing it to zero.
+If the determinant cannot be decided to be zero or non-zero after simplification,
+the function returns `None`.
 
 <a id="transform_classes.is_affine_transform"></a>
 
@@ -4497,14 +4455,14 @@ def is_affine_transform(
 
 Checks whether a matrix represents an affine transformation.
 
-An affine transformation is represented (up to scale) by a non-singular 3×3
-matrix whose last row is proportional to (0, 0, 1). Geometrically, affine
-transformations preserve parallelism and ratios of distances along a line,
-but not necessarily angles or lengths.
+An affine transformation is represented (up to scale) by a non-singular 3×3 matrix
+whose last row is proportional to (0, 0, 1). Geometrically, affine transformations
+preserve parallelism and ratios of distances along a line, but not necessarily
+angles or lengths.
 
-The optional `simplifier` is applied to the affinity checking polynomials
-before comparing them to zero. If the polynomials cannot be decided to be
-zero or non-zero after simplification, the function returns `None`.
+The optional `simplifier` is applied to the affinity checking polynomials before
+comparing them to zero. If the polynomials cannot be decided to be zero or non-zero
+after simplification, the function returns `None`.
 
 <a id="transform_classes.is_similarity"></a>
 
@@ -4520,9 +4478,9 @@ def is_similarity(
 
 Checks whether a matrix represents a similarity transformation.
 
-The optional `simplifier` is applied to the similarity checking polynomials
-before comparing them to zero. If the polynomials cannot be decided to be
-zero or non-zero after simplification, the function returns `None`.
+The optional `simplifier` is applied to the similarity checking polynomials before
+comparing them to zero. If the polynomials cannot be decided to be zero or non-zero
+after simplification, the function returns `None`.
 
 <a id="transform_classes.is_congruence"></a>
 
@@ -4538,9 +4496,9 @@ def is_congruence(
 
 Checks whether a matrix represents a congruence transformation.
 
-The optional `simplifier` is applied to the congruence checking polynomials
-before comparing them to zero. If the polynomials cannot be decided to be
-zero or non-zero after simplification, the function returns `None`.
+The optional `simplifier` is applied to the congruence checking polynomials before
+comparing them to zero. If the polynomials cannot be decided to be zero or non-zero
+after simplification, the function returns `None`.
 
 <a id="transform_classes.is_involution"></a>
 
@@ -4556,7 +4514,7 @@ def is_involution(
 
 Checks whether applying the transformation twice is the identity.
 
-The optional `simplifier` is applied to the matrix elements before
-comparing them to zero. If they cannot be decided to be zero or non-zero
-after simplification, the function returns `None`.
+The optional `simplifier` is applied to the matrix elements before comparing them to
+zero. If they cannot be decided to be zero or non-zero after simplification, the
+function returns `None`.
 

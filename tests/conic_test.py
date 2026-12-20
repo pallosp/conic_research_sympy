@@ -830,11 +830,11 @@ class TestDirectrices:
         ],
     )
     def test_directrix_of_each_focus(self, conic: Conic):
-        """The signed distances of each directrix from the center and its focus
-        are the center-directrix distance and the focal parameter.
+        """The signed distances of each directrix from the center and its focus are the
+        center-directrix distance and the focal parameter.
 
-        This holds for circles (`zoo`), point conics and crossing lines (0), and
-        the zero-radius circle (`nan`) too.
+        This holds for circles (`zoo`), point conics and crossing lines (0), and the
+        zero-radius circle (`nan`) too.
         """
         center = conic_center(conic)
         foci = central_conic_foci(conic)

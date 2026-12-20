@@ -25,8 +25,8 @@ def transform_point(
 ) -> PointVector:
     """Applies a projective transformation to a projective point.
 
-    Returns a 3D column vector even if the input point is specified with only
-    two coordinates.
+    Returns a 3D column vector even if the input point is specified with only two
+    coordinates.
     """
     return transformation * point_to_vec3(point)
 
@@ -92,8 +92,8 @@ def scale_xy(
     scale_y: Real,
     center: FinitePoint = ORIGIN,
 ) -> Transformation:
-    """Computes the projective transformation matrix for scaling along the x-
-    and y-axes.
+    """Computes the projective transformation matrix for scaling along the x- and
+    y-axes.
     """
     x0, y0 = point_to_xy(center)
     return Matrix(
@@ -118,9 +118,9 @@ def homography_from_samples(
 ) -> Transformation:
     """Computes the transformation that maps one quadrilateral to another.
 
-    Takes 4 projective source and 4 projective target points. Both the source
-    and the target quadrilaterals must be non-degenerate. Returns a 3x3
-    projective transformation matrix.
+    Takes 4 projective source and 4 projective target points. Both the source and the
+    target quadrilaterals must be non-degenerate. Returns a 3x3 projective
+    transformation matrix.
 
     *Research*:
     [research/transformation/homography_from_samples.py](../src/research/transformation/homography_from_samples.py)

@@ -33,7 +33,7 @@ def are_projective_sets_equal(
 
 
 def is_explicit_matrix(matrix: object) -> TypeGuard[MatrixBase]:
-    """Tells whether a matrix is explicit, as opposed to an unevaluated
-    `MatrixExpr` such as a `MatrixFunction`.
+    """Tells whether a matrix is explicit, as opposed to an unevaluated `MatrixExpr`
+    such as a `MatrixFunction`.
     """
     return isinstance(matrix, MatrixBase)

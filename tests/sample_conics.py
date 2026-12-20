@@ -1,13 +1,13 @@
 """Sample conics, one per conic type, for tests where only the type matters.
 
-A sample's type is its name, its central, degenerate and circular flags, and a
-real matrix. Assert only type-level facts and identities, never instance values
-like a center, a radius, or whether a hyperbola is rectangular: changing a
-sample must not break any test.
-`sample_conics()` selects samples by flags for `pytest.mark.parametrize`.
+A sample's type is its name, its central, degenerate and circular flags, and a real
+matrix. Assert only type-level facts and identities, never instance values like a
+center, a radius, or whether a hyperbola is rectangular: changing a sample must not
+break any test. `sample_conics()` selects samples by flags for
+`pytest.mark.parametrize`.
 
-The samples are in general position (off the origin, not axis-aligned) and have
-small rational properties (or imaginary multiples), for fast, exact checks.
+The samples are in general position (off the origin, not axis-aligned) and have small
+rational properties (or imaginary multiples), for fast, exact checks.
 """
 
 import pytest

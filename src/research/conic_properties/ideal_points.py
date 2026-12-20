@@ -116,9 +116,8 @@ eigen_plus = Symbol("lambda^+", real=True)
 def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
     """Rotates the focal axis direction by the ± asymptote-axis angle.
 
-    The intermediate expressions are written with the eigenvalues `eigen_plus`
-    and `eigen_minus` of the conic's quadratic part. They cancel out in the
-    result.
+    The intermediate expressions are written with the eigenvalues `eigen_plus` and
+    `eigen_minus` of the conic's quadratic part. They cancel out in the result.
     """
     a, b, c, *_ = conic_coefficients(conic)
     eigen_diff_square = (a - c) ** 2 + 4 * b**2

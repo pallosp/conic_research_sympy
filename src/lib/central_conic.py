@@ -58,11 +58,11 @@ def conic_from_center_and_points(
     """Computes the conic section with the given center and perimeter points.
 
     May return
-     - an ellipse;
-     - a hyperbola;
-     - a parallel line pair;
-     - zero matrix if the solution is ambiguous, which happens when some of the
-       (`center`, `pᵢ`, `pⱼ`) triples are collinear.
+    - an ellipse;
+    - a hyperbola;
+    - a parallel line pair;
+    - zero matrix if the solution is ambiguous, which happens when some of the
+      (`center`, `pᵢ`, `pⱼ`) triples are collinear.
 
     *Formula*:
     [research/construction/steiner_ellipse.py](../src/research/construction/steiner_ellipse.py)
@@ -116,15 +116,15 @@ def primary_radius(conic: Conic) -> Expr:
     """Computes the center-vertex distance of a conic.
 
     This corresponds to the semi-major axis length of real ellipses. In case of
-    [imaginary ellipses](#conic_classes.is_imaginary_ellipse) however the
-    focal axis is the shorter one in terms of absolute value.
+    [imaginary ellipses](#conic_classes.is_imaginary_ellipse) however the focal axis is
+    the shorter one in terms of absolute value.
 
     The returned value is:
-     - a positive number for ellipses and hyperbolas;
-     - infinity for parabolas;
-     - an imaginary number for imaginary ellipses;
-     - `nan` for ideal point conics;
-     - 0 for the other degenerate conics.
+    - a positive number for ellipses and hyperbolas;
+    - infinity for parabolas;
+    - an imaginary number for imaginary ellipses;
+    - `nan` for ideal point conics;
+    - 0 for the other degenerate conics.
 
     *Identities*:
     - primary_radius = √([linear_eccentricity](#central_conic.linear_eccentricity)² +
@@ -153,17 +153,17 @@ def primary_radius(conic: Conic) -> Expr:
 def secondary_radius(conic: Conic) -> Expr:
     """Computes the semi-conjugate axis length of a conic.
 
-    This corresponds to the semi-minor axis length of real ellipses. In case of
-    of imaginary ellipses however the conjugate axis is the longer one in terms
-    absolute value. Hyperbolas intersect their conjugate axis at complex points,
-    therefore the secondary radius will be a complex number.
+    This corresponds to the semi-minor axis length of real ellipses. In case of of
+    imaginary ellipses however the conjugate axis is the longer one in terms absolute
+    value. Hyperbolas intersect their conjugate axis at complex points, therefore the
+    secondary radius will be a complex number.
 
     The returned value is:
-     - a positive number for ellipses;
-     - infinity for parabolas;
-     - an imaginary number for hyperbolas and imaginary ellipses;
-     - `nan` for ideal point conics;
-     - 0 for the other degenerate conics.
+    - a positive number for ellipses;
+    - infinity for parabolas;
+    - an imaginary number for hyperbolas and imaginary ellipses;
+    - `nan` for ideal point conics;
+    - 0 for the other degenerate conics.
 
     *Identities*:
     - secondary_radius = √([primary_radius](#central_conic.primary_radius)² -
@@ -188,11 +188,11 @@ def radius_in_direction(
 ) -> Expr:
     """Computes the length of the conic radius in the given direction.
 
-    The radius is the line segment connecting the conic's center and a point on
-    it. Its direction can be specified either as
-     - a 2D direction vector: `direction=(dx, dy)`;
-     - an ideal point on the radius line: `direction=(dx, dy, 0)`;
-     - an angle to the horizontal in radians: `angle=pi / 2`.
+    The radius is the line segment connecting the conic's center and a point on it. Its
+    direction can be specified either as
+    - a 2D direction vector: `direction=(dx, dy)`;
+    - an ideal point on the radius line: `direction=(dx, dy, 0)`;
+    - an angle to the horizontal in radians: `angle=pi / 2`.
 
     *Formula*:
     [research/conic_properties/conic_radius_in_direction.py](../src/research/conic_properties/conic_radius_in_direction.py)
@@ -220,8 +220,7 @@ def radius_in_direction(
 def linear_eccentricity(conic: Conic) -> Expr:
     """Computes the linear eccentricity of a conic section.
 
-    The linear eccentricity is the distance between the center and a focus
-    point.
+    The linear eccentricity is the distance between the center and a focus point.
 
     Return value by conic type:
 
@@ -313,15 +312,15 @@ def center_to_focus_vector(conic: Conic) -> Matrix:
 
     - Ellipses and hyperbolas: a real vector pointing in the
       [focal axis direction](#conic_direction.focal_axis_direction), like
-      [center_to_vertex_vector](#central_conic.center_to_vertex_vector).
-      Circles yield `[0, 0]ᵀ`.
-    - [Imaginary ellipses](#conic_classes.is_imaginary_ellipse): a real vector,
-      since their center and foci are real. It points in the focal axis direction,
-      parallel to the [primary radius](#central_conic.primary_radius), which for
-      imaginary ellipses is the semi-axis with the smaller absolute value.
-      Imaginary circles yield `[0, 0]ᵀ`.
-    - Degenerate [central conics](#conic_classes.is_central_conic), i.e.
-      finite point conics and line pairs crossing at a finite point: `[0, 0]ᵀ`.
+      [center_to_vertex_vector](#central_conic.center_to_vertex_vector). Circles yield
+      `[0, 0]ᵀ`.
+    - [Imaginary ellipses](#conic_classes.is_imaginary_ellipse): a real vector, since
+      their center and foci are real. It points in the focal axis direction, parallel to
+      the [primary radius](#central_conic.primary_radius), which for imaginary ellipses
+      is the semi-axis with the smaller absolute value. Imaginary circles yield
+      `[0, 0]ᵀ`.
+    - Degenerate [central conics](#conic_classes.is_central_conic), i.e. finite point
+      conics and line pairs crossing at a finite point: `[0, 0]ᵀ`.
     - Conics without a finite center: the vector has infinite or `nan` elements.
     """
     x, y = direction_to_xy(focal_axis_direction(conic))
@@ -335,8 +334,8 @@ def center_to_focus_vector(conic: Conic) -> Matrix:
 def central_conic_foci(conic: Conic) -> tuple[Matrix, Matrix]:
     """Computes the focus points of a central conic.
 
-    Returns a pair of 2D vectors. For ellipses and hyperbolas, the `i`th focus lies
-    on the same side of the center as the `i`th vertex returned by
+    Returns a pair of 2D vectors. For ellipses and hyperbolas, the `i`th focus lies on
+    the same side of the center as the `i`th vertex returned by
     [central_conic_vertices](#central_conic.central_conic_vertices).
     """
     center = conic_center(conic)
@@ -348,8 +347,8 @@ def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
     """Computes the directrices of a central conic.
 
     The `i`th directrix belongs to the `i`th focus returned by
-    [central_conic_foci](#central_conic.central_conic_foci). For non-degenerate
-    conics, it's the focus's [polar line](#conic.polar_line) up to scale.
+    [central_conic_foci](#central_conic.central_conic_foci). For non-degenerate conics,
+    it's the focus's [polar line](#conic.polar_line) up to scale.
 
     This function is only meaningful for central conics. For parabolas, use
     [parabola_directrix](#parabola.parabola_directrix) instead, or
@@ -366,8 +365,8 @@ def central_conic_directrices(conic: Conic) -> tuple[Line, Line]:
     | other finite point conic, crossing lines             | 2x conjugate axis  |
     | [non-central conic](#conic_classes.is_central_conic) | 2x `[0, 0, 0]ᵀ`    |
 
-    *Sign*: each directrix's [normal vector](#line.line_normal) points in the
-    direction from its focus to the center. Hence an ellipse lies on the
+    *Sign*: each directrix's [normal vector](#line.line_normal) points in the direction
+    from its focus to the center. Hence an ellipse lies on the
     [positive side](#distance.point_line_distance) of both directrices, and each
     hyperbola branch on the negative side of its own directrix. The orientation of
     coinciding directrices is unspecified.
@@ -479,8 +478,8 @@ def center_to_covertex_vector(conic: Conic) -> Matrix:
 def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]:
     """Computes the covertices of a central conic.
 
-    The covertices are the endpoints of the minor axis of an ellipse. For
-    hyperbolas, they are complex points.
+    The covertices are the endpoints of the minor axis of an ellipse. For hyperbolas,
+    they are complex points.
 
     Returns a pair of 2D column vectors.
 
@@ -506,12 +505,12 @@ def central_conic_covertices(conic: Conic) -> tuple[Matrix, Matrix]:
 def shrink_conic_to_zero(conic: Conic) -> Conic:
     """Scales a conic section from its center with a factor of zero.
 
-    Turns hyperbolas to line pair conics consisting of their asymptotes, and
-    ellipses to point conics.
+    Turns hyperbolas to line pair conics consisting of their asymptotes, and ellipses to
+    point conics.
 
     This transformation is only meaningful for
-    [central conics](#conic_classes.is_central_conic): for other
-    conic types the result matrix will have infinite or `nan` elements.
+    [central conics](#conic_classes.is_central_conic): for other conic types the result
+    matrix will have infinite or `nan` elements.
 
     *Formula*:
     [research/transformation/scale_conic_from_center.py](../src/research/transformation/scale_conic_from_center.py)

@@ -1,15 +1,15 @@
 """Expresses a cyclic polynomial as a 3x3 determinant.
 
-The rows of the matrix are cyclic shifts of each other: the next row is the
-previous one with the variable indices shifted by i → j → k → i, e.g.
-0 → 1 → 2 → 0. The indices are detected from the polynomial. The entries of a
-column have the same degree, non-increasing from left to right.
+The rows of the matrix are cyclic shifts of each other: the next row is the previous one
+with the variable indices shifted by i → j → k → i, e.g. 0 → 1 → 2 → 0. The indices are
+detected from the polynomial. The entries of a column have the same degree,
+non-increasing from left to right.
 
-Search: start from a monomial matrix whose determinant is the closest to the
-polynomial, then keep adding ±monomials to the entries of the first row as
-long as that brings the determinant closer. The distance of two polynomials is
-the sum of the absolute values of the coefficients of their difference. Ties
-are broken randomly, and failed runs are retried.
+Search: start from a monomial matrix whose determinant is the closest to the polynomial,
+then keep adding ±monomials to the entries of the first row as long as that brings the
+determinant closer. The distance of two polynomials is the sum of the absolute values of
+the coefficients of their difference. Ties are broken randomly, and failed runs are
+retried.
 
 Example:
     >>> from sympy import symbols
@@ -65,8 +65,8 @@ def _index_shift(
 ) -> dict[Symbol, Symbol]:
     """Maps xᵢ → xⱼ, xⱼ → xₖ, xₖ → xᵢ for every prefix x with all 3 indices.
 
-    (i, j, k) are the given indices. Other symbols, such as c₁ without c₂ and
-    c₃, or x₁₂ if 12 is not among the indices, are mapped to themselves.
+    (i, j, k) are the given indices. Other symbols, such as c₁ without c₂ and c₃, or x₁₂
+    if 12 is not among the indices, are mapped to themselves.
     """
     by_name = {s.name: s for s in symbols}
     shift = {s: s for s in by_name.values()}
@@ -180,8 +180,8 @@ class _Search:
     def _start_candidates(self) -> Iterator[Row]:
         """Yields the monomial rows (a, b, c) worth trying as a start.
 
-        A useful start's diagonal term a⋅shift(b)⋅shift²(c) is in the target.
-        The degrees are non-increasing: a column swap only flips the sign.
+        A useful start's diagonal term a⋅shift(b)⋅shift²(c) is in the target. The
+        degrees are non-increasing: a column swap only flips the sign.
         """
         for term in self.target.monoms():
             for a in _divisors(term):
@@ -213,9 +213,9 @@ class _Search:
     ) -> Iterator[tuple[int, Row]]:
         """Yields the rows with one more monomial and their remainders' distance.
 
-        The determinant is linear in each column: adding a monomial m to the
-        entry in column col changes it by Σᵢ shiftⁱ(m)⋅cofactorᵢ. The added
-        monomial has the same degree as the entry.
+        The determinant is linear in each column: adding a monomial m to the entry in
+        column col changes it by Σᵢ shiftⁱ(m)⋅cofactorᵢ. The added monomial has the same
+        degree as the entry.
         """
         for col in range(3):
             cofactors = self.cofactors(row, col)
@@ -259,9 +259,9 @@ def _index_shifts(
 ) -> list[tuple[tuple[int, int, int], dict[Symbol, Symbol]]]:
     """Finds the index shifts i → j → k → i that leave target invariant.
 
-    target is poly divided by its terms' gcd. Only shifts that change some of
-    target's variables count. Returns the indices i < j < k and the shift for
-    each. Raises ValueError if target is constant or there is no such shift.
+    target is poly divided by its terms' gcd. Only shifts that change some of target's
+    variables count. Returns the indices i < j < k and the shift for each. Raises
+    ValueError if target is constant or there is no such shift.
     """
     variables = _variables(target)
     if not variables:
@@ -291,17 +291,16 @@ def poly_as_det3_matrix(
 ) -> tuple[Expr, Matrix]:
     """Finds a monomial k and a 3x3 matrix M such that poly = k⋅det(M).
 
-    k is the gcd of the terms: the rational gcd of the coefficients times the
-    common monomial factor, or 0 if poly is 0. The entries of M are sums of
-    ±monomials of degree at most max_degree, its rows are cyclic shifts of each
-    other, and its column degrees are non-increasing.
+    k is the gcd of the terms: the rational gcd of the coefficients times the common
+    monomial factor, or 0 if poly is 0. The entries of M are sums of ±monomials of
+    degree at most max_degree, its rows are cyclic shifts of each other, and its column
+    degrees are non-increasing.
 
-    The next row is the previous one with the variable indices shifted by
-    a → b → c → a, for indices a < b < c whose shift leaves poly/k invariant
-    and changes some of its variables. If there are several such shifts, each
-    run picks one at random. Raises ValueError if poly is not a polynomial with
-    rational coefficients, poly/k is constant or has no such shift, or no
-    matrix is found in max_runs randomized runs.
+    The next row is the previous one with the variable indices shifted by a → b → c → a,
+    for indices a < b < c whose shift leaves poly/k invariant and changes some of its
+    variables. If there are several such shifts, each run picks one at random. Raises
+    ValueError if poly is not a polynomial with rational coefficients, poly/k is
+    constant or has no such shift, or no matrix is found in max_runs randomized runs.
     """
     poly = sympify(poly).expand()
     if poly == 0:
@@ -370,10 +369,10 @@ def normalize_det3(det: Expr) -> Expr:
     """Rewrites k⋅det(M) into a canonical form with the same value.
 
     k may be any expression. The steps:
-    1. Negates rows and columns of M to minimize the number of minus signs,
-       then the number of entries with a negative leading term.
-    2. Sorts the columns by non-increasing degree, then the rows and columns by
-       the variable indices of the entries in reading order (x₁ before x₂).
+    1. Negates rows and columns of M to minimize the number of minus signs, then the
+       number of entries with a negative leading term.
+    2. Sorts the columns by non-increasing degree, then the rows and columns by the
+       variable indices of the entries in reading order (x₁ before x₂).
     3. Moves the sign change of the determinant into k.
     """
     if det == 0:

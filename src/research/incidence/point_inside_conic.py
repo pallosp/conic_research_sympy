@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 
-"""Decides whether a point is inside or outside a conic, i.e. whether real
-tangents pass through it.
+"""Decides whether a point is inside or outside a conic, i.e. whether real tangents pass
+through it.
 
 Notations:
- - C: real conic matrix
- - p: real point vector
- - T = skew(p)ᵀ·adj(C)·skew(p): the tangent pair conic through p
+- C: real conic matrix
+- p: real point vector
+- T = skew(p)ᵀ·adj(C)·skew(p): the tangent pair conic through p
 """
 
 from sympy import Eq, I, Matrix, Symbol, symbols

@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 def richter_gebert_poly(p1: Matrix, p2: Matrix, p3: Matrix, p4: Matrix) -> Expr:
     """Tells whether p1, p2, p3 and p4 are cocircular.
 
-    Uses the formula derived at Jürgen Richter-Gebert, Perspectives on
-    Projective Geometry, section 18.2 (Cocircularity).
+    Uses the formula derived at Jürgen Richter-Gebert, Perspectives on Projective
+    Geometry, section 18.2 (Cocircularity).
     """
     poly = None
 

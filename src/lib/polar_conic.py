@@ -1,8 +1,8 @@
 """Utilities for conic sections in polar parametric form.
 
-Polar conic sections are represented as parametric curves with angle θ, where
-each point is the image of a point on the unit circle (`x² + y² = 1`) under a
-projective transformation:
+Polar conic sections are represented as parametric curves with angle θ, where each point
+is the image of a point on the unit circle (`x² + y² = 1`) under a projective
+transformation:
 
 ```
        ⎡a  b  c⎤   ⎡cos θ⎤
@@ -60,8 +60,8 @@ class PolarOrigin(Enum):
 
 
 def point_at_angle(polar_conic: PolarConic, theta: Real) -> PointVector:
-    """Computes the coordinates of the projective point on a polar conic
-    corresponding to a certain angle.
+    """Computes the coordinates of the projective point on a polar conic corresponding
+    to a certain angle.
     """
     return polar_conic * Matrix([cos(theta), sin(theta), 1])
 
@@ -118,12 +118,12 @@ def ellipse_to_polar_matrix(
     """Converts an ellipse to a polar conic matrix representation.
 
     The resulting polar form has the following properties:
-     - The vertices and covertices are separated by an angular distance of π/2.
-     - The secants between α and α+π go through the ellipse center.
-     - The homogeneous z-coordinates of all points on the curve are equal to 1.
-     - The curve goes counterclockwise. To reverse its direction, negate the
-       middle column of the matrix.
-     - The point corresponding to angle 0 is determined by the `start` parameter.
+    - The vertices and covertices are separated by an angular distance of π/2.
+    - The secants between α and α+π go through the ellipse center.
+    - The homogeneous z-coordinates of all points on the curve are equal to 1.
+    - The curve goes counterclockwise. To reverse its direction, negate the middle
+      column of the matrix.
+    - The point corresponding to angle 0 is determined by the `start` parameter.
 
     *Formula*:
     [research/construction/polar_ellipse.py](../src/research/construction/polar_ellipse.py)
@@ -179,9 +179,9 @@ def hyperbola_to_polar_matrix(
     """Converts a hyperbola to a polar conic matrix representation.
 
     The resulting polar form has the following properties:
-     - The vertices and ideal points are separated by an angular distance of π/2.
-     - The secants between α and α+π go through the center point.
-     - The point corresponding to angle 0 is determined by the `start` parameter.
+    - The vertices and ideal points are separated by an angular distance of π/2.
+    - The secants between α and α+π go through the center point.
+    - The point corresponding to angle 0 is determined by the `start` parameter.
 
     *Formula*:
     [research/construction/polar_hyperbola.py](../src/research/construction/polar_hyperbola.py)

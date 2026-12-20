@@ -29,9 +29,8 @@ def line_contains_point(
 ) -> bool | None:
     """Tells whether `point` is on `line`.
 
-    Takes an optional `simplifier` callback that simplifies the incidence
-    polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the incidence polynomial
+    before it gets compared to zero. Returns `None` if the result is undecidable.
     """
     # SymPy's stubs type MatrixExpr products as Expr (fix upstream).
     incidence = (line.T * point_to_vec3(point))[0, 0]  # pyright: ignore[reportIndexIssue]
@@ -46,9 +45,8 @@ def conic_contains_point(
 ) -> bool | None:
     """Checks if a point lies on a conic.
 
-    Takes an optional `simplifier` callback that simplifies the incidence
-    polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the incidence polynomial
+    before it gets compared to zero. Returns `None` if the result is undecidable.
     """
     return simplifier(quadratic_form(conic, point_to_vec3(point))).is_zero
 
@@ -62,8 +60,8 @@ def conic_contains_line(
     """Checks if a line lies on a conic.
 
     Takes an optional `simplifier` callback that simplifies the elements of the
-    containment matrix before it gets compared to zero. Returns `None` if the
-    result is undecidable.
+    containment matrix before it gets compared to zero. Returns `None` if the result is
+    undecidable.
 
     *Formula*:
     [research/incidence/conic_line_containment.py](../src/research/incidence/conic_line_containment.py)
@@ -78,20 +76,19 @@ def is_tangent(
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
-    """Tells whether a line is tangent to a conic, i.e. it intersects the conic
-    at two coinciding points.
+    """Tells whether a line is tangent to a conic, i.e. it intersects the conic at two
+    coinciding points.
 
     Special cases:
-    - Line pair conics: lines through the intersection of the pair are
-      tangent, including the lines of the pair.
+    - Line pair conics: lines through the intersection of the pair are tangent,
+      including the lines of the pair.
     - Double line conics: every line is tangent.
     - Ideal line: tangent iff the conic is not
-      [central](#conic_classes.is_central_conic), e.g. parabolas, parallel
-      line pairs, and line pairs containing the ideal line.
+      [central](#conic_classes.is_central_conic), e.g. parabolas, parallel line pairs,
+      and line pairs containing the ideal line.
 
-    Takes an optional `simplifier` callback that simplifies the tangency
-    polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the tangency polynomial
+    before it gets compared to zero. Returns `None` if the result is undecidable.
 
     *Formula*: `lᵀ·adj(C)·l = 0`, i.e. the line is on the dual conic.
     """
@@ -106,8 +103,8 @@ def is_inside(
 ) -> bool | None:
     """Tells whether a point is inside a conic.
 
-    For non-degenerate conics, a point is inside iff no real tangent of the conic
-    passes through it.
+    For non-degenerate conics, a point is inside iff no real tangent of the conic passes
+    through it.
 
     | conic                                 | inside points                       |
     |---------------------------------------|-------------------------------------|
@@ -139,8 +136,8 @@ def is_outside(
 ) -> bool | None:
     """Tells whether a point is outside a conic.
 
-    For non-degenerate conics, a point is outside iff two different real
-    tangents of the conic pass through it.
+    For non-degenerate conics, a point is outside iff two different real tangents of the
+    conic pass through it.
 
     | conic                               | outside points                      |
     |-------------------------------------|-------------------------------------|
@@ -153,8 +150,7 @@ def is_outside(
 
     ¹ For hyperbolas: the points between the branches, including the center.
 
-    Points on the conic are neither [inside](#incidence.is_inside) nor
-    outside.
+    Points on the conic are neither [inside](#incidence.is_inside) nor outside.
 
     Assumes a real conic matrix and real point coordinates. Takes an optional
     `simplifier` callback that simplifies the sign polynomial before its sign is
@@ -176,9 +172,8 @@ def polar_conic_contains_point(
 ) -> bool | None:
     """Checks if a point lies on a conic that is specified in polar form.
 
-    Takes an optional `simplifier` callback that simplifies the incidence
-    polynomial before it gets compared to zero. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the incidence polynomial
+    before it gets compared to zero. Returns `None` if the result is undecidable.
 
     *Formula*:
     [research/incidence/polar_conic_point_incidence.py](../src/research/incidence/polar_conic_point_incidence.py)
@@ -192,20 +187,20 @@ def is_inside_polar_conic(
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
-    """Tells whether a point is [inside](#incidence.is_inside) a conic that is
-    specified in polar form.
+    """Tells whether a point is [inside](#incidence.is_inside) a conic that is specified
+    in polar form.
 
-    The point is inside iff its preimage under the polar matrix is inside the
-    unit circle. Degenerate polar conics, i.e. ones with a singular matrix,
-    have no inside points.
+    The point is inside iff its preimage under the polar matrix is inside the unit
+    circle. Degenerate polar conics, i.e. ones with a singular matrix, have no inside
+    points.
 
-    Assumes a real polar matrix and a real point. Takes an optional
-    `simplifier` callback that simplifies the sign polynomial before its sign
-    is determined. Returns `None` if undecidable.
+    Assumes a real polar matrix and a real point. Takes an optional `simplifier`
+    callback that simplifies the sign polynomial before its sign is determined. Returns
+    `None` if undecidable.
 
     *Formula*: `det(polar_conic) ≠ 0` and `w² > u² + v²`, where
-    `[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the
-    polar matrix, up to scale.<br>
+    `[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the polar
+    matrix, up to scale.<br>
     *Proof*:
     [research/incidence/point_inside_polar_conic.py](../src/research/incidence/point_inside_polar_conic.py)
     """
@@ -223,20 +218,20 @@ def is_outside_polar_conic(
     *,
     simplifier: Simplifier = expand,
 ) -> bool | None:
-    """Tells whether a point is [outside](#incidence.is_outside) a conic that
-    is specified in polar form.
+    """Tells whether a point is [outside](#incidence.is_outside) a conic that is
+    specified in polar form.
 
-    The point is outside iff its preimage under the polar matrix is outside the
-    unit circle. Degenerate polar conics, i.e. ones with a singular matrix,
-    have no outside points.
+    The point is outside iff its preimage under the polar matrix is outside the unit
+    circle. Degenerate polar conics, i.e. ones with a singular matrix, have no outside
+    points.
 
-    Assumes a real polar matrix and a real point. Takes an optional
-    `simplifier` callback that simplifies the sign polynomial before its sign
-    is determined. Returns `None` if undecidable.
+    Assumes a real polar matrix and a real point. Takes an optional `simplifier`
+    callback that simplifies the sign polynomial before its sign is determined. Returns
+    `None` if undecidable.
 
     *Formula*: `det(polar_conic) ≠ 0` and `w² < u² + v²`, where
-    `[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the
-    polar matrix, up to scale.<br>
+    `[u, v, w]ᵀ = adj(polar_conic)·point` is the point's preimage under the polar
+    matrix, up to scale.<br>
     *Proof*:
     [research/incidence/point_inside_polar_conic.py](../src/research/incidence/point_inside_polar_conic.py)
     """
@@ -249,8 +244,8 @@ def is_outside_polar_conic(
 
 
 def _polar_quadratic_form(polar_conic: PolarConic, point: Point) -> Expr:
-    """The unit circle's quadratic form at the point's preimage under the polar
-    matrix, i.e. the point's quadratic form for the conic in quadratic form.
+    """The unit circle's quadratic form at the point's preimage under the polar matrix,
+    i.e. the point's quadratic form for the conic in quadratic form.
     """
     u, v, w = (polar_conic.adjugate() * point_to_vec3(point)).flat()
     return w * w - u * u - v * v
@@ -263,8 +258,8 @@ def are_collinear(
 ) -> bool | None:
     """Tells whether n points are collinear.
 
-    Takes an optional `simplifier` callback that simplifies the collinearity
-    polynomial before it gets compared to zero. Returns `None` if undecidable.
+    Takes an optional `simplifier` callback that simplifies the collinearity polynomial
+    before it gets compared to zero. Returns `None` if undecidable.
     """
     if len(points) <= 2:
         return True
@@ -280,12 +275,11 @@ def are_concurrent(
 ) -> bool | None:
     """Tells whether n lines are concurrent, i.e. go through the same point.
 
-    Takes an optional callback that simplifies the concurrence polynomial
-    before it gets compared to zero. Returns `None` if undecidable.
+    Takes an optional callback that simplifies the concurrence polynomial before it gets
+    compared to zero. Returns `None` if undecidable.
 
-    Leverages the projective point-line duality, and uses the collinearity
-    formula described at
-    <https://en.wikipedia.org/wiki/Incidence_(geometry)#Collinearity>
+    Leverages the projective point-line duality, and uses the collinearity formula
+    described at <https://en.wikipedia.org/wiki/Incidence_(geometry)#Collinearity>
     """
     if len(lines) <= 2:
         return True
@@ -300,11 +294,11 @@ def are_on_same_conic(
 ) -> bool | None:
     """Tells whether up to 6 points lie on the same conic section.
 
-    Takes an optional `simplifier` callback that simplifies the incidence
-    polynomial before it gets compared to zero. Returns `None` if undecidable.
+    Takes an optional `simplifier` callback that simplifies the incidence polynomial
+    before it gets compared to zero. Returns `None` if undecidable.
 
-    *Formula*: Jürgen Richter-Gebert, Perspectives on Projective Geometry,
-    section 10.2 (Conics and Cross-Ratios)
+    *Formula*: Jürgen Richter-Gebert, Perspectives on Projective Geometry, section 10.2
+    (Conics and Cross-Ratios)
 
     *Research*:
     [research/incidence/conconicity.py](../src/research/incidence/conconicity.py)
@@ -329,8 +323,8 @@ def are_cocircular(
 ) -> bool | None:
     """Tells whether n points lie on the same circle.
 
-    Note that four collinear points, as well as three collinear points and an
-    arbitrary ideal point are also considered cocircular.
+    Note that four collinear points, as well as three collinear points and an arbitrary
+    ideal point are also considered cocircular.
 
     Takes an optional `simplifier` callback that simplifies the cocircularity
     determinant before it gets compared to zero. Returns `None` if undecidable.

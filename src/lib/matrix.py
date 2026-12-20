@@ -49,8 +49,8 @@ def is_nonzero_multiple(
 
 
 def _is_nonzero_multiple(a: list[Expr], b: list[Expr]) -> bool | None:
-    """Tells whether two vectors of the same length are non-zero scalar multiples
-    of each other.
+    """Tells whether two vectors of the same length are non-zero scalar multiples of
+    each other.
     """
     # A zero vector is only a multiple of the zero vector.
     if fuzzy_and(e.is_zero for e in a):
@@ -178,15 +178,13 @@ def conic_coefficients(
 def quadratic_form(
     sym_matrix: MatrixBase | MatrixExpr, vector: MatrixBase | MatrixExpr
 ) -> Expr:
-    """Computes the quadratic form for a n⨯n symmetric matrix and an n-element
-    column vector.
+    """Computes the quadratic form for a n⨯n symmetric matrix and an n-element column
+    vector.
 
-    Use case: when `sym_matrix` and `vector` represent a conic and a projective
-    point, respectively, the quadratic form is zero iff the point is on the
-    conic.
+    Use case: when `sym_matrix` and `vector` represent a conic and a projective point,
+    respectively, the quadratic form is zero iff the point is on the conic.
 
-    The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the
-    result.
+    The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the result.
 
     *Formula*: `vᵀ·M·v`
     """
@@ -210,17 +208,17 @@ def _pivot_index(matrix: MatrixBase) -> int | None:
 
 
 class MatrixFunction(MatrixExpr):
-    """Base class of matrix valued functions of a matrix, which stay
-    unevaluated until the result can be determined.
+    """Base class of matrix valued functions of a matrix, which stay unevaluated until
+    the result can be determined.
 
     Subclasses implement
-     - `eval(cls, matrix)` as a class method, returning the result or `None` if
-       it depends on undecidable assumptions, like `sympy.Function.eval`;
-     - the `shape` property of the result.
+    - `eval(cls, matrix)` as a class method, returning the result or `None` if it
+      depends on undecidable assumptions, like `sympy.Function.eval`;
+    - the `shape` property of the result.
 
-    The argument may be an unevaluated `MatrixExpr` itself. Unevaluated
-    instances are `MatrixExpr`s too. Substitutions such as `subs` rebuild them,
-    which retries the evaluation.
+    The argument may be an unevaluated `MatrixExpr` itself. Unevaluated instances are
+    `MatrixExpr`s too. Substitutions such as `subs` rebuild them, which retries the
+    evaluation.
     """
 
     eval: Callable[[MatrixBase | MatrixExpr], MatrixBase | None]
@@ -306,8 +304,8 @@ def skew_matrix(vector3: MatrixBase | MatrixExpr) -> MatrixBase | SkewMatrix:
     - The matrix turns cross products into matrix products: `skew(v)·w = v⨯w`
     - The skew matrix of a cross product `skew(v⨯w)` expands to `w·vᵀ - v·wᵀ`
 
-    Returns an explicit matrix for an explicit vector, and an unevaluated
-    `SkewMatrix` for a matrix expression.
+    Returns an explicit matrix for an explicit vector, and an unevaluated `SkewMatrix`
+    for a matrix expression.
     """
     return SkewMatrix(vector3)
 
@@ -351,11 +349,11 @@ def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn:
 
     The result is a zero vector in case of a zero matrix.
 
-    Returns an unevaluated column vector shaped `MatrixExpr` if none of the
-    elements can be proven non-zero.
+    Returns an unevaluated column vector shaped `MatrixExpr` if none of the elements can
+    be proven non-zero.
 
-    [pivot_column_and_row](#matrix.pivot_column_and_row) also returns the row
-    of the same pivot.
+    [pivot_column_and_row](#matrix.pivot_column_and_row) also returns the row of the
+    same pivot.
     """
     return PivotColumn(matrix)
 
@@ -363,13 +361,13 @@ def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn:
 def pivot_column_and_row(
     matrix: MatrixBase | MatrixExpr,
 ) -> tuple[MatrixBase | PivotColumn, MatrixBase | TransposedPivotRow]:
-    """Returns the column and the transposed row of a matrix for its first
-    provably nonzero element, i.e. two column vectors.
+    """Returns the column and the transposed row of a matrix for its first provably
+    nonzero element, i.e. two column vectors.
 
     The column is the same as [pivot_column](#matrix.pivot_column)`(matrix)`.
 
-    Returns unevaluated column vector shaped `MatrixExpr`s if none of the
-    elements can be proven non-zero.
+    Returns unevaluated column vector shaped `MatrixExpr`s if none of the elements can
+    be proven non-zero.
     """
     explicit = matrix.as_explicit()
     index = _pivot_index(explicit)
@@ -411,12 +409,11 @@ def outer_product_root(
 ) -> MatrixBase | OuterProductRoot:
     """Finds a vector `v` such that `v·vᵀ` equals the given symmetric matrix.
 
-    Such a vector exists iff the matrix has rank ≤ 1. It is unique up to sign,
-    and may be complex. The result is unspecified for other matrices.
+    Such a vector exists iff the matrix has rank ≤ 1. It is unique up to sign, and may
+    be complex. The result is unspecified for other matrices.
 
-    Returns a zero vector in case of a zero matrix, or an unevaluated column
-    vector shaped `MatrixExpr` if none of the diagonal elements can be proven
-    to be non-zero.
+    Returns a zero vector in case of a zero matrix, or an unevaluated column vector
+    shaped `MatrixExpr` if none of the diagonal elements can be proven to be non-zero.
 
     *Formula*: `M.col(i) / √Mᵢᵢ` for any `i` with `Mᵢᵢ ≠ 0`, since
     `(v·vᵀ).col(i) = v·vᵢ` and `(v·vᵀ)ᵢᵢ = vᵢ²`.
@@ -427,8 +424,8 @@ def outer_product_root(
 def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None:
     """Checks if all elements of a matrix are real.
 
-    Checks unevaluated matrix expressions element-wise. Returns a bool or `None`
-    if undecidable.
+    Checks unevaluated matrix expressions element-wise. Returns a bool or `None` if
+    undecidable.
     """
     if not isinstance(matrix, MatrixBase):
         matrix = Matrix(matrix)
@@ -442,9 +439,9 @@ def is_definite_matrix(
 ) -> bool | None:
     """Checks if a real matrix is either positive or negative definite.
 
-    Takes an optional `simplifier` callback that simplifies the diagonal
-    elements and the leading principal minors before their signs get checked.
-    Returns a bool or `None` if the definitess can't be decided.
+    Takes an optional `simplifier` callback that simplifies the diagonal elements and
+    the leading principal minors before their signs get checked. Returns a bool or
+    `None` if the definitess can't be decided.
     """
     # The simple alternative algorithm,
     #
@@ -481,13 +478,12 @@ def is_full_rank(
 ) -> bool | None:
     """Tells whether a matrix has full rank.
 
-    Takes an optional `simplifier` callback that simplifies the determinant
-    before it gets compared to zero. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the determinant before it
+    gets compared to zero. Returns `None` if the result is undecidable.
 
     *Algorithm*: checks whether the determinant of the matrix, or of its
-    [Gram matrix](https://en.wikipedia.org/wiki/Gram_matrix) if it's not
-    square, is nonzero.
+    [Gram matrix](https://en.wikipedia.org/wiki/Gram_matrix) if it's not square, is
+    nonzero.
     """
     rows, cols = matrix.shape
     # is_Rational is only True for rational numbers, not for rational symbols.

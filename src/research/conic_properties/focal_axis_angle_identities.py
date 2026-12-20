@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
-"""Computes how to express the trigonometric functions of the focal axis angle
-from a conic matrix.
+"""Computes how to express the trigonometric functions of the focal axis angle from a
+conic matrix.
 
 The starting point is the formula in focus_directrix_eccentricity.py:
 

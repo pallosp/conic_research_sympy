@@ -17,16 +17,16 @@ def circumcircle[F: Real | Complex](
     """Computes the circle through three points.
 
     If the points are in counterclockwise order, the sign of the matrix matches
-    `circle()`: the conic's value at the center is non-negative. In clockwise
-    order, the matrix is negated.
+    `circle()`: the conic's value at the center is non-negative. In clockwise order, the
+    matrix is negated.
 
     Special cases:
-     - If the points are collinear, the result is the union of their common
-       line and the ideal line.
-     - If exactly one point is ideal, the result is the union of the line
-       through the two finite points and the ideal line.
-     - If two points coincide, or at least two points are ideal, the result is
-       a zero matrix.
+    - If the points are collinear, the result is the union of their common line and the
+      ideal line.
+    - If exactly one point is ideal, the result is the union of the line through the two
+      finite points and the ideal line.
+    - If two points coincide, or at least two points are ideal, the result is a zero
+      matrix.
 
     *Definition*: <https://en.wikipedia.org/wiki/Circumcircle><br>
     *Formula*:
@@ -59,12 +59,12 @@ def circumcenter[F: Real | Complex](
     Returns the center as a homogeneous 3D column vector.
 
     Special cases:
-     - If the points are collinear, the result is the ideal point
-       perpendicular to their common line.
-     - If exactly one point is ideal, the result is the ideal point
-       perpendicular to the line through the two finite points.
-     - If two points coincide, or at least two points are ideal, the result is
-       a zero vector.
+    - If the points are collinear, the result is the ideal point perpendicular to their
+      common line.
+    - If exactly one point is ideal, the result is the ideal point perpendicular to the
+      line through the two finite points.
+    - If two points coincide, or at least two points are ideal, the result is a zero
+      vector.
 
     *Definition*: <https://en.wikipedia.org/wiki/Circumcircle><br>
     *Formula*:
@@ -132,8 +132,8 @@ def steiner_inellipse[F: Real | Complex](
 ) -> Conic[F]:
     """Computes the Steiner inellipse for the given points.
 
-    The ellipse is centered at the triangle's centroid, and is tangent to the
-    triangle's sides at their midpoints.
+    The ellipse is centered at the triangle's centroid, and is tangent to the triangle's
+    sides at their midpoints.
 
     *Definition*: <https://en.wikipedia.org/wiki/Steiner_inellipse><br>
     *Formula*:

@@ -48,8 +48,8 @@ def ideal_point[F: Real | Complex](x: F, y: F) -> PointVector[F]:
 def ideal_point_on_line[F: Real | Complex](line: Line[F]) -> PointVector[F]:
     """Returns the coordinates of the ideal point on the line.
 
-    The first two coordinates specify the line's direction. The third one is
-    always zero.
+    The first two coordinates specify the line's direction. The third one is always
+    zero.
 
     If the line is the ideal line, returns `[0, 0, 0]ᵀ`.
     """
@@ -93,8 +93,8 @@ def point_to_vec3[F: Real | Complex](
 ) -> PointVector[F] | MatrixExpr:
     """Computes the homogeneous coordinates of a projective point.
 
-    Returns 3D column vectors as they are, without copying, and transposes 3D
-    row vectors to columns.
+    Returns 3D column vectors as they are, without copying, and transposes 3D row
+    vectors to columns.
     """
     if isinstance(point, (tuple, list)):
         if len(point) == 2:
@@ -135,11 +135,10 @@ def perpendicular_foot[F: Real | Complex](
     """Computes the foot of the perpendicular through a point to a line.
 
     Special cases:
-     - Returns the line's ideal point if `point` is ideal, or if `line` is
-       [isotropic](#line.is_isotropic_line).
-     - Returns `[0, 0, 0]ᵀ` if the foot is undefined: for the ideal line, for
-       the ideal point in the line's normal direction, and for a point on an
-       isotropic line.
+    - Returns the line's ideal point if `point` is ideal, or if `line` is
+      [isotropic](#line.is_isotropic_line).
+    - Returns `[0, 0, 0]ᵀ` if the foot is undefined: for the ideal line, for the ideal
+      point in the line's normal direction, and for a point on an isotropic line.
 
     *Formula*: <https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_line>
     """

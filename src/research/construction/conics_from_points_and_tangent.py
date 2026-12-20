@@ -2,15 +2,15 @@
 
 """Derives the conics that go through four points and touch a line `t`.
 
-The conics through `p₁…p₄` form the pencil `λ·g + μ·h`, where `g` and `h` are
-the line pairs of `conic_through_points`:
+The conics through `p₁…p₄` form the pencil `λ·g + μ·h`, where `g` and `h` are the line
+pairs of `conic_through_points`:
 
 - `g = g₁g₂ᵀ + g₂g₁ᵀ` with the opposite sides `g₁ = p₁×p₂`, `g₂ = p₃×p₄`
 - `h = h₁h₂ᵀ + h₂h₁ᵀ` with the opposite sides `h₁ = p₁×p₄`, `h₂ = p₂×p₃`
 
 A conic touches `t` iff `tᵀ·adj(conic)·t = 0`. In the derivation below,
-`[t x y] = t·(x×y)` denotes the determinant of `t` and the lines `x` and `y`,
-and `[p q r]` the determinant of the points `p`, `q` and `r`.
+`[t x y] = t·(x×y)` denotes the determinant of `t` and the lines `x` and `y`, and
+`[p q r]` the determinant of the points `p`, `q` and `r`.
 """
 
 from itertools import combinations

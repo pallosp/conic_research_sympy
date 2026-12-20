@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
-"""Shows that the adjugate of the line pair conic `l₁ l₂ᵀ + l₂ l₁ᵀ` is `-x xᵀ`,
-where `x = l₁ × l₂` is the intersection point of the two lines.
+"""Shows that the adjugate of the line pair conic `l₁ l₂ᵀ + l₂ l₁ᵀ` is `-x xᵀ`, where
+`x = l₁ × l₂` is the intersection point of the two lines.
 """
 
 from sympy import Matrix, MatrixSymbol, Symbol, factor, symbols

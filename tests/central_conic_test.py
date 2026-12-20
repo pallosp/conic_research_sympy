@@ -562,8 +562,8 @@ class TestCentralConicDirectrices:
         radius: Complex,
         scale: int,
     ):
-        """The signed distances of each directrix from the center and its focus
-        are the center-directrix distance and the focal parameter.
+        """The signed distances of each directrix from the center and its focus are the
+        center-directrix distance and the focal parameter.
         """
         conic = conic_from_foci_and_radius(focus1, focus2, radius) * scale
         center = conic_center(conic)
@@ -577,8 +577,8 @@ class TestCentralConicDirectrices:
 
     @pytest.mark.parametrize("conic", sample_conics(central=True))
     def test_distances_for_all_central_conics(self, conic: Conic):
-        """The distance identities hold for circles (`zoo`), point conics and
-        crossing lines (0), and the zero-radius circle (`nan`) too.
+        """The distance identities hold for circles (`zoo`), point conics and crossing
+        lines (0), and the zero-radius circle (`nan`) too.
         """
         center = conic_center(conic)
         foci = central_conic_foci(conic)

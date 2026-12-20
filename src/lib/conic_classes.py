@@ -16,12 +16,11 @@ def is_degenerate(
 ) -> bool | None:
     """Tells whether the conic is degenerate.
 
-    Degenerate conics consist of a single projective point or a pair of
-    projective lines. The zero matrix is also considered degenerate.
+    Degenerate conics consist of a single projective point or a pair of projective
+    lines. The zero matrix is also considered degenerate.
 
-    Takes an optional `simplifier` callback that simplifies the conic matrix
-    determinant before it gets compared to zero. Returns `None` if the result
-    is undecidable.
+    Takes an optional `simplifier` callback that simplifies the conic matrix determinant
+    before it gets compared to zero. Returns `None` if the result is undecidable.
     """
     return simplifier(conic.det()).is_zero
 
@@ -33,12 +32,10 @@ def is_nondegenerate(
 ) -> bool | None:
     """Tells whether the conic is non-degenerate.
 
-    Non-degenerate conics include real or imaginary ellipses, parabolas and
-    hyperbolas.
+    Non-degenerate conics include real or imaginary ellipses, parabolas and hyperbolas.
 
-    Takes an optional `simplifier` callback that simplifies the conic matrix
-    determinant before it gets compared to zero. Returns `None` if the result
-    is undecidable.
+    Takes an optional `simplifier` callback that simplifies the conic matrix determinant
+    before it gets compared to zero. Returns `None` if the result is undecidable.
     """
     return fuzzy_not(simplifier(conic.det()).is_zero)
 
@@ -52,9 +49,9 @@ def is_central_conic(
 
     The center may have complex coordinates if the conic's coefficients are complex.
 
-    Takes an optional `simplifier` callback that simplifies the central
-    conicness polynomial before it gets compared to zero. Returns `None` if
-    the result is undecidable.
+    Takes an optional `simplifier` callback that simplifies the central conicness
+    polynomial before it gets compared to zero. Returns `None` if the result is
+    undecidable.
     """
     return fuzzy_not(simplifier(conic[:2, :2].det()).is_zero)
 
@@ -68,9 +65,8 @@ def is_finite_conic(
 
     Returns `False` if any coefficient is non-real.
 
-    Takes an optional `simplifier` callback that simplifies the finiteness
-    polynomial before it gets compared to zero. Returns `None` if the result
-    is undecidable.
+    Takes an optional `simplifier` callback that simplifies the finiteness polynomial
+    before it gets compared to zero. Returns `None` if the result is undecidable.
     """
     return fuzzy_and(
         [is_real_matrix(conic), simplifier(conic[:2, :2].det()).is_positive],
@@ -84,15 +80,14 @@ def is_imaginary_ellipse(
 ) -> bool | None:
     """Tells whether the conic is an imaginary ellipse.
 
-    Imaginary ellipses have real center and focus points, but imaginary radii
-    and eccentricity. In addition, all solutions of their conic equations are
-    points with complex coordinates.
+    Imaginary ellipses have real center and focus points, but imaginary radii and
+    eccentricity. In addition, all solutions of their conic equations are points with
+    complex coordinates.
 
     Returns `False` if any coefficient is non-real.
 
-    Takes an optional `simplifier` callback that simplifies the polynomials
-    whose signs decide the conic type. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the polynomials whose signs
+    decide the conic type. Returns `None` if the result is undecidable.
     """
     return fuzzy_and(
         [is_real_matrix(conic), is_definite_matrix(conic, simplifier=simplifier)],
@@ -106,13 +101,11 @@ def is_ellipse(
 ) -> bool | None:
     """Tells whether the conic is an ellipse.
 
-    Returns `False` for
-    [imaginary ellipses](#conic_classes.is_imaginary_ellipse) and for conics
-    with non-real coefficients.
+    Returns `False` for [imaginary ellipses](#conic_classes.is_imaginary_ellipse) and
+    for conics with non-real coefficients.
 
-    Takes an optional `simplifier` callback that simplifies the polynomials
-    whose signs decide the conic type. Returns `None` if the result is
-    undecidable.
+    Takes an optional `simplifier` callback that simplifies the polynomials whose signs
+    decide the conic type. Returns `None` if the result is undecidable.
     """
     return fuzzy_and(
         [
@@ -145,9 +138,8 @@ def is_circle(conic: Conic[Complex]) -> bool | None:
 def is_complex_circle(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is a circle with real or complex coefficients.
 
-    Such conics are non-degenerate and go through the circular points
-    `(1, ±i, 0)`. They include the imaginary circles. Returns `None` if
-    undecidable.
+    Such conics are non-degenerate and go through the circular points `(1, ±i, 0)`. They
+    include the imaginary circles. Returns `None` if undecidable.
     """
     return fuzzy_and([is_nondegenerate(conic), is_circular(conic)])
 
@@ -200,12 +192,12 @@ def is_rectangular_hyperbola(conic: Conic[Complex]) -> bool | None:
 
 
 def is_circular(conic: Conic[Complex]) -> bool | None:
-    """Tells whether there is a single center point around which the conic is
-    invariant under all rotations.
+    """Tells whether there is a single center point around which the conic is invariant
+    under all rotations.
 
-    Circles, imaginary circles, zero-radius circles have such circular symmetry.
-    Double ideal lines are not considered circular. The center may have complex
-    coordinates if the conic's coefficients are complex.
+    Circles, imaginary circles, zero-radius circles have such circular symmetry. Double
+    ideal lines are not considered circular. The center may have complex coordinates if
+    the conic's coefficients are complex.
 
     Returns `None` if undecidable.
     """
@@ -217,9 +209,9 @@ def is_line_pair(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic is the union of two real projective lines.
 
     A conic is a line pair, such as `x² - y² = 0`, iff it
-     - is degenerate,
-     - is not the zero matrix, and
-     - splits to two real lines.
+    - is degenerate,
+    - is not the zero matrix, and
+    - splits to two real lines.
 
     The lines may coincide, be parallel, or include the ideal line.
 
@@ -246,15 +238,15 @@ def is_double_line(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of two coincident real projective lines.
 
     Returns `False` if any coefficient is non-real, unlike
-    [is_complex_double_line](#conic_classes.is_complex_double_line). Returns
-    `None` if undecidable.
+    [is_complex_double_line](#conic_classes.is_complex_double_line). Returns `None` if
+    undecidable.
     """
     return fuzzy_and([is_real_matrix(conic), is_complex_double_line(conic)])
 
 
 def is_complex_double_line(conic: Conic[Complex]) -> bool | None:
-    """Tells whether the conic consists of two coincident real or complex
-    projective lines.
+    """Tells whether the conic consists of two coincident real or complex projective
+    lines.
 
     Returns `None` if undecidable.
     """
@@ -274,8 +266,8 @@ def is_point_conic(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of a single real projective point.
 
     A conic is a point conic, such as `x² + y² = 0` or `y² + 1 = 0`, iff it
-     - is degenerate, and
-     - splits to two non-real complex conjugate lines.
+    - is degenerate, and
+    - splits to two non-real complex conjugate lines.
 
     The point is the lines' only real point, their intersection. It may be
     [finite](#conic_classes.is_finite_point_conic) or
@@ -315,9 +307,9 @@ def is_ideal_point_conic(conic: Conic[Complex]) -> bool | None:
     """Tells whether the conic consists of a single ideal point.
 
     A conic is an ideal point conic, such as `y² + 1 = 0`, iff it
-     - is degenerate,
-     - has coinciding ideal points, and
-     - splits to two non-real complex conjugate lines.
+    - is degenerate,
+    - has coinciding ideal points, and
+    - splits to two non-real complex conjugate lines.
 
     Returns `False` if any coefficient is non-real. Returns `None` if undecidable.
     """

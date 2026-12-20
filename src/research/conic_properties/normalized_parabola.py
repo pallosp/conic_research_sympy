@@ -3,8 +3,8 @@
 """Proves two lemmas about conic normalization.
 
 - The upper left 2×2 block of a normalized parabola is negative semidefinite.
-- In order to make the upper left 2×2 block of a conic with exactly one ideal
-  point negative semidefinite, the normalization factor must be -sign(a + c).
+- In order to make the upper left 2×2 block of a conic with exactly one ideal point
+  negative semidefinite, the normalization factor must be -sign(a + c).
 """
 
 from typing import cast

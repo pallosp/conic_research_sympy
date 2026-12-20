@@ -14,12 +14,12 @@ def is_homography(
 ) -> bool | None:
     """Checks whether a transformation matrix represents a homography.
 
-    A homography (projective transformation) matrix is a non-singular 3×3
-    matrix, up to scale.
+    A homography (projective transformation) matrix is a non-singular 3×3 matrix, up to
+    scale.
 
-    The optional `simplifier` is applied to the determinant before comparing it
-    to zero. If the determinant cannot be decided to be zero or non-zero after
-    simplification, the function returns `None`.
+    The optional `simplifier` is applied to the determinant before comparing it to zero.
+    If the determinant cannot be decided to be zero or non-zero after simplification,
+    the function returns `None`.
     """
     if transformation.shape != (3, 3):
         return False
@@ -34,14 +34,14 @@ def is_affine_transform(
 ) -> bool | None:
     """Checks whether a matrix represents an affine transformation.
 
-    An affine transformation is represented (up to scale) by a non-singular 3×3
-    matrix whose last row is proportional to (0, 0, 1). Geometrically, affine
-    transformations preserve parallelism and ratios of distances along a line,
-    but not necessarily angles or lengths.
+    An affine transformation is represented (up to scale) by a non-singular 3×3 matrix
+    whose last row is proportional to (0, 0, 1). Geometrically, affine transformations
+    preserve parallelism and ratios of distances along a line, but not necessarily
+    angles or lengths.
 
-    The optional `simplifier` is applied to the affinity checking polynomials
-    before comparing them to zero. If the polynomials cannot be decided to be
-    zero or non-zero after simplification, the function returns `None`.
+    The optional `simplifier` is applied to the affinity checking polynomials before
+    comparing them to zero. If the polynomials cannot be decided to be zero or non-zero
+    after simplification, the function returns `None`.
     """
     if transformation.shape != (3, 3):
         return False
@@ -64,9 +64,9 @@ def is_similarity(
 ) -> bool | None:
     """Checks whether a matrix represents a similarity transformation.
 
-    The optional `simplifier` is applied to the similarity checking polynomials
-    before comparing them to zero. If the polynomials cannot be decided to be
-    zero or non-zero after simplification, the function returns `None`.
+    The optional `simplifier` is applied to the similarity checking polynomials before
+    comparing them to zero. If the polynomials cannot be decided to be zero or non-zero
+    after simplification, the function returns `None`.
     """
     if transformation.shape != (3, 3):
         return False
@@ -90,9 +90,9 @@ def is_congruence(
 ) -> bool | None:
     """Checks whether a matrix represents a congruence transformation.
 
-    The optional `simplifier` is applied to the congruence checking polynomials
-    before comparing them to zero. If the polynomials cannot be decided to be
-    zero or non-zero after simplification, the function returns `None`.
+    The optional `simplifier` is applied to the congruence checking polynomials before
+    comparing them to zero. If the polynomials cannot be decided to be zero or non-zero
+    after simplification, the function returns `None`.
     """
     if transformation.shape != (3, 3):
         return False
@@ -114,9 +114,9 @@ def is_involution(
 ) -> bool | None:
     """Checks whether applying the transformation twice is the identity.
 
-    The optional `simplifier` is applied to the matrix elements before
-    comparing them to zero. If they cannot be decided to be zero or non-zero
-    after simplification, the function returns `None`.
+    The optional `simplifier` is applied to the matrix elements before comparing them to
+    zero. If they cannot be decided to be zero or non-zero after simplification, the
+    function returns `None`.
     """
     if transformation.shape != (3, 3):
         return False

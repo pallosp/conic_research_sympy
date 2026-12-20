@@ -3,15 +3,14 @@
 """Decides whether a point is inside or outside a conic given in polar form.
 
 Notations:
- - polar: real polar conic matrix, mapping the unit circle to the conic
- - unit_circle = diag(-1, -1, 1): the circle 1 - x² - y² = 0
- - conic: the same conic in quadratic form
- - point: real point vector
- - [u, v, w]ᵀ = adj(polar)·point: the point's preimage, up to scale
+- polar: real polar conic matrix, mapping the unit circle to the conic
+- unit_circle = diag(-1, -1, 1): the circle 1 - x² - y² = 0
+- conic: the same conic in quadratic form
+- point: real point vector
+- [u, v, w]ᵀ = adj(polar)·point: the point's preimage, up to scale
 
-See research/incidence/point_inside_conic.py for the general criterion: the
-point is inside the conic iff det(conic)·pointᵀ·conic·point > 0, and outside
-iff it's < 0.
+See research/incidence/point_inside_conic.py for the general criterion: the point is
+inside the conic iff det(conic)·pointᵀ·conic·point > 0, and outside iff it's < 0.
 """
 
 from sympy import Eq, Matrix, Symbol, symbols

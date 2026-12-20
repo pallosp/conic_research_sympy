@@ -41,8 +41,7 @@ def parallel_line[F: Real | Complex](
 ) -> Line[F]:
     """Constructs a line through a point parallel to a line.
 
-    To shift a line by a given distance instead, use
-    [offset_line](#line.offset_line).
+    To shift a line by a given distance instead, use [offset_line](#line.offset_line).
     """
     x, y = point_to_xy(through_point)
     a, b, _ = with_line.flat()
@@ -52,9 +51,9 @@ def parallel_line[F: Real | Complex](
 def offset_line(line: Line, distance: Real) -> Line:
     """Shifts a line by the given distance in the direction of its normal vector.
 
-    The normal vector is the one returned by [line_normal](#line.line_normal)
-    by default. Negative distances shift the line in the opposite direction.
-    The ideal line is left unchanged.
+    The normal vector is the one returned by [line_normal](#line.line_normal) by
+    default. Negative distances shift the line in the opposite direction. The ideal line
+    is left unchanged.
 
     To construct a parallel line through a given point instead, use
     [parallel_line](#line.parallel_line).
@@ -82,15 +81,15 @@ def line_through_point(
     """Constructs a line through a point with the given direction or normal vector.
 
     The direction can be specified as
-     - a 2D direction vector: `direction=(dx, dy)`
-     - an ideal point on the line: `direction=(dx, dy, 0)`
-     - a 2D normal vector: `normal=(nx, ny)`
-     - an ideal point on the perpendicular line: `normal=(nx, ny, 0)`
+    - a 2D direction vector: `direction=(dx, dy)`
+    - an ideal point on the line: `direction=(dx, dy, 0)`
+    - a 2D normal vector: `normal=(nx, ny)`
+    - an ideal point on the perpendicular line: `normal=(nx, ny, 0)`
 
     Special cases:
-     - returns `[0, 0, 0]ᵀ` for a zero direction or normal vector
-     - raises a `ValueError` unless exactly one of `direction` and `normal` is
-       given, or if the given vector has wrong shape
+    - returns `[0, 0, 0]ᵀ` for a zero direction or normal vector
+    - raises a `ValueError` unless exactly one of `direction` and `normal` is given, or
+      if the given vector has wrong shape
 
     *Identities*:
     - [line_normal](#line.line_normal)(line_through_point(p, normal=(x, y))) =
@@ -109,15 +108,15 @@ def line_through_point(
 def angle_bisector(line1: Line, line2: Line) -> Line:
     """Constructs the angle bisector of two lines.
 
-    Chooses the bisector whose points substituted into the lines' equations have
-    the same sign. Negate one of the lines to get the other angle bisector.
+    Chooses the bisector whose points substituted into the lines' equations have the
+    same sign. Negate one of the lines to get the other angle bisector.
 
     Special cases:
-     - AngleBisector(parallel finite lines, opposite direction) = center line
-     - AngleBisector(coincident finite lines, same direction) = `[0, 0, 0]ᵀ`
-     - AngleBisector(other parallel finite lines, same direction) = ideal line
-     - AngleBisector(ideal line, ideal line) = `[0, 0, 0]ᵀ`
-     - AngleBisector(ideal line, finite line) = ideal line
+    - AngleBisector(parallel finite lines, opposite direction) = center line
+    - AngleBisector(coincident finite lines, same direction) = `[0, 0, 0]ᵀ`
+    - AngleBisector(other parallel finite lines, same direction) = ideal line
+    - AngleBisector(ideal line, ideal line) = `[0, 0, 0]ᵀ`
+    - AngleBisector(ideal line, finite line) = ideal line
 
     *Formula*:
     [research/construction/angle_bisector.py](../src/research/construction/angle_bisector.py)
@@ -144,13 +143,13 @@ def line_normal(
 ) -> PointVector:
     """Returns the normal vector of a line, represented as an ideal point.
 
-    By default, it points to the [positive side](#distance.point_line_distance) of
-    the line. If a `toward` point is given, the normal is flipped when
-    `line · toward < 0`. For finite points `(x, y)` or `[x, y, z]ᵀ` with `z > 0`, it
-    thus points toward the half-plane containing the point.
+    By default, it points to the [positive side](#distance.point_line_distance) of the
+    line. If a `toward` point is given, the normal is flipped when `line · toward < 0`.
+    For finite points `(x, y)` or `[x, y, z]ᵀ` with `z > 0`, it thus points toward the
+    half-plane containing the point.
 
     Special cases:
-     - `[0, 0, 0]ᵀ` for the ideal line, or if `toward` lies on the line
+    - `[0, 0, 0]ᵀ` for the ideal line, or if `toward` lies on the line
 
     *Identities*:
     - line · line_normal(line) > 0 — for finite real lines
@@ -179,8 +178,8 @@ def are_parallel(line1: Line[Complex], line2: Line[Complex]) -> bool | None:
 def are_perpendicular(line1: Line[Complex], line2: Line[Complex]) -> bool | None:
     """Tells whether line1 and line2 are perpendicular.
 
-    Returns `True` if they are perpendicular, `False` if not, `None` if
-    undecidable. Considers the ideal line perpendicular to everything.
+    Returns `True` if they are perpendicular, `False` if not, `None` if undecidable.
+    Considers the ideal line perpendicular to everything.
     """
     a1, b1, _ = line1.flat()
     a2, b2, _ = line2.flat()
@@ -191,13 +190,11 @@ def is_isotropic_line(line: Line[Complex]) -> bool | None:
     """Tells whether a line is isotropic, i.e. a finite line through a
     [circular point](#point.CIRCULAR_POINTS).
 
-    A line `ax + by + c = 0` is isotropic if `a² + b² = 0` and `(a, b) ≠ (0, 0)`,
-    i.e. its slope is `±i`. Its normal vector is also its direction, so it's
-    perpendicular to itself. The ideal line goes through both circular points,
-    but isn't isotropic.
+    A line `ax + by + c = 0` is isotropic if `a² + b² = 0` and `(a, b) ≠ (0, 0)`, i.e.
+    its slope is `±i`. Its normal vector is also its direction, so it's perpendicular to
+    itself. The ideal line goes through both circular points, but isn't isotropic.
 
-    Returns `True` if the line is isotropic, `False` if not, `None` if
-    undecidable.
+    Returns `True` if the line is isotropic, `False` if not, `None` if undecidable.
 
     *Definition*: <https://mathworld.wolfram.com/IsotropicLine.html>
     """

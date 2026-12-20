@@ -43,10 +43,9 @@ def asymptote_focal_axis_angle(hyperbola: Conic) -> Expr:
       - non-circular finite point conics: imaginary angle
       - ideal point conics: 0
     - *line pairs*
-       - crossing lines: positive angle; α or π/2-α depending on the lines'
-         directions
-       - parallel lines, double lines: 0
-       - conics containing the ideal line: `nan`
+      - crossing lines: positive angle; α or π/2-α depending on the lines' directions
+      - parallel lines, double lines: 0
+      - conics containing the ideal line: `nan`
 
     *Identities*:
     - asymptote_focal_axis_angle = acos(1 / [eccentricity](#conic.eccentricity))
@@ -63,12 +62,11 @@ def asymptote_focal_axis_angle(hyperbola: Conic) -> Expr:
 def asymptote_conic(hyperbola: Conic) -> Conic:
     """Computes the line pair conic representing the hyperbola's asymptotes.
 
-    Turns ellipses into point conics at their center, preserving the axis
-    directions. The function is equivalent to
+    Turns ellipses into point conics at their center, preserving the axis directions.
+    The function is equivalent to
     [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero).
 
-    For non-degenerate hyperbolas, the asymptotes are the tangents through
-    the center:
+    For non-degenerate hyperbolas, the asymptotes are the tangents through the center:
     [tangent_pair_conic](#conic.tangent_pair_conic)`(hyperbola, center)`.
 
     *Research*:

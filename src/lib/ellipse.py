@@ -19,11 +19,11 @@ def ellipse[F: Real | Complex](
     r1_angle: Real | None = None,
     r1_direction: Direction | None = None,
 ) -> Conic[F]:
-    """Constructs an ellipse from its center, radii, and either the
-    direction vector of the first radius or its angle to horizontal.
+    """Constructs an ellipse from its center, radii, and either the direction vector of
+    the first radius or its angle to horizontal.
 
-    If neither `r1_angle` nor `r1_direction` is given, `r1` is horizontal.
-    The signs of the radii don't matter.
+    If neither `r1_angle` nor `r1_direction` is given, `r1` is horizontal. The signs of
+    the radii don't matter.
 
     Result by the radii:
 
@@ -37,8 +37,8 @@ def ellipse[F: Real | Complex](
     | 0         | ≠ 0       | double line through the center along `r2` |
     | 0         | 0         | zero matrix                               |
 
-    `r1_direction` doesn't have to be a unit vector. If it's the zero vector,
-    the result is the zero matrix.
+    `r1_direction` doesn't have to be a unit vector. If it's the zero vector, the result
+    is the zero matrix.
 
     *Formula*:
     [research/construction/ellipse_from_params.py](../src/research/construction/ellipse_from_params.py)
@@ -83,8 +83,8 @@ def ellipse_from_foci_and_point(
     | distinct   | between the foci, inclusive | double line through the foci |
     | distinct   | elsewhere                   | ellipse                      |
 
-    The points must be finite. If any of them is ideal, the result contains
-    `nan` elements.
+    The points must be finite. If any of them is ideal, the result contains `nan`
+    elements.
 
     *Formula*:
     [research/construction/ellipse_from_foci_and_point.py](../src/research/construction/ellipse_from_foci_and_point.py)

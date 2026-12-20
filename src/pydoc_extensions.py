@@ -1,7 +1,7 @@
 """pydoc-markdown plugins for `type` statements and generic functions.
 
-pydoc-markdown's built-in loader skips `type` statements and drops the type
-parameters of generic functions.
+pydoc-markdown's built-in loader skips `type` statements and drops the type parameters
+of generic functions.
 """
 
 import dataclasses

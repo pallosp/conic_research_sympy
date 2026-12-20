@@ -1,17 +1,16 @@
 #!/usr/bin/env python
 
-"""Computes the conic whose vertices are `center ± v` and which contains the
-point `p`.
+"""Computes the conic whose vertices are `center ± v` and which contains the point `p`.
 
 In the results `r = |v|` is the distance between the center and the vertices.
 
-The conics touching the vertex tangents at the two vertices form a pencil. The
-results express the conic as a sum of two members of this pencil:
- - the pair of tangents at the vertices: the lines through `center + v` and
-   `center - v` perpendicular to `v`, as a degenerate conic, and
- - either the circle whose diameter is the segment between the vertices, or
-   the double line through the center in the direction of `v`, i.e. the line
-   containing the vertices counted twice.
+The conics touching the vertex tangents at the two vertices form a pencil. The results
+express the conic as a sum of two members of this pencil:
+- the pair of tangents at the vertices: the lines through `center + v` and `center - v`
+  perpendicular to `v`, as a degenerate conic, and
+- either the circle whose diameter is the segment between the vertices, or the double
+  line through the center in the direction of `v`, i.e. the line containing the vertices
+  counted twice.
 """
 
 from itertools import combinations
@@ -81,15 +80,15 @@ def difference_of_squares(expr: Expr) -> Expr:
 
 
 def conic_formula(center: FinitePoint, *, double_line: bool = False) -> Expr:
-    """Derives the conic with vertices at `center ± v` through `p` as an
-    unevaluated sum of two matrices.
+    """Derives the conic with vertices at `center ± v` through `p` as an unevaluated sum
+    of two matrices.
 
-    The sum consists of two members of the pencil of conics touching the
-    vertex tangents at the vertices:
-     - the pair of tangents at the vertices: the lines through `center + v` and
-       `center - v` perpendicular to `v`, as a degenerate conic, and
-     - the circle centered at `center` with radius `|v|` (default), or the double
-       line through `center` in the direction of `v` (`double_line=True`).
+    The sum consists of two members of the pencil of conics touching the vertex tangents
+    at the vertices:
+    - the pair of tangents at the vertices: the lines through `center + v` and
+      `center - v` perpendicular to `v`, as a degenerate conic, and
+    - the circle centered at `center` with radius `|v|` (default), or the double line
+      through `center` in the direction of `v` (`double_line=True`).
 
     The result is expressed with `r = |v|`: `vx² + vy²` is replaced with `r²`.
     """

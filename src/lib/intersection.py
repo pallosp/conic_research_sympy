@@ -17,8 +17,7 @@ if TYPE_CHECKING:
 def line_x_line[F: Real | Complex](line1: Line[F], line2: Line[F]) -> PointVector[F]:
     """Computes the intersection of two lines.
 
-    Returns an ideal point if the lines are parallel, or `[0, 0, 0]ᵀ` if they
-    coincide.
+    Returns an ideal point if the lines are parallel, or `[0, 0, 0]ᵀ` if they coincide.
     """
     return line1.cross(line2)
 
@@ -32,15 +31,15 @@ def conic_x_line(
     """Intersects a conic with a line. Returns two points.
 
     Special cases:
-     - The intersection points coincide if the line is tangent to the conic.
-     - They are complex conjugates if the line doesn't intersect the conic at
-       a real point.
-     - May return unevaluated `MatrixExpr`s for symbolic conics or lines,
-       when none of the intersection matrix elements can be proven non-zero.
-     - Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the entire line.
+    - The intersection points coincide if the line is tangent to the conic.
+    - They are complex conjugates if the line doesn't intersect the conic at a real
+      point.
+    - May return unevaluated `MatrixExpr`s for symbolic conics or lines, when none of
+      the intersection matrix elements can be proven non-zero.
+    - Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the entire line.
 
-    *Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry,
-    section 11.3
+    *Algorithm*: Jürgen Richter-Gebert, Perspectives on Projective Geometry, section
+    11.3
     """
     # Notation: l = line, C = conic, B = skew_mat.
     #

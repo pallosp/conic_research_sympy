@@ -18,11 +18,11 @@ def parabolas_through_points(
 ) -> tuple[Conic[Complex], Conic[Complex]]:
     """Computes the two parabolas that go through four points.
 
-    Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent)
-    with the ideal line as the tangent, but simpler to evaluate.
+    Same as [conics_from_points_and_tangent](#conic.conics_from_points_and_tangent) with
+    the ideal line as the tangent, but simpler to evaluate.
 
-    Result for real, distinct points. The quadrilaterals are the ones the points
-    are vertices of, in any order. The sign is that of
+    Result for real, distinct points. The quadrilaterals are the ones the points are
+    vertices of, in any order. The sign is that of
     `z₁z₂z₃z₄·[p₁ p₂ p₃][p₁ p₂ p₄][p₁ p₃ p₄][p₂ p₃ p₄]`, where `zᵢ` is the last
     coordinate of `pᵢ` and `[pᵢ pⱼ pₖ]` is the determinant of three points.
 
@@ -41,8 +41,8 @@ def parabolas_through_points(
     | 0    | four collinear                          | zero matrices                   |
 
     ¹ See [is_complex_parabola](#conic_classes.is_complex_parabola).<br>
-    ² The line through the three collinear points and its parallel through the
-    fourth point.<br>
+    ² The line through the three collinear points and its parallel through the fourth
+    point.<br>
     ³ The line through the finite points and the ideal line.<br>
     ⁴ Depending on the order of the points, one of them may be a zero matrix.
 
@@ -115,8 +115,8 @@ def parabola_directrix(parabola: Conic) -> Line:
 
 
 def _parabola_focus_from_adjugate(parabola_adjugate: MatrixBase) -> PointVector:
-    """Computes the focus of a parabola represented as the adjugate of a
-    conic matrix. See [parabola_focus](#parabola.parabola_focus) for the details.
+    """Computes the focus of a parabola represented as the adjugate of a conic matrix.
+    See [parabola_focus](#parabola.parabola_focus) for the details.
     """
     a, _, c, d, e, f = conic_coefficients(parabola_adjugate)
     if f.is_zero is False:
@@ -167,11 +167,10 @@ def parabola_direction(parabola: Conic) -> PointVector:
     """Computes the direction of a parabola modulo 2π.
 
     Unlike [focal_axis_direction](#conic_direction.focal_axis_direction), which
-    determines the direction only modulo π, this function resolves the full
-    orientation.
+    determines the direction only modulo π, this function resolves the full orientation.
 
-    Returns the ideal point representing the parabola’s direction. This point
-    coincides with both the ideal point lying on the parabola and its
+    Returns the ideal point representing the parabola’s direction. This point coincides
+    with both the ideal point lying on the parabola and its
     [projective_conic_center](#conic.projective_conic_center).
     """
     if is_parabola(parabola) is False:
@@ -220,16 +219,16 @@ def parabola_focal_parameter(parabola: Conic) -> Expr:
 
 
 def parabola_focal_length(parabola: Conic) -> Expr:
-    """Computes the parabola's focal length, i.e. the distance between its focus
-    and vertex. Also known as the periapsis distance.
+    """Computes the parabola's focal length, i.e. the distance between its focus and
+    vertex. Also known as the periapsis distance.
 
     *Identities*:
     - parabola_focal_length =
       [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2
 
-    *Proof*: like every point of the parabola, the vertex is equidistant from
-    the focus and the directrix. It also lies on the focal axis between them,
-    hence it bisects the focus-directrix segment.
+    *Proof*: like every point of the parabola, the vertex is equidistant from the focus
+    and the directrix. It also lies on the focal axis between them, hence it bisects the
+    focus-directrix segment.
     """
     a, c, _ = parabola.diagonal().flat()
     return sqrt(-parabola.det() / (a + c) ** 3) / 2

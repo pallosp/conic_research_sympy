@@ -48,8 +48,8 @@ print(HORIZONTAL_LINE + "\n")
 def _simplify_focal_param(conic: Conic, focal_param: Expr, abs_disc: Expr) -> Expr:
     """Simplifies a central conic's focal parameter formula.
 
-    `conic` must be built from the module-level `a`, ..., `f` symbols.
-    `abs_disc` is the value of `|b² - ac|`.
+    `conic` must be built from the module-level `a`, ..., `f` symbols. `abs_disc` is the
+    value of `|b² - ac|`.
     """
     disc_factorized = (
         (sign(det) * sqrt((a - c) ** 2 + 4 * b**2) + a + c)
@@ -122,8 +122,8 @@ def ellipse_focal_param(conic: Conic) -> Expr:
       = (r - linecc) * (1 + r / linecc)
       = (r² - linecc²) / linecc
 
-    For imaginary ellipses r is imaginary, making D - F negative: the center
-    lies between the focus and the directrix.
+    For imaginary ellipses r is imaginary, making D - F negative: the center lies
+    between the focus and the directrix.
     """
     linecc = linear_eccentricity(conic)
     r = primary_radius(conic)

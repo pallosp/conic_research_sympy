@@ -37,15 +37,15 @@ class ConicNormFactor(DefinedFunction):
     1. If `det(C) ≠ 0`, the factor `sign(det(C))` makes `det(N)` positive.
     2. If the upper left 2×2 block `[[a, b], [b, c]]` is semidefinite and nonzero
        (`b² ≤ a·c` and `a+c ≠ 0`), the factor `-sign(a+c)` makes it negative
-       semidefinite in `N`. If `C` is semidefinite, `N` becomes negative
-       semidefinite too.
+       semidefinite in `N`. If `C` is semidefinite, `N` becomes negative semidefinite
+       too.
     3. If `C` is semidefinite and nonzero, the factor `-sign(f)` where `f = C[2, 2]`
        makes `N` negative semidefinite. After rule 2, this only applies when `f` is the
        only nonzero element of `C`.
     4. Otherwise, the factor is 1.
 
-    The table lists the definiteness of `N` and of its upper left 2×2 block.
-    Circles count as ellipses.
+    The table lists the definiteness of `N` and of its upper left 2×2 block. Circles
+    count as ellipses.
 
     | conic               | N             | N[:2, :2]       | factor                   |
     |---------------------|---------------|-----------------|--------------------------|
@@ -152,10 +152,10 @@ def _degenerate_conic_norm_factor(
     """Computes `ConicNormFactor` for degenerate conics.
 
     The factor is -1 in two cases, and 1 otherwise:
-    - The discriminant `b² - a·c` is ≤ 0 and the trace `a+c` is positive. This
-      covers point conics, parallel lines and finite double lines. A nonzero
-      semidefinite 2×2 block has the sign of its trace, so the factor makes
-      the block negative semidefinite.
+    - The discriminant `b² - a·c` is ≤ 0 and the trace `a+c` is positive. This covers
+      point conics, parallel lines and finite double lines. A nonzero semidefinite 2×2
+      block has the sign of its trace, so the factor makes the block negative
+      semidefinite.
     - The conic is a double ideal line with `f > 0`.
     """
     a, b, c, d, e, f = conic_coefficients(conic)
@@ -180,15 +180,15 @@ def hyperbola_sign(conic: Conic) -> Expr:
     | hyperbola, crossing line pair | -1    |
     | other conic                   | 1     |
 
-    Multiplying a property by it makes the property directed for hyperbolas,
-    while keeping it positive for parabolas. `sign(a·c - b²)` would do the former,
-    but it is 0 for parabolas.
+    Multiplying a property by it makes the property directed for hyperbolas, while
+    keeping it positive for parabolas. `sign(a·c - b²)` would do the former, but it is 0
+    for parabolas.
 
     Directed properties let ellipses and hyperbolas share their identities. E.g.
     [focal parameter](#conic.focal_parameter) =
     [secondary radius](#central_conic.secondary_radius)² /
-    [linear eccentricity](#central_conic.linear_eccentricity) holds for both, while
-    an unsigned focal parameter would need a minus sign for hyperbolas.
+    [linear eccentricity](#central_conic.linear_eccentricity) holds for both, while an
+    unsigned focal parameter would need a minus sign for hyperbolas.
     """
     a, b, c, *_ = conic_coefficients(conic)
     return Piecewise((-1, b * b > a * c), (1, True))
@@ -200,24 +200,21 @@ def focal_axis_direction(conic: Conic) -> PointVector:
     The focal axis is also known as the transverse axis.
 
     Properties:
-    - The focal axis is treated as an undirected line; its angle to the
-      horizontal lies in the (-π/2, π/2] interval. For the full direction of a
-      parabola, use [parabola_direction](#parabola.parabola_direction) instead.
+    - The focal axis is treated as an undirected line; its angle to the horizontal lies
+      in the (-π/2, π/2] interval. For the full direction of a parabola, use
+      [parabola_direction](#parabola.parabola_direction) instead.
     - Returns `[0, 0, 0]ᵀ` for circles and
-      [circular conics](#conic_classes.is_circular), including zero-radius
-      circles.
+      [circular conics](#conic_classes.is_circular), including zero-radius circles.
     - Point conics constructed by
-      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-      preserve the axis direction of the original real or imaginary ellipse.
+      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) preserve the
+      axis direction of the original real or imaginary ellipse.
     - Line pair conics constructed by
-      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
-      have no such property.
+      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola) have no
+      such property.
     - For crossing lines `l₁` and `l₂`, the focal axis of
       [line_pair_conic](#degenerate_conic.line_pair_conic)(l₁, l₂) and
-      [angle_bisector](#line.angle_bisector)(l₁, l₂) point in the same
-      direction.
-    - The focal axis of parallel line pairs and double lines is parallel to
-      the lines.
+      [angle_bisector](#line.angle_bisector)(l₁, l₂) point in the same direction.
+    - The focal axis of parallel line pairs and double lines is parallel to the lines.
 
     *Identities*:
     - x² : y² : x·y<br>
@@ -248,17 +245,16 @@ def conjugate_axis_direction(conic: Conic) -> PointVector:
     It's equivalent to the ideal point on the directrix.
 
     Properties:
-    - The conjugate axis is treated as an undirected line; its angle to the
-      horizontal lies in the (0, π] interval.
+    - The conjugate axis is treated as an undirected line; its angle to the horizontal
+      lies in the (0, π] interval.
     - Returns `[0, 0, 0]ᵀ` for circles and
-      [circular conics](#conic_classes.is_circular), including zero-radius
-      circles.
+      [circular conics](#conic_classes.is_circular), including zero-radius circles.
     - Point conics constructed by
-      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse)
-      preserve the axis direction of the original real or imaginary ellipse.
+      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(ellipse) preserve the
+      axis direction of the original real or imaginary ellipse.
     - Line pair conics constructed by
-      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola)
-      have no such property.
+      [shrink_conic_to_zero](#central_conic.shrink_conic_to_zero)(hyperbola) have no
+      such property.
 
     *Identities*:
     - x² : y² : x·y<br>
@@ -280,8 +276,8 @@ def conjugate_axis_direction(conic: Conic) -> PointVector:
 def focal_eigenvalue(conic: Conic) -> Expr:
     """Computes the focal axis eigenvalue of a conic's upper left 2×2 block.
 
-    The [focal axis direction](#conic_direction.focal_axis_direction) is a
-    corresponding eigenvector. The other eigenvalue is the
+    The [focal axis direction](#conic_direction.focal_axis_direction) is a corresponding
+    eigenvector. The other eigenvalue is the
     [conjugate eigenvalue](#conic_direction.conjugate_eigenvalue).
 
     Return value by conic type:

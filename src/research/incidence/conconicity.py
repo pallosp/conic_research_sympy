@@ -19,8 +19,8 @@ if TYPE_CHECKING:
 def richter_gebert_poly(six_points: Sequence[Matrix]) -> Expr:
     """Tells whether six points lie on the same conic.
 
-    Uses the formula derived at Jürgen Richter-Gebert, Perspectives on
-    Projective Geometry, section 10.2 (Conics and Cross-Ratios)
+    Uses the formula derived at Jürgen Richter-Gebert, Perspectives on Projective
+    Geometry, section 10.2 (Conics and Cross-Ratios)
     """
     d = [
         Matrix.hstack(p, q, r).det()
