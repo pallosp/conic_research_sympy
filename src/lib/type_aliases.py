@@ -32,7 +32,7 @@ type Complex = Expr | int | float | complex
 #: A point given by its Euclidean coordinates `(x, y)` or its homogeneous
 #: coordinates `(x, y, z)`, as a tuple, a list or a column vector. The
 #: coordinates of a `Point[Complex]` may be complex.
-type Point[F: Real | Complex = Real] = (
+type Point[F: (Real | Complex) = Real] = (
     MatrixBase
     | tuple[F, F]
     | tuple[F, F, F]
@@ -47,14 +47,14 @@ type Point[F: Real | Complex = Real] = (
 
 #: Same as [Point](#type_aliases.Point), but conveys that the point is
 #: expected to be finite, i.e. not an ideal point.
-type FinitePoint[F: Real | Complex = Real] = Point[F]
+type FinitePoint[F: (Real | Complex) = Real] = Point[F]
 
 #: A point as a homogeneous 3D column vector `(x, y, z)ᵀ`. Functions that
 #: return projective points use this type; those returning Euclidean
 #: coordinates return a 2D `Matrix` instead, except
 #: [point_to_xy](#point.point_to_xy), which returns a tuple. The coordinates
 #: of a `PointVector[Complex]` may be complex.
-type PointVector[F: Real | Complex = Real] = MatrixBase
+type PointVector[F: (Real | Complex) = Real] = MatrixBase
 
 #: A direction given by a 2D vector `(dx, dy)` or by the ideal point
 #: `(dx, dy, 0)`, as a tuple, a list or a column vector. The vector's length
@@ -72,14 +72,14 @@ type Direction = (
 
 #: A projective line `ax + by + c = 0`, represented as the 3D column vector
 #: `(a, b, c)ᵀ`. The coefficients of a `Line[Complex]` may be complex.
-type Line[F: Real | Complex = Real] = MatrixBase
+type Line[F: (Real | Complex) = Real] = MatrixBase
 
 #: A conic section `ax² + 2bxy + cy² + 2dx + 2ey + f = 0`, represented as the
 #: 3x3 symmetric matrix `[[a, b, d], [b, c, e], [d, e, f]]`. The coefficients
 #: are real, except in a `Conic[Complex]`. Real conics include the
 #: [imaginary ellipses](#conic_classes.is_imaginary_ellipse), whose points are
 #: all complex.
-type Conic[F: Real | Complex = Real] = MatrixBase
+type Conic[F: (Real | Complex) = Real] = MatrixBase
 
 #: A conic in polar parametric form, represented as a 3x3 matrix `M` such that
 #: `M * (cos θ, sin θ, 1)ᵀ` traces the homogeneous coordinates of its points.
