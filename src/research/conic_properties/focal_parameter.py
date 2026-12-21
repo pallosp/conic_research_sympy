@@ -6,7 +6,7 @@ from sympy import Abs, Expr, Symbol, expand, sign, sqrt, symbols
 
 from lib.central_conic import linear_eccentricity, primary_radius
 from lib.conic import projective_conic_center
-from lib.conic_direction import ConicNormFactor
+from lib.conic_direction import ConicNormFactor, conjugate_eigenvalue, focal_eigenvalue
 from lib.distance import point_line_distance
 from lib.matrix import conic_matrix
 from lib.parabola import parabola_directrix, parabola_focus
@@ -45,24 +45,18 @@ println_indented(parabola_fp)
 print(HORIZONTAL_LINE + "\n")
 
 
-def _simplify_focal_param(conic: Conic, focal_param: Expr, abs_disc: Expr) -> Expr:
+def _simplify_focal_param(conic: Conic, focal_param: Expr, disc_sign: int) -> Expr:
     """Simplifies a central conic's focal parameter formula.
 
-    `conic` must be built from the module-level `a`, ..., `f` symbols. `abs_disc` is the
-    value of `|b² - ac|`.
+    `conic` must be built from the module-level `a`, ..., `f` symbols.
     """
-    disc_factorized = (
-        (sign(det) * sqrt((a - c) ** 2 + 4 * b**2) + a + c)
-        * (sign(det) * sqrt((a - c) ** 2 + 4 * b**2) - a - c)
-        / 4
-    )
-    assert disc_factorized.expand() == b * b - a * c
-
     return (
-        focal_param.subs(conic.det(), det)
+        focal_param.subs((a - c) ** 2, expand((a - c) ** 2))
+        .subs(conic.det(), det)
+        .subs(Abs(b * b - a * c), disc_sign * (b * b - a * c))
+        .subs(a * c - b * b, focal_eigenvalue(conic) * conjugate_eigenvalue(conic))
+        .subs(Abs(det), det * sign(det))
         .subs(ConicNormFactor(conic), sign(det))
-        .subs(Abs(b * b - a * c), abs_disc)
-        .subs(b * b - a * c, disc_factorized)
         .subs(Abs(det), det * sign(det))
         .simplify()
     )
@@ -95,7 +89,7 @@ def hyperbola_focal_param(conic: Conic) -> Expr:
     linecc = linear_eccentricity(conic)
     r = primary_radius(conic)
     focal_param = (r**2 - linecc**2) / linecc
-    return _simplify_focal_param(conic, focal_param, b * b - a * c)
+    return _simplify_focal_param(conic, focal_param, 1)
 
 
 def ellipse_focal_param(conic: Conic) -> Expr:
@@ -128,7 +122,7 @@ def ellipse_focal_param(conic: Conic) -> Expr:
     linecc = linear_eccentricity(conic)
     r = primary_radius(conic)
     focal_param = (r**2 - linecc**2) / linecc
-    return _simplify_focal_param(conic, focal_param, a * c - b * b)
+    return _simplify_focal_param(conic, focal_param, -1)
 
 
 generic_conic = conic_matrix(a, b, c, d, e, f)
