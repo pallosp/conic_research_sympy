@@ -31,7 +31,12 @@ from lib.conic_direction import (
     focal_eigenvalue,
     hyperbola_sign,
 )
-from lib.degenerate_conic import ZERO_CONIC, line_pair_conic, point_conic
+from lib.degenerate_conic import (
+    DOUBLE_IDEAL_LINE,
+    ZERO_CONIC,
+    line_pair_conic,
+    point_conic,
+)
 from lib.ellipse import ellipse
 from lib.incidence import conic_contains_line
 from lib.line import IDEAL_LINE, X_AXIS, Y_AXIS, angle_bisector
@@ -46,10 +51,13 @@ from lib.transform import rotate, transform_conic, translate
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
+    DOUBLE_FINITE_LINE,
     ELLIPSE,
     FINITE_POINT_CONIC,
     HYPERBOLA,
+    IDEAL_POINT_CONIC,
     IMAGINARY_ELLIPSE,
+    LINE_AND_IDEAL_LINE,
     PARABOLA,
     PARALLEL_LINES,
     ZERO_RADIUS_CIRCLE,
@@ -356,7 +364,7 @@ class TestAxisDirection:
         assert is_nonzero_multiple(axis_dir, ideal_point_on_line(bisector))
 
 
-class TestFocalEigenvalue:
+class TestAxisEigenvalues:
     @pytest.mark.parametrize(
         "conic",
         [ELLIPSE, -ELLIPSE, HYPERBOLA, -HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA],
@@ -365,34 +373,6 @@ class TestFocalEigenvalue:
         direction = focal_axis_direction(conic)[:2, 0]
         assert conic[:2, :2] * direction == focal_eigenvalue(conic) * direction
 
-    @pytest.mark.parametrize(
-        "conic",
-        [
-            ELLIPSE,
-            -HYPERBOLA,
-            IMAGINARY_ELLIPSE,
-            PARABOLA,
-            FINITE_POINT_CONIC,
-            CROSSING_LINES,
-            PARALLEL_LINES,
-        ],
-    )
-    def test_rayleigh_quotient(self, conic: Conic):
-        direction = focal_axis_direction(conic)
-        unit_direction = direction / direction.norm()
-        rayleigh_quotient = quadratic_form(conic, unit_direction).simplify()
-        assert rayleigh_quotient == focal_eigenvalue(conic)
-
-    @pytest.mark.parametrize("conic", [PARABOLA, -PARABOLA])
-    def test_parabola(self, conic: Conic):
-        assert focal_eigenvalue(conic) == 0
-
-    @pytest.mark.parametrize("conic", [CIRCLE, -CIRCLE])
-    def test_circle(self, conic: Conic):
-        assert focal_eigenvalue(conic) == conic[0, 0]
-
-
-class TestConjugateEigenvalue:
     @pytest.mark.parametrize(
         "conic",
         [ELLIPSE, -ELLIPSE, HYPERBOLA, -HYPERBOLA, IMAGINARY_ELLIPSE, PARABOLA],
@@ -414,7 +394,25 @@ class TestConjugateEigenvalue:
             PARALLEL_LINES,
         ],
     )
-    def test_rayleigh_quotient(self, conic: Conic):
+    def test_focal_rayleigh_quotient(self, conic: Conic):
+        direction = focal_axis_direction(conic)
+        unit_direction = direction / direction.norm()
+        rayleigh_quotient = quadratic_form(conic, unit_direction).simplify()
+        assert rayleigh_quotient == focal_eigenvalue(conic)
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            ELLIPSE,
+            -HYPERBOLA,
+            IMAGINARY_ELLIPSE,
+            PARABOLA,
+            FINITE_POINT_CONIC,
+            CROSSING_LINES,
+            PARALLEL_LINES,
+        ],
+    )
+    def test_conjugate_rayleigh_quotient(self, conic: Conic):
         direction = conjugate_axis_direction(conic)
         unit_direction = direction / direction.norm()
         rayleigh_quotient = quadratic_form(conic, unit_direction).simplify()
@@ -444,4 +442,34 @@ class TestConjugateEigenvalue:
 
     @pytest.mark.parametrize("conic", [CIRCLE, -CIRCLE])
     def test_circle(self, conic: Conic):
+        assert focal_eigenvalue(conic) == conic[0, 0]
         assert conjugate_eigenvalue(conic) == conic[0, 0]
+
+    @pytest.mark.parametrize(
+        "conic",
+        [
+            PARABOLA,
+            -PARABOLA,
+            PARALLEL_LINES,
+            -PARALLEL_LINES,
+            DOUBLE_FINITE_LINE,
+            IDEAL_POINT_CONIC,
+        ],
+    )
+    def test_semidefinite_block(self, conic: Conic):
+        assert focal_eigenvalue(conic) == 0
+        assert conjugate_eigenvalue(conic) == conic[:2, :2].trace()
+
+    @pytest.mark.parametrize("conic", [FINITE_POINT_CONIC, -FINITE_POINT_CONIC])
+    def test_finite_point_conic(self, conic: Conic):
+        assert abs(focal_eigenvalue(conic)) < abs(conjugate_eigenvalue(conic))
+
+    @pytest.mark.parametrize("conic", [CROSSING_LINES, -CROSSING_LINES])
+    def test_crossing_lines(self, conic: Conic):
+        assert focal_eigenvalue(conic) > 0
+        assert conjugate_eigenvalue(conic) < 0
+
+    @pytest.mark.parametrize("conic", [LINE_AND_IDEAL_LINE, DOUBLE_IDEAL_LINE])
+    def test_conic_containing_ideal_line(self, conic: Conic):
+        assert focal_eigenvalue(conic) == 0
+        assert conjugate_eigenvalue(conic) == 0

@@ -282,13 +282,17 @@ def focal_eigenvalue(conic: Conic) -> Expr:
 
     Return value by conic type:
 
-    | conic                    | focal eigenvalue                        |
-    |--------------------------|-----------------------------------------|
-    | ellipse                  | the one with the smaller absolute value |
-    | hyperbola                | the one with the same sign as `det(C)`  |
-    | imaginary ellipse        | the one with the larger absolute value  |
-    | parabola                 | 0                                       |
-    | circle, imaginary circle | `a = c`                                 |
+    | conic                              | focal eigenvalue                        |
+    |------------------------------------|-----------------------------------------|
+    | ellipse, finite point conic        | the one with the smaller absolute value |
+    | hyperbola                          | the one with the sign of `det(C)`       |
+    | imaginary ellipse                  | the one with the larger absolute value  |
+    | crossing lines                     | the positive one                        |
+    | circular conics                    | `a = c`                                 |
+    | parabola                           | 0                                       |
+    | parallel lines, finite double line | 0                                       |
+    | ideal point conic                  | 0                                       |
+    | conics containing the ideal line   | 0                                       |
 
     *Identities*:
     - focal_eigenvalue + [conjugate_eigenvalue](#conic_direction.conjugate_eigenvalue)
@@ -305,6 +309,7 @@ def focal_eigenvalue(conic: Conic) -> Expr:
       Valid for non-circular conics in this form; or for all conics after multiplying
       both sides by |focal_axis_direction|². See
       [Rayleigh quotient](https://en.wikipedia.org/wiki/Rayleigh_quotient).
+    - focal_eigenvalue ≠ 0 iff the conic is [central](#conic_classes.is_central_conic)
     """
     a, b, c, *_ = conic_coefficients(conic)
     norm_sign = ConicNormFactor(conic)
@@ -320,13 +325,17 @@ def conjugate_eigenvalue(conic: Conic) -> Expr:
 
     Return value by conic type:
 
-    | conic                    | conjugate eigenvalue                       |
-    |--------------------------|--------------------------------------------|
-    | ellipse                  | the one with the larger absolute value     |
-    | hyperbola                | the one with the opposite sign to `det(C)` |
-    | imaginary ellipse        | the one with the smaller absolute value    |
-    | parabola                 | `a + c`                                    |
-    | circle, imaginary circle | `a = c`                                    |
+    | conic                              | conjugate eigenvalue                    |
+    |------------------------------------|-----------------------------------------|
+    | ellipse, finite point conic        | the one with the larger absolute value  |
+    | hyperbola                          | the one with the sign of `-det(C)`      |
+    | imaginary ellipse                  | the one with the smaller absolute value |
+    | crossing lines                     | the negative one                        |
+    | circular conics                    | `a = c`                                 |
+    | parabola                           | `a + c`                                 |
+    | parallel lines, finite double line | `a + c`                                 |
+    | ideal point conic                  | `a + c`                                 |
+    | conics containing the ideal line   | 0                                       |
 
     *Identities*:
     - conjugate_eigenvalue + [focal_eigenvalue](#conic_direction.focal_eigenvalue)
@@ -343,6 +352,7 @@ def conjugate_eigenvalue(conic: Conic) -> Expr:
       Valid for non-circular conics in this form; or for all conics after multiplying
       both sides by |conjugate_axis_direction|². See
       [Rayleigh quotient](https://en.wikipedia.org/wiki/Rayleigh_quotient).
+    - conjugate_eigenvalue ≠ 0, unless the conic contains the ideal line (a = b = c = 0)
     """
     a, b, c, *_ = conic_coefficients(conic)
     norm_sign = ConicNormFactor(conic)
