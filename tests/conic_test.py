@@ -108,7 +108,14 @@ from lib.matrix import (
     quadratic_form,
 )
 from lib.parabola import parabola_directrix
-from lib.point import ORIGIN, ZERO_POINT, direction_to_xy, ideal_point
+from lib.point import (
+    CIRCULAR_POINTS,
+    ORIGIN,
+    ZERO_POINT,
+    direction_to_xy,
+    ideal_point,
+    ideal_point_on_line,
+)
 from tests.sample_conics import (
     CIRCLE,
     CROSSING_LINES,
@@ -1018,22 +1025,46 @@ class TestIdealPoints:
     def test_unit_hyperbola(self):
         hyperbola = conic_from_poly(x * x - y * y - 1)
         points = ideal_points(hyperbola)
-        ideal1 = ideal_point(1, 1)
-        ideal2 = ideal_point(1, -1)
-        assert are_projective_sets_equal(points, [ideal1, ideal2])
+        expected = [ideal_point(1, 1), ideal_point(1, -1)]
+        assert are_projective_sets_equal(points, expected)
 
     def test_parabola(self):
         parabola = conic_from_poly(x * x - y)
         points = ideal_points(parabola)
-        assert is_nonzero_multiple(points[0], ideal_point(0, 1))
-        assert is_nonzero_multiple(points[1], ideal_point(0, 1))
+        assert are_projective_sets_equal(points, [ideal_point(0, 1)] * 2)
 
-    def test_circle(self):
-        points = ideal_points(UNIT_CIRCLE)
-        assert are_projective_sets_equal(
-            points,
-            [ideal_point(1, I), ideal_point(1, -I)],
-        )
+    def test_symbolic_circular_conic(self):
+        circular = circle(symbols("x y"), r=Symbol("r"))
+        assert are_projective_sets_equal(ideal_points(circular), CIRCULAR_POINTS)
+
+    @pytest.mark.parametrize(("r1", "r2"), [(5, 4), (4 * I, 5 * I)])
+    def test_axis_aligned_ellipse(self, r1: Expr, r2: Expr):
+        points = ideal_points(ellipse((1, 2), r1, r2))
+        expected = [ideal_point(r1, I * r2), ideal_point(r1, -I * r2)]
+        assert are_projective_sets_equal(points, expected)
+
+    def test_finite_point_conic(self):
+        points = ideal_points(shrink_conic_to_zero(ELLIPSE))
+        assert are_projective_sets_equal(points, ideal_points(ELLIPSE))
+
+    def test_crossing_lines(self):
+        line1, line2 = Matrix([3, 4, 5]), Matrix([5, -12, 6])
+        points = ideal_points(line_pair_conic(line1, line2))
+        expected = [ideal_point_on_line(line1), ideal_point_on_line(line2)]
+        assert are_projective_sets_equal(points, expected)
+
+    @pytest.mark.parametrize("offset", [-6, 5])
+    def test_parallel_or_coinciding_lines(self, offset: int):
+        line1, line2 = Matrix([3, 4, 5]), Matrix([3, 4, offset])
+        points = ideal_points(line_pair_conic(line1, line2))
+        assert is_nonzero_multiple(points[0], ideal_point_on_line(line1))
+        assert is_nonzero_multiple(points[1], ideal_point_on_line(line1))
+
+    def test_ideal_point_conic(self):
+        point = ideal_point(3, 4)
+        points = ideal_points(point_conic(point))
+        assert is_nonzero_multiple(points[0], point)
+        assert is_nonzero_multiple(points[1], point)
 
     def test_conic_containing_ideal_line(self):
         conic = line_pair_conic(Matrix([1, 2, 3]), IDEAL_LINE)

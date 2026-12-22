@@ -577,11 +577,22 @@ def ideal_points(
 ) -> tuple[PointVector[Complex] | MatrixExpr, PointVector[Complex] | MatrixExpr]:
     """Computes the ideal points on a conic section.
 
-    Returns two points. Special cases:
-    - For parabolas these are the same point.
-    - For ellipses these are the complex conjugates of each other.
-    - Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the ideal line.
-    - May return unevaluated `MatrixExpr`s for symbolic conics.
+    Result by conic type:
+
+    | conic                                        | result                    |
+    |----------------------------------------------|---------------------------|
+    | [circular conic](#conic_classes.is_circular) | `CIRCULAR_POINTS` ¹       |
+    | real/imaginary ellipse, finite point conic   | complex conjugate pair    |
+    | hyperbola                                    | asymptote directions      |
+    | parabola                                     | 2x axis direction         |
+    | crossing finite line pair                    | the lines' ideal points   |
+    | parallel or coinciding finite lines          | 2x the lines' ideal point |
+    | ideal point conic                            | 2x the point              |
+    | conic containing the ideal line              | 2x `[0, 0, 0]ᵀ`           |
+
+    ¹ Up to scale, see [CIRCULAR_POINTS](#point.CIRCULAR_POINTS).
+
+    May return unevaluated `MatrixExpr`s for symbolic conics.
 
     The computation is based on intersecting the conic with the ideal line, i.e. solving
     the homogeneous quadratic equation `[x, y, 0]·C·[x, y, 0]ᵀ = 0`. The sign of

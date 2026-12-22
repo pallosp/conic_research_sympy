@@ -651,7 +651,8 @@ The circular points at infinity `(1 : i : 0)` and `(1 : -i : 0)`, also
 known as cyclic or isotropic points. They are complex conjugates of each
 other, and define Euclidean notions projectively, also for complex
 coordinates:
- - Circles are the conics through both of them.
+ - [Circular conics](#conic_classes.is_circular) are exactly the conics
+   whose [ideal points](#conic.ideal_points) they are.
  - Two lines are perpendicular if the
    [orthogonal involution](https://mathworld.wolfram.com/OrthogonalInvolution.html),
    whose fixed points are the circular points, pairs their ideal points,
@@ -670,7 +671,7 @@ https://en.wikipedia.org/wiki/Circular_points_at_infinity
 def ideal_point[F: Real | Complex](x: F, y: F) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L43))
+([source](../src/lib/point.py#L44))
 
 Creates an ideal point at the given direction.
 
@@ -682,7 +683,7 @@ Creates an ideal point at the given direction.
 def ideal_point_on_line[F: Real | Complex](line: Line[F]) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L48))
+([source](../src/lib/point.py#L49))
 
 Returns the coordinates of the ideal point on the line.
 
@@ -699,7 +700,7 @@ If the line is the ideal line, returns `[0, 0, 0]ᵀ`.
 def point_to_xy[F: Real | Complex](point: FinitePoint[F]) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L61))
+([source](../src/lib/point.py#L62))
 
 Computes the Euclidean coordinates of a projective point as an `(x, y)` tuple.
 
@@ -713,7 +714,7 @@ The coordinates are real for real points.
 def direction_to_xy(direction: Direction) -> tuple[Expr, Expr]
 ```
 
-([source](../src/lib/point.py#L73))
+([source](../src/lib/point.py#L74))
 
 Returns the components of a 2D direction vector or an ideal point.
 
@@ -729,7 +730,7 @@ def point_to_vec3[F: Real | Complex](
 ) -> PointVector[F] | MatrixExpr
 ```
 
-([source](../src/lib/point.py#L91))
+([source](../src/lib/point.py#L92))
 
 Computes the homogeneous coordinates of a projective point.
 
@@ -744,7 +745,7 @@ vectors to columns.
 def centroid(*points: FinitePoint[Complex]) -> Matrix
 ```
 
-([source](../src/lib/point.py#L113))
+([source](../src/lib/point.py#L114))
 
 Computes the centroid of a set of points.
 
@@ -761,7 +762,7 @@ def perpendicular_foot[F: Real | Complex](
 ) -> PointVector[F]
 ```
 
-([source](../src/lib/point.py#L131))
+([source](../src/lib/point.py#L132))
 
 Computes the foot of the perpendicular through a point to a line.
 
@@ -1683,11 +1684,22 @@ def ideal_points(
 
 Computes the ideal points on a conic section.
 
-Returns two points. Special cases:
-- For parabolas these are the same point.
-- For ellipses these are the complex conjugates of each other.
-- Returns two `[0, 0, 0]ᵀ` vectors if the conic contains the ideal line.
-- May return unevaluated `MatrixExpr`s for symbolic conics.
+Result by conic type:
+
+| conic                                        | result                    |
+|----------------------------------------------|---------------------------|
+| [circular conic](#conic_classes.is_circular) | `CIRCULAR_POINTS` ¹       |
+| real/imaginary ellipse, finite point conic   | complex conjugate pair    |
+| hyperbola                                    | asymptote directions      |
+| parabola                                     | 2x axis direction         |
+| crossing finite line pair                    | the lines' ideal points   |
+| parallel or coinciding finite lines          | 2x the lines' ideal point |
+| ideal point conic                            | 2x the point              |
+| conic containing the ideal line              | 2x `[0, 0, 0]ᵀ`           |
+
+¹ Up to scale, see [CIRCULAR_POINTS](#point.CIRCULAR_POINTS).
+
+May return unevaluated `MatrixExpr`s for symbolic conics.
 
 The computation is based on intersecting the conic with the ideal line, i.e. solving
 the homogeneous quadratic equation `[x, y, 0]·C·[x, y, 0]ᵀ = 0`. The sign of
@@ -1710,7 +1722,7 @@ that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center[F: Real | Complex](conic: Conic[F]) -> PointVector[F]
 ```
 
-([source](../src/lib/conic.py#L605))
+([source](../src/lib/conic.py#L616))
 
 Computes the generalized projective center of a conic.
 
@@ -1736,7 +1748,7 @@ def pole_point[F: Real | Complex](
 ) -> PointVector[F]
 ```
 
-([source](../src/lib/conic.py#L623))
+([source](../src/lib/conic.py#L634))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1758,7 +1770,7 @@ def polar_line[F: Real | Complex](
 ) -> Line[F] | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L645))
+([source](../src/lib/conic.py#L656))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1789,7 +1801,7 @@ References:
 def tangent_pair_conic[F: Real | Complex](conic: Conic[F], point: Point[F]) -> Conic[F]
 ```
 
-([source](../src/lib/conic.py#L674))
+([source](../src/lib/conic.py#L685))
 
 Computes the line pair conic consisting of the two tangent lines of a conic
 through a point.
@@ -1832,7 +1844,7 @@ def tangents_through_point(
 ) -> tuple[Line[Complex] | MatrixExpr, Line[Complex] | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L710))
+([source](../src/lib/conic.py#L721))
 
 Computes the two tangent lines of a conic through a point.
 

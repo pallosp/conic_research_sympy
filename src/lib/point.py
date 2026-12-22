@@ -24,7 +24,8 @@ ORIGIN: ImmutableMatrix = ImmutableMatrix([0, 0, 1])
 #: known as cyclic or isotropic points. They are complex conjugates of each
 #: other, and define Euclidean notions projectively, also for complex
 #: coordinates:
-#:  - Circles are the conics through both of them.
+#:  - [Circular conics](#conic_classes.is_circular) are exactly the conics
+#:    whose [ideal points](#conic.ideal_points) they are.
 #:  - Two lines are perpendicular if the
 #:    [orthogonal involution](https://mathworld.wolfram.com/OrthogonalInvolution.html),
 #:    whose fixed points are the circular points, pairs their ideal points,
