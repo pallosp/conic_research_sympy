@@ -109,15 +109,17 @@ print()
 
 conic = conic_matrix(*symbols("a:f", real=True))
 
-eigen_minus = Symbol("lambda^-", real=True)
-eigen_plus = Symbol("lambda^+", real=True)
+# The names set SymPy's term order, which the rewrites below rely on: with the focal
+# eigenvalue sorting after the conjugate one, the simplification stalls.
+conj_eig = Symbol("lambda^-", real=True)
+focal_eig = Symbol("lambda^+", real=True)
 
 
 def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
     """Rotates the focal axis direction by the ± asymptote-axis angle.
 
-    The intermediate expressions are written with the eigenvalues `eigen_plus` and
-    `eigen_minus` of the conic's quadratic part. They cancel out in the result.
+    The intermediate expressions are written with the eigenvalues `focal_eigen` and
+    `conjugate_eigen` of the conic's quadratic part. They cancel out in the result.
     """
     a, b, c, *_ = conic_coefficients(conic)
     eigen_diff_square = (a - c) ** 2 + 4 * b**2
@@ -131,12 +133,13 @@ def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
 
     def eliminate_trig(coord: Expr) -> Expr:
         return (
-            coord.subs(norm, (eigen_plus - eigen_minus) / Abs(eigen_plus - eigen_minus))
-            .subs(eigen_diff_square.expand(), (eigen_plus - eigen_minus) ** 2)
-            .subs(a + c, eigen_plus + eigen_minus)
+            coord.subs(norm, (focal_eig - conj_eig) / Abs(focal_eig - conj_eig))
+            .subs(eigen_diff_square.expand(), (focal_eig - conj_eig) ** 2)
+            .together(deep=True)
+            .subs(a + c, focal_eig + conj_eig)
             .rewrite(log)
-            .factor(deep=True)
-            .subs(eigen_diff_square.expand(), (eigen_plus - eigen_minus) ** 2)
+            .together(deep=True)
+            .subs(eigen_diff_square, (focal_eig - conj_eig) ** 2)
             .rewrite(exp)
             .simplify()
         )
@@ -144,24 +147,24 @@ def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
     ret = []
     for rotation in rotate(angle), rotate(-angle):
         point = transform_point(axis_dir, rotation).applyfunc(eliminate_trig)
-        point = normalize(point).subs(1 / (eigen_plus - eigen_minus), 1)
+        point = normalize(point).subs(1 / (focal_eig - conj_eig), 1)
 
-        # Factor the coordinates as polynomials of sqrt(λ⁺) and sqrt(-λ⁻)
-        sqrt_eigen_plus, sqrt_minus_eigen_minus = symbols("sep smem")
+        # Factor the coordinates as polynomials of sqrt(λ_f) and sqrt(-λ_c)
+        sqrt_focal_eigen, sqrt_minus_conjugate_eigen = symbols("sfe smce")
         point = (
-            point.subs(sqrt(eigen_plus), sqrt_eigen_plus)
-            .subs(sqrt(-eigen_minus), sqrt_minus_eigen_minus)
-            .subs(eigen_plus, sqrt_eigen_plus**2)
-            .subs(eigen_minus, -(sqrt_minus_eigen_minus**2))
+            point.subs(sqrt(focal_eig), sqrt_focal_eigen)
+            .subs(sqrt(-conj_eig), sqrt_minus_conjugate_eigen)
+            .subs(focal_eig, sqrt_focal_eigen**2)
+            .subs(conj_eig, -(sqrt_minus_conjugate_eigen**2))
         )
         point = normalize(point)
 
-        # Substitute back, and use that λ⁺ + λ⁻ = a + c and λ⁺λ⁻ = ac - b²
+        # Substitute back, and use that λ_f + λ_c = a + c and λ_f * λ_c = ac - b²
         point = (
-            point.subs(sqrt_eigen_plus, sqrt(eigen_plus))
-            .subs(sqrt_minus_eigen_minus, sqrt(-eigen_minus))
-            .subs(eigen_plus + eigen_minus, a + c)
-            .subs(sqrt(eigen_plus) * sqrt(-eigen_minus), I * sqrt(a * c - b * b))
+            point.subs(sqrt_focal_eigen, sqrt(focal_eig))
+            .subs(sqrt_minus_conjugate_eigen, sqrt(-conj_eig))
+            .subs(focal_eig + conj_eig, a + c)
+            .subs(sqrt(focal_eig) * sqrt(-conj_eig), I * sqrt(a * c - b * b))
             .expand()
         )
         ret.append(point / 2)
@@ -202,6 +205,9 @@ print("The formula breaks down for circles:")
 print()
 
 circle = conic_from_poly(x * x + y * y - 1)
-expected = ideal_points(circle)[0]
-actual = ip_formulae[0].subs(zip(conic.flat(), circle.flat(), strict=True))
-println_indented(Ne(expected, actual, evaluate=False))
+ip1 = ideal_points(circle)
+ip2 = tuple(
+    expand_complex(f.subs(zip(conic.flat(), circle.flat(), strict=True)))
+    for f in ip_formulae
+)
+println_indented(Ne(ip1, ip2, evaluate=False))
