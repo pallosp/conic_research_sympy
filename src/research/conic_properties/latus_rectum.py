@@ -9,7 +9,6 @@ from sympy import (
     Eq,
     Symbol,
     Wild,
-    expand,
     factor,
     radsimp,
     sign,
@@ -61,15 +60,6 @@ lr = lr.subs(conic.det(), det_symbol)
 lr = lr.subs(Abs(det_symbol), det_symbol * ConicNormFactor(conic))
 lr_squared = (lr**2).factor()
 
-# Rewrite each sum X containing norm_sign as norm_sign·(norm_sign·X), which
-# holds because norm_sign² = 1. SymPy then reduces norm_sign³ to norm_sign and
-# cancels it.
-norm_sign = ConicNormFactor(conic)
-lr_squared = lr_squared.replace(
-    lambda x: x.is_Add and x.has(norm_sign),
-    lambda x: norm_sign * expand(norm_sign * x),
-)
-
 println_indented(Eq(lr_symbol**2, lr_squared))
 
 print(
@@ -78,11 +68,10 @@ print(
 )
 
 lr_squared_circle = lr_squared.subs(b, 0).subs(c, a)
-
-println_indented(eq_chain(lr_symbol**2, lr_squared_circle, Symbol("diameter") ** 2))
-
 diameter = 2 * circle_radius(conic)
 assert lr_squared_circle == diameter.subs(conic.det(), det_symbol) ** 2
+
+println_indented(eq_chain(lr_symbol**2, lr_squared_circle, Symbol("diameter") ** 2))
 
 print("For parabolas latus rectum == 2 · focal parameter:\n")
 
