@@ -3763,7 +3763,7 @@ The result is unspecified if the point is not on the conic.
 def tangent_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Line
 ```
 
-([source](../src/lib/polar_conic.py#L79))
+([source](../src/lib/polar_conic.py#L80))
 
 Computes the tangent line to a polar conic at the given angle.
 
@@ -3778,7 +3778,7 @@ Computes the tangent line to a polar conic at the given angle.
 def curvature_sign_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Expr
 ```
 
-([source](../src/lib/polar_conic.py#L89))
+([source](../src/lib/polar_conic.py#L90))
 
 Tells which direction a polar conic turns at an angle.
 
@@ -3797,7 +3797,7 @@ Tells which direction a polar conic turns at an angle.
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic
 ```
 
-([source](../src/lib/polar_conic.py#L104))
+([source](../src/lib/polar_conic.py#L105))
 
 Transforms a conic from polar to quadratic form.
 
@@ -3814,7 +3814,7 @@ def ellipse_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L114))
+([source](../src/lib/polar_conic.py#L115))
 
 Converts an ellipse to a polar conic matrix representation.
 
@@ -3839,7 +3839,7 @@ def hyperbola_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L175))
+([source](../src/lib/polar_conic.py#L176))
 
 Converts a hyperbola to a polar conic matrix representation.
 
@@ -3859,7 +3859,7 @@ The resulting polar form has the following properties:
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L207))
+([source](../src/lib/polar_conic.py#L208))
 
 Shifts the angle origin of a polar conic's parametrization.
 

@@ -71,9 +71,10 @@ def angle_at_point(polar_conic: PolarConic, point: Point) -> Expr:
 
     The result is unspecified if the point is not on the conic.
     """
+    # adj(P) * point = k * (cos θ, sin θ, 1)
     point = point_to_vec3(point)
-    x_times_cos_a, x_times_sin_a, _x = (polar_conic.adjugate() * point).flat()
-    return atan2(x_times_sin_a, x_times_cos_a)
+    k_cos, k_sin, k = (polar_conic.adjugate() * point).flat()
+    return atan2(k_sin / k, k_cos / k)
 
 
 def tangent_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Line:

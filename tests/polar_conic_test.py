@@ -36,6 +36,8 @@ class TestAngleAtPoint:
         for angle in angles:
             point = point_at_angle(polar_conic, angle)
             assert angle == angle_at_point(polar_conic, point)
+            assert angle == angle_at_point(-polar_conic, point)
+            assert angle == angle_at_point(polar_conic, -point)
 
 
 class TestTangentAtAngle:
