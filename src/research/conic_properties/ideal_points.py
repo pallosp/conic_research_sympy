@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING
 
 from sympy import (
     Abs,
+    Dummy,
     Expr,
     I,
-    Matrix,
     MatrixBase,
     Ne,
     Symbol,
@@ -115,11 +115,11 @@ conj_eig = Symbol("lambda^-", real=True)
 focal_eig = Symbol("lambda^+", real=True)
 
 
-def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
+def ideal_points_from_asymptotes(conic: Conic) -> tuple[MatrixBase, MatrixBase]:
     """Rotates the focal axis direction by the ± asymptote-axis angle.
 
-    The intermediate expressions are written with the eigenvalues `focal_eigen` and
-    `conjugate_eigen` of the conic's quadratic part. They cancel out in the result.
+    The intermediate expressions are written with the eigenvalues `focal_eig` and
+    `conj_eig` of the conic's quadratic part. They cancel out in the result.
     """
     a, b, c, *_ = conic_coefficients(conic)
     eigen_diff_square = (a - c) ** 2 + 4 * b**2
@@ -144,30 +144,39 @@ def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
             .simplify()
         )
 
+    positive_eigen_diff = Dummy(positive=True)
+    sqrt_focal_eig, sqrt_minus_conj_eig = symbols("sfe smce")
     ret = []
     for rotation in rotate(angle), rotate(-angle):
-        point = transform_point(axis_dir, rotation).applyfunc(eliminate_trig)
-        point = normalize(point).subs(1 / (focal_eig - conj_eig), 1)
-
-        # Factor the coordinates as polynomials of sqrt(λ_f) and sqrt(-λ_c)
-        sqrt_focal_eigen, sqrt_minus_conjugate_eigen = symbols("sfe smce")
         point = (
-            point.subs(sqrt(focal_eig), sqrt_focal_eigen)
-            .subs(sqrt(-conj_eig), sqrt_minus_conjugate_eigen)
-            .subs(focal_eig, sqrt_focal_eigen**2)
-            .subs(conj_eig, -(sqrt_minus_conjugate_eigen**2))
+            transform_point(axis_dir, rotation)
+            .applyfunc(eliminate_trig)
+            # C and -C are the same conic, and negating C negates both eigenvalues,
+            # so w.l.o.g. we can assume λ_f > λ_c. The substitution below sets
+            # ConicNormFactor to 1 and splits √(x / (λ_f - λ_c)) to √x / √(λ_f - λ_c).
+            .subs(focal_eig - conj_eig, positive_eigen_diff)
+            .subs(positive_eigen_diff, focal_eig - conj_eig)
         )
-        point = normalize(point)
 
-        # Substitute back, and use that λ_f + λ_c = a + c and λ_f * λ_c = ac - b²
+        # Express the coordinates as polynomials of sqrt(λ_f) and sqrt(-λ_c) so that
+        # normalize() can find the greatest common factor.
         point = (
-            point.subs(sqrt_focal_eigen, sqrt(focal_eig))
-            .subs(sqrt_minus_conjugate_eigen, sqrt(-conj_eig))
-            .subs(focal_eig + conj_eig, a + c)
-            .subs(sqrt(focal_eig) * sqrt(-conj_eig), I * sqrt(a * c - b * b))
+            point.subs(sqrt(focal_eig), sqrt_focal_eig)
+            .subs(focal_eig, sqrt_focal_eig**2)
+            .subs(sqrt(-conj_eig), sqrt_minus_conj_eig)
+            .subs(conj_eig, -(sqrt_minus_conj_eig**2))
+        )
+        point = (
+            normalize(point)
+            # √x·√y = √(xy) unless x, y < 0, which λ_f > λ_c excludes. λ_f·λ_c = ac - b²
+            .subs(sqrt_focal_eig * sqrt_minus_conj_eig, sqrt(b * b - a * c))
+            .subs(sqrt_focal_eig**2, focal_eig)
+            .subs(sqrt_minus_conj_eig**2, -conj_eig)
+            # λ_f + λ_c = a + c
+            .subs(focal_eig, a + c - conj_eig)
             .expand()
         )
-        ret.append(point / 2)
+        ret.append(point)
 
     return ret[0], ret[1]
 
@@ -175,6 +184,11 @@ def ideal_points_from_asymptotes(conic: Conic) -> tuple[Matrix, Matrix]:
 ip_formulae = ideal_points_from_asymptotes(conic)
 
 println_indented(ip_formulae)
+
+# Negating the conic swaps the formulas, so assuming λ_f > λ_c loses no generality
+a, b, c = symbols("a:c", real=True)
+negated = tuple(f.subs(a, -a).subs(b, -b).subs(c, -c) for f in ip_formulae)
+assert negated == (ip_formulae[1], ip_formulae[0])
 
 print("Verification for concrete conics:")
 print()
