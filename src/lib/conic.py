@@ -283,6 +283,10 @@ def eccentricity(conic: Conic) -> Expr:
 def focal_parameter(conic: Conic) -> Expr:
     """Computes the signed distance from a conic's focus to the corresponding directrix.
 
+    For symbolic parabolas,
+    [parabola_focal_parameter](#parabola.parabola_focal_parameter) yields a simpler,
+    branch-free expression.
+
     Return value by conic type:
 
     | conic                              | focal parameter |
@@ -332,6 +336,9 @@ def focal_length(conic: Conic) -> Expr:
     """Computes the signed distance from a conic's focus to the nearest vertex. Also
     known as the periapsis distance.
 
+    For symbolic parabolas, [parabola_focal_length](#parabola.parabola_focal_length)
+    yields a simpler, branch-free expression.
+
     Return value by conic type:
 
     | conic                               | focal length                    |
@@ -375,6 +382,9 @@ def focal_length(conic: Conic) -> Expr:
 
 def latus_rectum(conic: Conic) -> Expr:
     """Computes the length of the chord through a focus, parallel to the directrix.
+
+    For symbolic parabolas, [parabola_latus_rectum](#parabola.parabola_latus_rectum)
+    yields a simpler, branch-free expression.
 
     Return value by conic type:
 

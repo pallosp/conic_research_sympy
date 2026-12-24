@@ -158,6 +158,7 @@
   * [parabola\_axis](#parabola.parabola_axis)
   * [parabola\_focal\_parameter](#parabola.parabola_focal_parameter)
   * [parabola\_focal\_length](#parabola.parabola_focal_length)
+  * [parabola\_latus\_rectum](#parabola.parabola_latus_rectum)
 * [polar\_conic](#polar_conic)
   * [POLAR\_UNIT\_CIRCLE](#polar_conic.POLAR_UNIT_CIRCLE)
   * [PolarOrigin](#polar_conic.PolarOrigin)
@@ -1390,6 +1391,10 @@ def focal_parameter(conic: Conic) -> Expr
 
 Computes the signed distance from a conic's focus to the corresponding directrix.
 
+For symbolic parabolas,
+[parabola_focal_parameter](#parabola.parabola_focal_parameter) yields a simpler,
+branch-free expression.
+
 Return value by conic type:
 
 | conic                              | focal parameter |
@@ -1431,10 +1436,13 @@ distances are signed, positive towards the focus. Positive for parabolas.
 def focal_length(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L331))
+([source](../src/lib/conic.py#L335))
 
 Computes the signed distance from a conic's focus to the nearest vertex. Also
 known as the periapsis distance.
+
+For symbolic parabolas, [parabola_focal_length](#parabola.parabola_focal_length)
+yields a simpler, branch-free expression.
 
 Return value by conic type:
 
@@ -1476,9 +1484,12 @@ parabolas.
 def latus_rectum(conic: Conic) -> Expr
 ```
 
-([source](../src/lib/conic.py#L376))
+([source](../src/lib/conic.py#L383))
 
 Computes the length of the chord through a focus, parallel to the directrix.
+
+For symbolic parabolas, [parabola_latus_rectum](#parabola.parabola_latus_rectum)
+yields a simpler, branch-free expression.
 
 Return value by conic type:
 
@@ -1514,7 +1525,7 @@ Return value by conic type:
 def focal_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L410))
+([source](../src/lib/conic.py#L420))
 
 Returns the axis of symmetry going through conic's focus point(s).
 
@@ -1541,7 +1552,7 @@ Properties:
 def conjugate_axis(conic: Conic) -> Line
 ```
 
-([source](../src/lib/conic.py#L432))
+([source](../src/lib/conic.py#L442))
 
 Returns the axis of symmetry through the conic's
 [generalized center point](#conic.projective_conic_center), perpendicular to the
@@ -1577,7 +1588,7 @@ conjugate axis of the original real or imaginary ellipse.<br>
 def directrix_pair_conic(conic: Conic) -> Conic
 ```
 
-([source](../src/lib/conic.py#L462))
+([source](../src/lib/conic.py#L472))
 
 Computes the line pair conic formed by the directrices of a conic.
 
@@ -1615,7 +1626,7 @@ Result by conic type:
 def directrices(conic: Conic) -> tuple[Line | MatrixExpr, Line | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L494))
+([source](../src/lib/conic.py#L504))
 
 Computes the directrices of a conic.
 
@@ -1680,7 +1691,7 @@ def ideal_points(
 ) -> tuple[PointVector[Complex] | MatrixExpr, PointVector[Complex] | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L575))
+([source](../src/lib/conic.py#L585))
 
 Computes the ideal points on a conic section.
 
@@ -1722,7 +1733,7 @@ that `r₂` is imaginary in case of hyperbolas.
 def projective_conic_center[F: Real | Complex](conic: Conic[F]) -> PointVector[F]
 ```
 
-([source](../src/lib/conic.py#L616))
+([source](../src/lib/conic.py#L626))
 
 Computes the generalized projective center of a conic.
 
@@ -1748,7 +1759,7 @@ def pole_point[F: Real | Complex](
 ) -> PointVector[F]
 ```
 
-([source](../src/lib/conic.py#L634))
+([source](../src/lib/conic.py#L644))
 
 Computes the pole point of a conic with respect to the given polar line.
 
@@ -1770,7 +1781,7 @@ def polar_line[F: Real | Complex](
 ) -> Line[F] | MatrixExpr
 ```
 
-([source](../src/lib/conic.py#L656))
+([source](../src/lib/conic.py#L666))
 
 Computes the polar line of a conic for a given pole point.
 
@@ -1801,7 +1812,7 @@ References:
 def tangent_pair_conic[F: Real | Complex](conic: Conic[F], point: Point[F]) -> Conic[F]
 ```
 
-([source](../src/lib/conic.py#L685))
+([source](../src/lib/conic.py#L695))
 
 Computes the line pair conic consisting of the two tangent lines of a conic
 through a point.
@@ -1844,7 +1855,7 @@ def tangents_through_point(
 ) -> tuple[Line[Complex] | MatrixExpr, Line[Complex] | MatrixExpr]
 ```
 
-([source](../src/lib/conic.py#L721))
+([source](../src/lib/conic.py#L731))
 
 Computes the two tangent lines of a conic through a point.
 
@@ -3617,7 +3628,8 @@ def parabola_focal_parameter(parabola: Conic) -> Expr
 
 Computes the parabola's focus-directrix distance.
 
-For ellipses and hyperbolas, use [focal_parameter](#conic.focal_parameter) instead.
+Simplified, branch-free version of [focal_parameter](#conic.focal_parameter) for
+parabolas. Use the general function for ellipses and hyperbolas.
 
 Result by conic type:
 
@@ -3635,6 +3647,8 @@ Result by conic type:
 *Identities*:
 - parabola_focal_parameter = 2 ·
   [parabola_focal_length](#parabola.parabola_focal_length)
+- parabola_focal_parameter =
+  [parabola_latus_rectum](#parabola.parabola_latus_rectum) / 2
 
 *Formula*:
 [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -3647,22 +3661,72 @@ Result by conic type:
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L238))
+([source](../src/lib/parabola.py#L241))
 
 Computes the parabola's focal length, i.e. the distance between its focus and
 vertex. Also known as the periapsis distance.
 
+Simplified, branch-free version of [focal_length](#conic.focal_length) for
+parabolas. Use the general function for ellipses and hyperbolas.
+
+Result by conic type:
+
+| conic                                            | result                       |
+|--------------------------------------------------|------------------------------|
+| parabola                                         | focal length                 |
+| [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+| parallel or coincident finite lines              | 0                            |
+| ideal point conic                                | 0                            |
+| conic containing the ideal line                  | `nan`                        |
+
+¹ The formula would yield a value with no geometric meaning. To avoid returning it,
+  the function raises an error whenever SymPy can prove that the conic is central.
+
 *Identities*:
 - parabola_focal_length =
-  [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2
+  [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2<br>
+  (proof: focal length / (focal parameter - focal length) = eccentricity = 1)
+- parabola_focal_length =
+  [parabola_latus_rectum](#parabola.parabola_latus_rectum) / 4
 
-*Proof*: like every point of the parabola, the vertex is equidistant from the focus
-and the directrix. It also lies on the focal axis between them, hence it bisects the
-focus-directrix segment.
+<a id="parabola.parabola_latus_rectum"></a>
 
-Raises `ValueError` for provably central conics, and returns `0` or `nan` for
-degenerate ones, like
-[parabola_focal_parameter](#parabola.parabola_focal_parameter).
+#### parabola\_latus\_rectum
+
+```python
+def parabola_latus_rectum(parabola: Conic) -> Expr
+```
+
+([source](../src/lib/parabola.py#L271))
+
+Computes the length of the parabola's chord through the focus, parallel to the
+directrix.
+
+Simplified, branch-free version of [latus_rectum](#conic.latus_rectum) for
+parabolas. Use the general function for ellipses and hyperbolas.
+
+Result by conic type:
+
+| conic                                            | result                       |
+|--------------------------------------------------|------------------------------|
+| parabola                                         | latus rectum                 |
+| [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+| parallel or coincident finite lines              | 0                            |
+| ideal point conic                                | 0                            |
+| conic containing the ideal line                  | `nan`                        |
+
+¹ The formula would yield a value with no geometric meaning. To avoid returning it,
+  the function raises an error whenever SymPy can prove that the conic is central.
+
+*Identities*:
+- parabola_latus_rectum = 2 ·
+  [parabola_focal_parameter](#parabola.parabola_focal_parameter)<br>
+  (proof: semi-latus rectum / focal parameter = eccentricity = 1)
+- parabola_latus_rectum = 4 ·
+  [parabola_focal_length](#parabola.parabola_focal_length)
+
+*Formula*:
+[research/conic_properties/latus_rectum.py](../src/research/conic_properties/latus_rectum.py)
 
 <a id="polar_conic"></a>
 

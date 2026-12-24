@@ -207,7 +207,8 @@ def parabola_axis(parabola: Conic) -> Line:
 def parabola_focal_parameter(parabola: Conic) -> Expr:
     """Computes the parabola's focus-directrix distance.
 
-    For ellipses and hyperbolas, use [focal_parameter](#conic.focal_parameter) instead.
+    Simplified, branch-free version of [focal_parameter](#conic.focal_parameter) for
+    parabolas. Use the general function for ellipses and hyperbolas.
 
     Result by conic type:
 
@@ -225,6 +226,8 @@ def parabola_focal_parameter(parabola: Conic) -> Expr:
     *Identities*:
     - parabola_focal_parameter = 2 ·
       [parabola_focal_length](#parabola.parabola_focal_length)
+    - parabola_focal_parameter =
+      [parabola_latus_rectum](#parabola.parabola_latus_rectum) / 2
 
     *Formula*:
     [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
@@ -239,16 +242,60 @@ def parabola_focal_length(parabola: Conic) -> Expr:
     """Computes the parabola's focal length, i.e. the distance between its focus and
     vertex. Also known as the periapsis distance.
 
+    Simplified, branch-free version of [focal_length](#conic.focal_length) for
+    parabolas. Use the general function for ellipses and hyperbolas.
+
+    Result by conic type:
+
+    | conic                                            | result                       |
+    |--------------------------------------------------|------------------------------|
+    | parabola                                         | focal length                 |
+    | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+    | parallel or coincident finite lines              | 0                            |
+    | ideal point conic                                | 0                            |
+    | conic containing the ideal line                  | `nan`                        |
+
+    ¹ The formula would yield a value with no geometric meaning. To avoid returning it,
+      the function raises an error whenever SymPy can prove that the conic is central.
+
     *Identities*:
     - parabola_focal_length =
-      [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2
-
-    *Proof*: like every point of the parabola, the vertex is equidistant from the focus
-    and the directrix. It also lies on the focal axis between them, hence it bisects the
-    focus-directrix segment.
-
-    Raises `ValueError` for provably central conics, and returns `0` or `nan` for
-    degenerate ones, like
-    [parabola_focal_parameter](#parabola.parabola_focal_parameter).
+      [parabola_focal_parameter](#parabola.parabola_focal_parameter) / 2<br>
+      (proof: focal length / (focal parameter - focal length) = eccentricity = 1)
+    - parabola_focal_length =
+      [parabola_latus_rectum](#parabola.parabola_latus_rectum) / 4
     """
     return parabola_focal_parameter(parabola) / 2
+
+
+def parabola_latus_rectum(parabola: Conic) -> Expr:
+    """Computes the length of the parabola's chord through the focus, parallel to the
+    directrix.
+
+    Simplified, branch-free version of [latus_rectum](#conic.latus_rectum) for
+    parabolas. Use the general function for ellipses and hyperbolas.
+
+    Result by conic type:
+
+    | conic                                            | result                       |
+    |--------------------------------------------------|------------------------------|
+    | parabola                                         | latus rectum                 |
+    | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+    | parallel or coincident finite lines              | 0                            |
+    | ideal point conic                                | 0                            |
+    | conic containing the ideal line                  | `nan`                        |
+
+    ¹ The formula would yield a value with no geometric meaning. To avoid returning it,
+      the function raises an error whenever SymPy can prove that the conic is central.
+
+    *Identities*:
+    - parabola_latus_rectum = 2 ·
+      [parabola_focal_parameter](#parabola.parabola_focal_parameter)<br>
+      (proof: semi-latus rectum / focal parameter = eccentricity = 1)
+    - parabola_latus_rectum = 4 ·
+      [parabola_focal_length](#parabola.parabola_focal_length)
+
+    *Formula*:
+    [research/conic_properties/latus_rectum.py](../src/research/conic_properties/latus_rectum.py)
+    """
+    return 2 * parabola_focal_parameter(parabola)

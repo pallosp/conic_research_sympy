@@ -6,18 +6,23 @@ from sympy import Matrix, expand, factor, gcd, nan, symbols
 from lib.conic import (
     conic_from_focus_and_directrix,
     conics_from_points_and_tangent,
+    focal_length,
+    focal_parameter,
+    latus_rectum,
     polar_line,
 )
 from lib.conic_classes import is_complex_parabola, is_parabola
 from lib.degenerate_conic import DOUBLE_IDEAL_LINE, line_pair_conic, point_conic
 from lib.distance import point_line_distance, point_point_distance
 from lib.incidence import conic_contains_point, line_contains_point
+from lib.intersection import conic_x_line
 from lib.line import (
     IDEAL_LINE,
     are_perpendicular,
     horizontal_line,
     line_between,
     line_normal,
+    parallel_line,
 )
 from lib.matrix import (
     conic_matrix,
@@ -32,6 +37,7 @@ from lib.parabola import (
     parabola_focal_length,
     parabola_focal_parameter,
     parabola_focus,
+    parabola_latus_rectum,
     parabola_vertex,
     parabolas_through_points,
 )
@@ -41,10 +47,11 @@ from tests.sample_conics import (
     CIRCLE,
     DOUBLE_FINITE_LINE,
     HYPERBOLA,
+    IDEAL_POINT_CONIC,
     PARABOLA,
     PARALLEL_LINES,
 )
-from tests.utils import are_projective_sets_equal
+from tests.utils import are_projective_sets_equal, is_explicit_matrix
 
 if TYPE_CHECKING:
     from lib.type_aliases import Conic
@@ -288,6 +295,9 @@ class TestParabolaFocalParameter:
         fp = parabola_focal_parameter(parabola)
         assert fp == point_line_distance(focus, directrix)
 
+    def test_matches_general_formula(self):
+        assert parabola_focal_parameter(PARABOLA) == focal_parameter(PARABOLA)
+
     def test_not_a_parabola(self):
         with pytest.raises(ValueError, match="Central conics are not supported"):
             parabola_focal_parameter(CIRCLE)
@@ -297,6 +307,7 @@ class TestParabolaFocalParameter:
     def test_degenerate(self):
         assert parabola_focal_parameter(PARALLEL_LINES) == 0
         assert parabola_focal_parameter(DOUBLE_FINITE_LINE) == 0
+        assert parabola_focal_parameter(IDEAL_POINT_CONIC) == 0
         assert parabola_focal_parameter(DOUBLE_IDEAL_LINE) is nan
 
 
@@ -309,6 +320,41 @@ class TestParabolaFocalLength:
         fl = parabola_focal_length(parabola)
         assert fl == point_point_distance(focus, vertex)
 
+    def test_matches_general_formula(self):
+        assert parabola_focal_length(PARABOLA) == focal_length(PARABOLA)
+
     def test_not_a_parabola(self):
         with pytest.raises(ValueError, match="Central conics are not supported"):
             parabola_focal_length(CIRCLE)
+
+    def test_degenerate(self):
+        assert parabola_focal_length(PARALLEL_LINES) == 0
+        assert parabola_focal_length(DOUBLE_FINITE_LINE) == 0
+        assert parabola_focal_length(IDEAL_POINT_CONIC) == 0
+        assert parabola_focal_length(DOUBLE_IDEAL_LINE) is nan
+
+
+class TestParabolaLatusRectum:
+    def test_latus_rectum(self):
+        focus = (6, 5)
+        directrix = Matrix([4, 3, 2])
+        parabola = conic_from_focus_and_directrix(focus, directrix, 1)
+        chord = parallel_line(directrix, focus)
+        end1, end2 = conic_x_line(parabola, chord)
+        assert is_explicit_matrix(end1)
+        assert is_explicit_matrix(end2)
+        lr = parabola_latus_rectum(parabola)
+        assert lr == point_point_distance(end1, end2)
+
+    def test_matches_general_formula(self):
+        assert parabola_latus_rectum(PARABOLA) == latus_rectum(PARABOLA)
+
+    def test_not_a_parabola(self):
+        with pytest.raises(ValueError, match="Central conics are not supported"):
+            parabola_latus_rectum(CIRCLE)
+
+    def test_degenerate(self):
+        assert parabola_latus_rectum(PARALLEL_LINES) == 0
+        assert parabola_latus_rectum(DOUBLE_FINITE_LINE) == 0
+        assert parabola_latus_rectum(IDEAL_POINT_CONIC) == 0
+        assert parabola_latus_rectum(DOUBLE_IDEAL_LINE) is nan
