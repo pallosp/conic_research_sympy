@@ -169,6 +169,7 @@
   * [tangent\_at\_angle](#polar_conic.tangent_at_angle)
   * [curvature\_sign\_at\_angle](#polar_conic.curvature_sign_at_angle)
   * [polar\_conic\_center](#polar_conic.polar_conic_center)
+  * [antipodal\_center](#polar_conic.antipodal_center)
   * [conic\_from\_polar\_matrix](#polar_conic.conic_from_polar_matrix)
   * [ellipse\_to\_polar\_matrix](#polar_conic.ellipse_to_polar_matrix)
   * [hyperbola\_to\_polar\_matrix](#polar_conic.hyperbola_to_polar_matrix)
@@ -3923,6 +3924,22 @@ ideal point for parabolas.
 *Formula*:
 [research/conic_properties/polar_conic_center.py](../src/research/conic_properties/polar_conic_center.py)
 
+<a id="polar_conic.antipodal_center"></a>
+
+#### antipodal\_center
+
+```python
+def antipodal_center(polar_conic: PolarConic) -> PointVector
+```
+
+([source](../src/lib/polar_conic.py#L119))
+
+Computes the common point of a polar conic's secants between angles α and α+π.
+
+It's the image of the unit circle's center under the polar matrix, also known as the
+[Frégier point](http://users.math.uoc.gr/~pamfilos/eGallery/problems/InvolutiveHomography.html)
+of the involution α ↦ α+π on the conic.
+
 <a id="polar_conic.conic_from_polar_matrix"></a>
 
 #### conic\_from\_polar\_matrix
@@ -3931,7 +3948,7 @@ ideal point for parabolas.
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic
 ```
 
-([source](../src/lib/polar_conic.py#L119))
+([source](../src/lib/polar_conic.py#L129))
 
 Transforms a conic from polar to quadratic form.
 
@@ -3948,17 +3965,20 @@ def ellipse_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L129))
+([source](../src/lib/polar_conic.py#L139))
 
 Converts an ellipse to a polar conic matrix representation.
 
 The resulting polar form has the following properties:
 - The vertices and covertices are separated by an angular distance of π/2.
-- The secants between α and α+π go through the ellipse center.
 - The homogeneous z-coordinates of all points on the curve are equal to 1.
 - The curve goes counterclockwise. To reverse its direction, negate the middle
   column of the matrix.
 - The point corresponding to angle 0 is determined by the `start` parameter.
+
+*Identities*:
+- [antipodal_center](#polar_conic.antipodal_center)(ellipse_to_polar_matrix(e)) =
+  [conic_center](#central_conic.conic_center)(e)
 
 *Formula*:
 [research/construction/polar_ellipse.py](../src/research/construction/polar_ellipse.py)
@@ -3973,14 +3993,18 @@ def hyperbola_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L190))
+([source](../src/lib/polar_conic.py#L203))
 
 Converts a hyperbola to a polar conic matrix representation.
 
 The resulting polar form has the following properties:
 - The vertices and ideal points are separated by an angular distance of π/2.
-- The secants between α and α+π go through the center point.
+- The secants between α and π-α go through the center point.
 - The point corresponding to angle 0 is determined by the `start` parameter.
+
+*Identities*:
+- [antipodal_center](#polar_conic.antipodal_center)(hyperbola_to_polar_matrix(h)) =
+  [focal_axis_direction](#conic_direction.focal_axis_direction)(h) — up to scale
 
 *Formula*:
 [research/construction/polar_hyperbola.py](../src/research/construction/polar_hyperbola.py)
@@ -3993,7 +4017,7 @@ The resulting polar form has the following properties:
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L222))
+([source](../src/lib/polar_conic.py#L239))
 
 Shifts the angle origin of a polar conic's parametrization.
 

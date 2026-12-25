@@ -116,6 +116,16 @@ def polar_conic_center(polar_conic: PolarConic) -> PointVector:
     return polar_conic * Matrix([g, h, -i])
 
 
+def antipodal_center(polar_conic: PolarConic) -> PointVector:
+    """Computes the common point of a polar conic's secants between angles α and α+π.
+
+    It's the image of the unit circle's center under the polar matrix, also known as the
+    [Frégier point](http://users.math.uoc.gr/~pamfilos/eGallery/problems/InvolutiveHomography.html)
+    of the involution α ↦ α+π on the conic.
+    """
+    return polar_conic.col(2)
+
+
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic:
     """Transforms a conic from polar to quadratic form.
 
@@ -134,11 +144,14 @@ def ellipse_to_polar_matrix(
 
     The resulting polar form has the following properties:
     - The vertices and covertices are separated by an angular distance of π/2.
-    - The secants between α and α+π go through the ellipse center.
     - The homogeneous z-coordinates of all points on the curve are equal to 1.
     - The curve goes counterclockwise. To reverse its direction, negate the middle
       column of the matrix.
     - The point corresponding to angle 0 is determined by the `start` parameter.
+
+    *Identities*:
+    - [antipodal_center](#polar_conic.antipodal_center)(ellipse_to_polar_matrix(e)) =
+      [conic_center](#central_conic.conic_center)(e)
 
     *Formula*:
     [research/construction/polar_ellipse.py](../src/research/construction/polar_ellipse.py)
@@ -195,8 +208,12 @@ def hyperbola_to_polar_matrix(
 
     The resulting polar form has the following properties:
     - The vertices and ideal points are separated by an angular distance of π/2.
-    - The secants between α and α+π go through the center point.
+    - The secants between α and π-α go through the center point.
     - The point corresponding to angle 0 is determined by the `start` parameter.
+
+    *Identities*:
+    - [antipodal_center](#polar_conic.antipodal_center)(hyperbola_to_polar_matrix(h)) =
+      [focal_axis_direction](#conic_direction.focal_axis_direction)(h) — up to scale
 
     *Formula*:
     [research/construction/polar_hyperbola.py](../src/research/construction/polar_hyperbola.py)

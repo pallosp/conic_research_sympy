@@ -1,5 +1,5 @@
 import pytest
-from sympy import Matrix, S, Symbol, pi, simplify
+from sympy import Expr, Matrix, S, Symbol, pi, simplify
 
 from lib.central_conic import (
     center_to_covertex_vector,
@@ -9,6 +9,7 @@ from lib.central_conic import (
 from lib.circle import UNIT_CIRCLE
 from lib.conic import projective_conic_center
 from lib.conic_classes import is_hyperbola
+from lib.conic_direction import focal_axis_direction
 from lib.ellipse import ellipse
 from lib.hyperbola import UNIT_HYPERBOLA, hyperbola_from_foci_and_point
 from lib.incidence import are_collinear, conic_contains_point
@@ -19,6 +20,7 @@ from lib.polar_conic import (
     POLAR_UNIT_CIRCLE,
     PolarOrigin,
     angle_at_point,
+    antipodal_center,
     conic_from_polar_matrix,
     curvature_sign_at_angle,
     ellipse_to_polar_matrix,
@@ -97,6 +99,25 @@ class TestPolarConicCenter:
         conic = conic_from_polar_matrix(polar_conic)
         center = polar_conic_center(polar_conic)
         assert is_nonzero_multiple(center, projective_conic_center(conic))
+
+
+class TestAntipodalCenter:
+    @pytest.mark.parametrize("angle", [0, pi / 3, pi / 2])
+    def test_secants(self, angle: Expr):
+        polar_conic = Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 0]])
+        p1 = point_at_angle(polar_conic, angle)
+        p2 = point_at_angle(polar_conic, angle + pi)
+        assert are_collinear([p1, antipodal_center(polar_conic), p2])
+
+    def test_ellipse(self):
+        e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
+        center = antipodal_center(ellipse_to_polar_matrix(e))
+        assert is_nonzero_multiple(center, point_to_vec3(conic_center(e)))
+
+    def test_hyperbola(self):
+        h = hyperbola_from_foci_and_point((3, 4), (0, 8), (0, 0))
+        center = antipodal_center(hyperbola_to_polar_matrix(h))
+        assert is_nonzero_multiple(center, focal_axis_direction(h))
 
 
 class TestConicFromPolarMatrix:
@@ -189,6 +210,14 @@ class TestHyperbolaToPolarMatrix:
         start_point = point_at_angle(polar_hyperbolas[PolarOrigin.VERTEX], 0)
         vertex = central_conic_vertices(hyperbola)[0]
         assert point_to_xy(start_point) == point_to_xy(vertex)
+
+    @pytest.mark.parametrize("angle", [0, pi / 3, -pi / 4])
+    def test_secant_through_center(self, angle: Expr):
+        h = hyperbola_from_foci_and_point((3, 4), (0, 8), (0, 0))
+        polar_hyperbola = hyperbola_to_polar_matrix(h)
+        p1 = point_at_angle(polar_hyperbola, angle)
+        p2 = point_at_angle(polar_hyperbola, pi - angle)
+        assert are_collinear([p1, conic_center(h), p2])
 
     def test_unsupported_polar_origin(self):
         with pytest.raises(ValueError, match="Unsupported PolarOrigin"):
