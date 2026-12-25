@@ -35,19 +35,21 @@ from lib.parabola import (
     parabola_direction,
     parabola_directrix,
     parabola_focal_length,
+    parabola_focal_param_vector,
     parabola_focal_parameter,
     parabola_focus,
     parabola_latus_rectum,
     parabola_vertex,
     parabolas_through_points,
 )
-from lib.point import ORIGIN, centroid, ideal_point, perpendicular_foot
+from lib.point import ORIGIN, centroid, ideal_point, perpendicular_foot, point_to_xy
 from lib.transform import scale, transform_conic
 from tests.sample_conics import (
     CIRCLE,
     DOUBLE_FINITE_LINE,
     HYPERBOLA,
     IDEAL_POINT_CONIC,
+    LINE_AND_IDEAL_LINE,
     PARABOLA,
     PARALLEL_LINES,
 )
@@ -309,6 +311,42 @@ class TestParabolaFocalParameter:
         assert parabola_focal_parameter(DOUBLE_FINITE_LINE) == 0
         assert parabola_focal_parameter(IDEAL_POINT_CONIC) == 0
         assert parabola_focal_parameter(DOUBLE_IDEAL_LINE) is nan
+
+
+class TestParabolaFocalParamVector:
+    def test_focus_to_directrix(self):
+        focus = Matrix([6, 5])
+        directrix = Matrix([4, 3, 2])
+        parabola = conic_from_focus_and_directrix(focus, directrix, 1)
+        foot = Matrix(point_to_xy(perpendicular_foot(focus, directrix)))
+        assert parabola_focal_param_vector(parabola) == foot - focus
+        assert parabola_focal_param_vector(-parabola) == foot - focus
+
+    def test_length(self):
+        vector = parabola_focal_param_vector(PARABOLA)
+        assert vector.norm() == parabola_focal_parameter(PARABOLA)
+
+    def test_vertex_is_halfway(self):
+        focus = Matrix(point_to_xy(parabola_focus(PARABOLA)))
+        vector = parabola_focal_param_vector(PARABOLA)
+        assert focus + vector / 2 == parabola_vertex(PARABOLA)
+
+    def test_not_a_parabola(self):
+        with pytest.raises(ValueError, match="Central conics are not supported"):
+            parabola_focal_param_vector(CIRCLE)
+        with pytest.raises(ValueError, match="Central conics are not supported"):
+            parabola_focal_param_vector(HYPERBOLA)
+
+    def test_degenerate(self):
+        zero_vector = Matrix([0, 0])
+        assert parabola_focal_param_vector(PARALLEL_LINES) == zero_vector
+        assert parabola_focal_param_vector(DOUBLE_FINITE_LINE) == zero_vector
+        assert parabola_focal_param_vector(IDEAL_POINT_CONIC) == zero_vector
+
+    def test_contains_ideal_line(self):
+        nan_vector = Matrix([nan, nan])
+        assert parabola_focal_param_vector(DOUBLE_IDEAL_LINE) == nan_vector
+        assert parabola_focal_param_vector(LINE_AND_IDEAL_LINE) == nan_vector
 
 
 class TestParabolaFocalLength:

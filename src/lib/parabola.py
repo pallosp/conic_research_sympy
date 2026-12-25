@@ -238,6 +238,34 @@ def parabola_focal_parameter(parabola: Conic) -> Expr:
     return sqrt(-parabola.det() / (a + c) ** 3)
 
 
+def parabola_focal_param_vector(parabola: Conic) -> Matrix:
+    """Computes the vector from the parabola's focus to its directrix, perpendicular to
+    the directrix.
+
+    Returns a 2D column vector.
+
+    Result by conic type:
+
+    | conic                                            | result                       |
+    |--------------------------------------------------|------------------------------|
+    | parabola                                         | focus → directrix vector     |
+    | [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+    | parallel or coincident finite lines              | `[0, 0]ᵀ`                    |
+    | ideal point conic                                | `[0, 0]ᵀ`                    |
+    | conic containing the ideal line                  | `[nan, nan]ᵀ`                |
+
+    ¹ The formula would yield a vector with no geometric meaning. To avoid returning it,
+      the function raises an error whenever SymPy can prove that the conic is central.
+
+    *Formula*:
+    [research/conic_properties/parabola_focal_param_vector.py](../src/research/conic_properties/parabola_focal_param_vector.py)
+    """
+    a, b, c, d, e, _ = conic_coefficients(parabola)
+    if (a * c - b * b).is_zero is False:
+        raise ValueError("Central conics are not supported")
+    return Matrix([c * d - b * e, a * e - b * d]) / (a + c) ** 2
+
+
 def parabola_focal_length(parabola: Conic) -> Expr:
     """Computes the parabola's focal length, i.e. the distance between its focus and
     vertex. Also known as the periapsis distance.

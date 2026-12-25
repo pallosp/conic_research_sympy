@@ -158,6 +158,7 @@
   * [parabola\_direction](#parabola.parabola_direction)
   * [parabola\_axis](#parabola.parabola_axis)
   * [parabola\_focal\_parameter](#parabola.parabola_focal_parameter)
+  * [parabola\_focal\_param\_vector](#parabola.parabola_focal_param_vector)
   * [parabola\_focal\_length](#parabola.parabola_focal_length)
   * [parabola\_latus\_rectum](#parabola.parabola_latus_rectum)
 * [polar\_conic](#polar_conic)
@@ -3671,6 +3672,37 @@ Result by conic type:
 *Formula*:
 [research/conic_properties/focal_parameter.py](../src/research/conic_properties/focal_parameter.py)
 
+<a id="parabola.parabola_focal_param_vector"></a>
+
+#### parabola\_focal\_param\_vector
+
+```python
+def parabola_focal_param_vector(parabola: Conic) -> Matrix
+```
+
+([source](../src/lib/parabola.py#L241))
+
+Computes the vector from the parabola's focus to its directrix, perpendicular to
+the directrix.
+
+Returns a 2D column vector.
+
+Result by conic type:
+
+| conic                                            | result                       |
+|--------------------------------------------------|------------------------------|
+| parabola                                         | focus → directrix vector     |
+| [central conic](#conic_classes.is_central_conic) | `ValueError` (best effort) ¹ |
+| parallel or coincident finite lines              | `[0, 0]ᵀ`                    |
+| ideal point conic                                | `[0, 0]ᵀ`                    |
+| conic containing the ideal line                  | `[nan, nan]ᵀ`                |
+
+¹ The formula would yield a vector with no geometric meaning. To avoid returning it,
+  the function raises an error whenever SymPy can prove that the conic is central.
+
+*Formula*:
+[research/conic_properties/parabola_focal_param_vector.py](../src/research/conic_properties/parabola_focal_param_vector.py)
+
 <a id="parabola.parabola_focal_length"></a>
 
 #### parabola\_focal\_length
@@ -3679,7 +3711,7 @@ Result by conic type:
 def parabola_focal_length(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L241))
+([source](../src/lib/parabola.py#L269))
 
 Computes the parabola's focal length, i.e. the distance between its focus and
 vertex. Also known as the periapsis distance.
@@ -3715,7 +3747,7 @@ Result by conic type:
 def parabola_latus_rectum(parabola: Conic) -> Expr
 ```
 
-([source](../src/lib/parabola.py#L271))
+([source](../src/lib/parabola.py#L299))
 
 Computes the length of the parabola's chord through the focus, parallel to the
 directrix.
