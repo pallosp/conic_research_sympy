@@ -271,6 +271,7 @@ def parabola_to_polar_matrix(
       endpoints of the latus rectum are halfway between them.
     - Angles are measured at the focus, counterclockwise from the direction of the
       starting point.
+    - The curve goes counterclockwise.
     - The point corresponding to angle 0 is determined by the `start` parameter, which
       can be `VERTEX` or `IDEAL_POINT`.
 

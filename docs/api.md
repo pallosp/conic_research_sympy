@@ -4032,6 +4032,7 @@ The resulting polar form has the following properties:
   endpoints of the latus rectum are halfway between them.
 - Angles are measured at the focus, counterclockwise from the direction of the
   starting point.
+- The curve goes counterclockwise.
 - The point corresponding to angle 0 is determined by the `start` parameter, which
   can be `VERTEX` or `IDEAL_POINT`.
 
@@ -4050,7 +4051,7 @@ The resulting polar form has the following properties:
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L309))
+([source](../src/lib/polar_conic.py#L310))
 
 Shifts the angle origin of a polar conic's parametrization.
 

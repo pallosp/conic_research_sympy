@@ -273,8 +273,10 @@ class TestParabolaToPolarMatrix:
         focus = point_to_vec3(self.FOCUS)
         assert is_nonzero_multiple(antipodal_center(self.POLAR_PARABOLA), focus)
 
-    def test_counterclockwise(self):
-        assert curvature_sign_at_angle(self.POLAR_PARABOLA, 0) == 1
+    @pytest.mark.parametrize("start", [PolarStart.VERTEX, PolarStart.IDEAL_POINT])
+    def test_counterclockwise(self, start: PolarStart):
+        p = parabola_to_polar_matrix(self.PARABOLA, start=start)
+        assert curvature_sign_at_angle(p, pi / 2) == 1
 
     def test_central_conic(self):
         with pytest.raises(ValueError, match="Central conics are not supported"):
