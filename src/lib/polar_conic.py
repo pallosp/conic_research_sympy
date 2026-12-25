@@ -30,7 +30,8 @@ from lib.central_conic import conic_center, primary_radius, secondary_radius
 from lib.circle import UNIT_CIRCLE
 from lib.conic_direction import focal_axis_direction
 from lib.matrix import conic_coefficients
-from lib.point import point_to_vec3
+from lib.parabola import parabola_focal_param_vector, parabola_focus
+from lib.point import point_to_vec3, point_to_xy
 from lib.transform import rotate
 
 if TYPE_CHECKING:
@@ -230,6 +231,52 @@ def hyperbola_to_polar_matrix(
                 [cx, -I * r2 * sin_a, r1 * cos_a],
                 [cy, I * r2 * cos_a, r1 * sin_a],
                 [1, 0, 0],
+            ]
+        )
+
+    raise ValueError("Unsupported PolarOrigin value")
+
+
+def parabola_to_polar_matrix(
+    parabola: Conic,
+    start: PolarOrigin = PolarOrigin.VERTEX,
+) -> PolarConic:
+    """Converts a parabola to a polar conic matrix representation.
+
+    The resulting polar form has the following properties:
+    - The vertex and the ideal point are separated by an angular distance of π. The
+      endpoints of the latus rectum are halfway between them.
+    - Angles are measured at the focus, counterclockwise from the direction of the
+      starting point.
+    - The point corresponding to angle 0 is determined by the `start` parameter, which
+      can be `VERTEX` or `IDEAL_POINT`.
+
+    *Identities*:
+    - [antipodal_center](#polar_conic.antipodal_center)(parabola_to_polar_matrix(p)) =
+      [parabola_focus](#parabola.parabola_focus)(p) — up to scale
+
+    *Formula*:
+    [research/construction/polar_parabola.py](../src/research/construction/polar_parabola.py)
+    """
+    fx, fy = point_to_xy(parabola_focus(parabola))
+    px, py = parabola_focal_param_vector(parabola).flat()
+
+    if start == PolarOrigin.VERTEX:
+        return Matrix(
+            [
+                [fx + px, -py, fx],
+                [fy + py, px, fy],
+                [1, 0, 1],
+            ]
+        )
+
+    if start == PolarOrigin.IDEAL_POINT:
+        # The vertex form rotated by π, which negates the first two columns.
+        return Matrix(
+            [
+                [-fx - px, py, fx],
+                [-fy - py, -px, fy],
+                [-1, 0, 1],
             ]
         )
 

@@ -19,10 +19,10 @@ vertex = (fx + fpx / 2, fy + fpy / 2)
 latus_rectum_p1 = (fx + fpy, fy - fpx)
 latus_rectum_p2 = (fx - fpy, fy + fpx)
 
-# Angles 0, π/2, π and -π/2 map to the ideal point, a latus rectum endpoint, the vertex
+# Angles 0, π/2, π and -π/2 map to the vertex, a latus rectum endpoint, the ideal point
 # and the other latus rectum endpoint.
 circle_points = ((1, 0), (0, 1), (-1, 0), (0, -1))
-parabola_points = (ideal, latus_rectum_p1, vertex, latus_rectum_p2)
+parabola_points = (vertex, latus_rectum_p2, ideal, latus_rectum_p1)
 
 polar_parabola = homography_from_samples(circle_points, parabola_points)
 polar_parabola = (polar_parabola / polar_parabola[8]).applyfunc(cancel)

@@ -173,6 +173,7 @@
   * [conic\_from\_polar\_matrix](#polar_conic.conic_from_polar_matrix)
   * [ellipse\_to\_polar\_matrix](#polar_conic.ellipse_to_polar_matrix)
   * [hyperbola\_to\_polar\_matrix](#polar_conic.hyperbola_to_polar_matrix)
+  * [parabola\_to\_polar\_matrix](#polar_conic.parabola_to_polar_matrix)
   * [rotate\_polar\_param](#polar_conic.rotate_polar_param)
 * [distance](#distance)
   * [point\_point\_distance](#distance.point_point_distance)
@@ -3810,7 +3811,7 @@ The circle at the origin with radius 1, in polar matrix form.
 class PolarOrigin(Enum)
 ```
 
-([source](../src/lib/polar_conic.py#L43))
+([source](../src/lib/polar_conic.py#L44))
 
 Specifies which point of a conic in polar form corresponds to angle 0.
 
@@ -3852,7 +3853,7 @@ An endpoint of the vertical diameter.
 def point_at_angle(polar_conic: PolarConic, theta: Real) -> PointVector
 ```
 
-([source](../src/lib/polar_conic.py#L62))
+([source](../src/lib/polar_conic.py#L63))
 
 Computes the coordinates of the projective point on a polar conic corresponding
 to a certain angle.
@@ -3865,7 +3866,7 @@ to a certain angle.
 def angle_at_point(polar_conic: PolarConic, point: Point) -> Expr
 ```
 
-([source](../src/lib/polar_conic.py#L69))
+([source](../src/lib/polar_conic.py#L70))
 
 Computes the polar angle corresponding to a point on a polar conic.
 
@@ -3879,7 +3880,7 @@ The result is unspecified if the point is not on the conic.
 def tangent_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Line
 ```
 
-([source](../src/lib/polar_conic.py#L80))
+([source](../src/lib/polar_conic.py#L81))
 
 Computes the tangent line to a polar conic at the given angle.
 
@@ -3894,7 +3895,7 @@ Computes the tangent line to a polar conic at the given angle.
 def curvature_sign_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Expr
 ```
 
-([source](../src/lib/polar_conic.py#L90))
+([source](../src/lib/polar_conic.py#L91))
 
 Tells which direction a polar conic turns at an angle.
 
@@ -3913,7 +3914,7 @@ Tells which direction a polar conic turns at an angle.
 def polar_conic_center(polar_conic: PolarConic) -> PointVector
 ```
 
-([source](../src/lib/polar_conic.py#L105))
+([source](../src/lib/polar_conic.py#L106))
 
 Computes the projective center of a conic in polar form.
 
@@ -3932,7 +3933,7 @@ ideal point for parabolas.
 def antipodal_center(polar_conic: PolarConic) -> PointVector
 ```
 
-([source](../src/lib/polar_conic.py#L119))
+([source](../src/lib/polar_conic.py#L120))
 
 Computes the common point of a polar conic's secants between angles α and α+π.
 
@@ -3948,7 +3949,7 @@ of the involution α ↦ α+π on the conic.
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic
 ```
 
-([source](../src/lib/polar_conic.py#L129))
+([source](../src/lib/polar_conic.py#L130))
 
 Transforms a conic from polar to quadratic form.
 
@@ -3965,7 +3966,7 @@ def ellipse_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L139))
+([source](../src/lib/polar_conic.py#L140))
 
 Converts an ellipse to a polar conic matrix representation.
 
@@ -3993,7 +3994,7 @@ def hyperbola_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L203))
+([source](../src/lib/polar_conic.py#L204))
 
 Converts a hyperbola to a polar conic matrix representation.
 
@@ -4009,6 +4010,35 @@ The resulting polar form has the following properties:
 *Formula*:
 [research/construction/polar_hyperbola.py](../src/research/construction/polar_hyperbola.py)
 
+<a id="polar_conic.parabola_to_polar_matrix"></a>
+
+#### parabola\_to\_polar\_matrix
+
+```python
+def parabola_to_polar_matrix(
+    parabola: Conic, start: PolarOrigin = PolarOrigin.VERTEX
+) -> PolarConic
+```
+
+([source](../src/lib/polar_conic.py#L240))
+
+Converts a parabola to a polar conic matrix representation.
+
+The resulting polar form has the following properties:
+- The vertex and the ideal point are separated by an angular distance of π. The
+  endpoints of the latus rectum are halfway between them.
+- Angles are measured at the focus, counterclockwise from the direction of the
+  starting point.
+- The point corresponding to angle 0 is determined by the `start` parameter, which
+  can be `VERTEX` or `IDEAL_POINT`.
+
+*Identities*:
+- [antipodal_center](#polar_conic.antipodal_center)(parabola_to_polar_matrix(p)) =
+  [parabola_focus](#parabola.parabola_focus)(p) — up to scale
+
+*Formula*:
+[research/construction/polar_parabola.py](../src/research/construction/polar_parabola.py)
+
 <a id="polar_conic.rotate_polar_param"></a>
 
 #### rotate\_polar\_param
@@ -4017,7 +4047,7 @@ The resulting polar form has the following properties:
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L239))
+([source](../src/lib/polar_conic.py#L286))
 
 Shifts the angle origin of a polar conic's parametrization.
 
