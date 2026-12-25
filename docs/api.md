@@ -20,6 +20,7 @@
   * [conic\_matrix](#matrix.conic_matrix)
   * [conic\_coefficients](#matrix.conic_coefficients)
   * [quadratic\_form](#matrix.quadratic_form)
+  * [scale\_to\_length](#matrix.scale_to_length)
   * [MatrixFunction](#matrix.MatrixFunction)
   * [skew\_matrix](#matrix.skew_matrix)
   * [pivot\_column](#matrix.pivot_column)
@@ -444,6 +445,23 @@ The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the result.
 
 *Formula*: `vᵀ·M·v`
 
+<a id="matrix.scale_to_length"></a>
+
+#### scale\_to\_length
+
+```python
+def scale_to_length(vector: MatrixBase, length: Real) -> MatrixBase
+```
+
+([source](../src/lib/matrix.py#L195))
+
+Scales a nonzero vector to the given length, keeping its direction.
+
+A negative length reverses the direction. The result is a `nan` vector for zero
+vectors.
+
+*Formula*: `v · length / |v|`
+
 <a id="matrix.MatrixFunction"></a>
 
 ## MatrixFunction
@@ -452,7 +470,7 @@ The elements of `MatrixExpr` arguments appear as `MatrixElement`s in the result.
 class MatrixFunction(MatrixExpr)
 ```
 
-([source](../src/lib/matrix.py#L210))
+([source](../src/lib/matrix.py#L221))
 
 Base class of matrix valued functions of a matrix, which stay unevaluated until
 the result can be determined.
@@ -476,7 +494,7 @@ def __new__(
 ) -> MatrixBase | Self
 ```
 
-([source](../src/lib/matrix.py#L238))
+([source](../src/lib/matrix.py#L249))
 
 Evaluates the function if possible, unless `evaluate` is false.
 
@@ -489,7 +507,7 @@ Evaluates the function if possible, unless `evaluate` is false.
 def matrix() -> MatrixBase | MatrixExpr
 ```
 
-([source](../src/lib/matrix.py#L254))
+([source](../src/lib/matrix.py#L265))
 
 The argument of the function.
 
@@ -501,7 +519,7 @@ The argument of the function.
 def skew_matrix(vector3: MatrixBase | MatrixExpr) -> MatrixBase | SkewMatrix
 ```
 
-([source](../src/lib/matrix.py#L300))
+([source](../src/lib/matrix.py#L311))
 
 Creates a skew-symmetric matrix from a 3D column vector.
 
@@ -520,7 +538,7 @@ for a matrix expression.
 def pivot_column(matrix: MatrixBase | MatrixExpr) -> MatrixBase | PivotColumn
 ```
 
-([source](../src/lib/matrix.py#L347))
+([source](../src/lib/matrix.py#L358))
 
 Returns the column of a matrix for its first provably nonzero element.
 
@@ -542,7 +560,7 @@ def pivot_column_and_row(
 ) -> tuple[MatrixBase | PivotColumn, MatrixBase | TransposedPivotRow]
 ```
 
-([source](../src/lib/matrix.py#L361))
+([source](../src/lib/matrix.py#L372))
 
 Returns the column and the transposed row of a matrix for its first provably
 nonzero element, i.e. two column vectors.
@@ -562,7 +580,7 @@ def outer_product_root(
 ) -> MatrixBase | OuterProductRoot
 ```
 
-([source](../src/lib/matrix.py#L407))
+([source](../src/lib/matrix.py#L418))
 
 Finds a vector `v` such that `v·vᵀ` equals the given symmetric matrix.
 
@@ -583,7 +601,7 @@ shaped `MatrixExpr` if none of the diagonal elements can be proven to be non-zer
 def is_real_matrix(matrix: MatrixBase | MatrixExpr) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L424))
+([source](../src/lib/matrix.py#L435))
 
 Checks if all elements of a matrix are real.
 
@@ -600,7 +618,7 @@ def is_definite_matrix(
 ) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L435))
+([source](../src/lib/matrix.py#L446))
 
 Checks if a real matrix is either positive or negative definite.
 
@@ -616,7 +634,7 @@ the leading principal minors before their signs get checked. Returns a bool or
 def is_full_rank(matrix: MatrixBase, *, simplifier: Simplifier = expand) -> bool | None
 ```
 
-([source](../src/lib/matrix.py#L474))
+([source](../src/lib/matrix.py#L485))
 
 Tells whether a matrix has full rank.
 

@@ -192,6 +192,17 @@ def quadratic_form(
     return (vector.T * sym_matrix * vector)[0, 0]  # pyright: ignore[reportIndexIssue]
 
 
+def scale_to_length(vector: MatrixBase, length: Real) -> MatrixBase:
+    """Scales a nonzero vector to the given length, keeping its direction.
+
+    A negative length reverses the direction. The result is a `nan` vector for zero
+    vectors.
+
+    *Formula*: `v · length / |v|`
+    """
+    return vector * (length / vector.norm())
+
+
 def _pivot_index(matrix: MatrixBase) -> int | None:
     """Finds the first provably non-zero element of a matrix.
 

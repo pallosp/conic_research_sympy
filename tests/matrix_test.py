@@ -11,6 +11,7 @@ from sympy import (
     ZeroMatrix,
     cos,
     factor,
+    nan,
     sin,
     sqrt,
     symbols,
@@ -28,6 +29,7 @@ from lib.matrix import (
     pivot_column,
     pivot_column_and_row,
     quadratic_form,
+    scale_to_length,
     skew_matrix,
 )
 from tests.utils import is_explicit_matrix
@@ -249,6 +251,30 @@ class TestQuadraticForm:
         m = MatrixSymbol("M", 2, 2)
         form = quadratic_form(m, Matrix([1, 2]))
         assert form.expand() == m[0, 0] + 2 * m[0, 1] + 2 * m[1, 0] + 4 * m[1, 1]
+
+
+class TestScaleToLength:
+    def test_numeric(self):
+        assert scale_to_length(Matrix([3, 4]), 10) == Matrix([6, 8])
+
+    def test_negative_length(self):
+        assert scale_to_length(Matrix([3, 4]), -5) == Matrix([-3, -4])
+
+    def test_zero_length(self):
+        assert scale_to_length(Matrix([3, 4]), 0) == Matrix([0, 0])
+
+    def test_zero_vector(self):
+        nan_vector = Matrix([nan, nan])
+        assert scale_to_length(Matrix([0, 0]), 0) == nan_vector
+        assert scale_to_length(Matrix([0, 0]), 5) == nan_vector
+        assert scale_to_length(Matrix([0, 0]), Symbol("l")) == nan_vector
+
+    def test_symbolic(self):
+        vector = Matrix(symbols("x y", positive=True))
+        length = Symbol("l", positive=True)
+        scaled = scale_to_length(vector, length)
+        assert scaled.norm().simplify() == length
+        assert is_positive_multiple(scaled, vector) is True
 
 
 class TestSkewMatrix:
