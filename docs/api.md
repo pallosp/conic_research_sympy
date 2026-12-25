@@ -3975,7 +3975,10 @@ The resulting polar form has the following properties:
 - The homogeneous z-coordinates of all points on the curve are equal to 1.
 - The curve goes counterclockwise. To reverse its direction, negate the middle
   column of the matrix.
-- The point corresponding to angle 0 is determined by the `start` parameter.
+- The point corresponding to angle 0 is determined by the `start` parameter, which
+  can be `HORIZONTAL`, `VERTICAL`, `VERTEX` or `COVERTEX`.
+
+Circles have no vertices: use `HORIZONTAL` or `VERTICAL` for them.
 
 *Identities*:
 - [antipodal_center](#polar_conic.antipodal_center)(ellipse_to_polar_matrix(e)) =
@@ -3994,14 +3997,14 @@ def hyperbola_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L204))
+([source](../src/lib/polar_conic.py#L217))
 
 Converts a hyperbola to a polar conic matrix representation.
 
 The resulting polar form has the following properties:
 - The vertices and ideal points are separated by an angular distance of π/2.
-- The secants between α and π-α go through the center point.
-- The point corresponding to angle 0 is determined by the `start` parameter.
+- The point corresponding to angle 0 is determined by the `start` parameter, which
+  can be `VERTEX` or `IDEAL_POINT`.
 
 *Identities*:
 - [antipodal_center](#polar_conic.antipodal_center)(hyperbola_to_polar_matrix(h)) =
@@ -4020,7 +4023,7 @@ def parabola_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L240))
+([source](../src/lib/polar_conic.py#L263))
 
 Converts a parabola to a polar conic matrix representation.
 
@@ -4047,7 +4050,7 @@ The resulting polar form has the following properties:
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L286))
+([source](../src/lib/polar_conic.py#L309))
 
 Shifts the angle origin of a polar conic's parametrization.
 

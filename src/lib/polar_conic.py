@@ -148,7 +148,10 @@ def ellipse_to_polar_matrix(
     - The homogeneous z-coordinates of all points on the curve are equal to 1.
     - The curve goes counterclockwise. To reverse its direction, negate the middle
       column of the matrix.
-    - The point corresponding to angle 0 is determined by the `start` parameter.
+    - The point corresponding to angle 0 is determined by the `start` parameter, which
+      can be `HORIZONTAL`, `VERTICAL`, `VERTEX` or `COVERTEX`.
+
+    Circles have no vertices: use `HORIZONTAL` or `VERTICAL` for them.
 
     *Identities*:
     - [antipodal_center](#polar_conic.antipodal_center)(ellipse_to_polar_matrix(e)) =
@@ -184,16 +187,26 @@ def ellipse_to_polar_matrix(
             ]
         )
 
-    if start == PolarOrigin.VERTEX:
-        fd = focal_axis_direction(ellipse)
-        cos_a, sin_a, _ = fd / fd.norm()
-        r1 = primary_radius(ellipse)
-        r2 = secondary_radius(ellipse)
+    fd = focal_axis_direction(ellipse)
+    cos_a, sin_a, _ = fd / fd.norm()
+    r1 = primary_radius(ellipse)
+    r2 = secondary_radius(ellipse)
 
+    if start == PolarOrigin.VERTEX:
         return Matrix(
             [
                 [r1 * cos_a, -r2 * sin_a, cx],
                 [r1 * sin_a, r2 * cos_a, cy],
+                [0, 0, 1],
+            ]
+        )
+
+    if start == PolarOrigin.COVERTEX:
+        # The vertex form rotated by π/2: columns (c₁, c₂, c₃) become (c₂, -c₁, c₃).
+        return Matrix(
+            [
+                [-r2 * sin_a, -r1 * cos_a, cx],
+                [r2 * cos_a, -r1 * sin_a, cy],
                 [0, 0, 1],
             ]
         )
@@ -209,8 +222,8 @@ def hyperbola_to_polar_matrix(
 
     The resulting polar form has the following properties:
     - The vertices and ideal points are separated by an angular distance of π/2.
-    - The secants between α and π-α go through the center point.
-    - The point corresponding to angle 0 is determined by the `start` parameter.
+    - The point corresponding to angle 0 is determined by the `start` parameter, which
+      can be `VERTEX` or `IDEAL_POINT`.
 
     *Identities*:
     - [antipodal_center](#polar_conic.antipodal_center)(hyperbola_to_polar_matrix(h)) =
@@ -219,18 +232,28 @@ def hyperbola_to_polar_matrix(
     *Formula*:
     [research/construction/polar_hyperbola.py](../src/research/construction/polar_hyperbola.py)
     """
-    if start == PolarOrigin.VERTEX:
-        fd = focal_axis_direction(hyperbola)
-        cos_a, sin_a, _ = fd / fd.norm()
-        cx, cy = conic_center(hyperbola).flat()
-        r1 = primary_radius(hyperbola)
-        r2 = secondary_radius(hyperbola)
+    fd = focal_axis_direction(hyperbola)
+    cos_a, sin_a, _ = fd / fd.norm()
+    cx, cy = conic_center(hyperbola).flat()
+    r1 = primary_radius(hyperbola)
+    r2 = secondary_radius(hyperbola)
 
+    if start == PolarOrigin.VERTEX:
         return Matrix(
             [
                 [cx, -I * r2 * sin_a, r1 * cos_a],
                 [cy, I * r2 * cos_a, r1 * sin_a],
                 [1, 0, 0],
+            ]
+        )
+
+    if start == PolarOrigin.IDEAL_POINT:
+        # The vertex form rotated by -π/2: columns (c₁, c₂, c₃) become (-c₂, c₁, c₃).
+        return Matrix(
+            [
+                [I * r2 * sin_a, cx, r1 * cos_a],
+                [-I * r2 * cos_a, cy, r1 * sin_a],
+                [0, 1, 0],
             ]
         )
 
