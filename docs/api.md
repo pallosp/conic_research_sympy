@@ -163,7 +163,7 @@
   * [parabola\_latus\_rectum](#parabola.parabola_latus_rectum)
 * [polar\_conic](#polar_conic)
   * [POLAR\_UNIT\_CIRCLE](#polar_conic.POLAR_UNIT_CIRCLE)
-  * [PolarOrigin](#polar_conic.PolarOrigin)
+  * [PolarStart](#polar_conic.PolarStart)
   * [point\_at\_angle](#polar_conic.point_at_angle)
   * [angle\_at\_point](#polar_conic.angle_at_point)
   * [tangent\_at\_angle](#polar_conic.tangent_at_angle)
@@ -3803,43 +3803,43 @@ C(θ) = ⎢d  e  f⎥ * ⎢sin θ⎥
 
 The circle at the origin with radius 1, in polar matrix form.
 
-<a id="polar_conic.PolarOrigin"></a>
+<a id="polar_conic.PolarStart"></a>
 
-## PolarOrigin
+## PolarStart
 
 ```python
-class PolarOrigin(Enum)
+class PolarStart(Enum)
 ```
 
 ([source](../src/lib/polar_conic.py#L44))
 
 Specifies which point of a conic in polar form corresponds to angle 0.
 
-<a id="polar_conic.PolarOrigin.VERTEX"></a>
+<a id="polar_conic.PolarStart.VERTEX"></a>
 
 #### VERTEX
 
 A vertex of the conic.
 
-<a id="polar_conic.PolarOrigin.COVERTEX"></a>
+<a id="polar_conic.PolarStart.COVERTEX"></a>
 
 #### COVERTEX
 
 A co-vertex of the conic.
 
-<a id="polar_conic.PolarOrigin.IDEAL_POINT"></a>
+<a id="polar_conic.PolarStart.IDEAL_POINT"></a>
 
 #### IDEAL\_POINT
 
 An ideal point of the conic.
 
-<a id="polar_conic.PolarOrigin.HORIZONTAL"></a>
+<a id="polar_conic.PolarStart.HORIZONTAL"></a>
 
 #### HORIZONTAL
 
 An endpoint of the horizontal diameter.
 
-<a id="polar_conic.PolarOrigin.VERTICAL"></a>
+<a id="polar_conic.PolarStart.VERTICAL"></a>
 
 #### VERTICAL
 
@@ -3962,7 +3962,7 @@ transformation on the unit circle.
 
 ```python
 def ellipse_to_polar_matrix(
-    ellipse: Conic, start: PolarOrigin = PolarOrigin.HORIZONTAL
+    ellipse: Conic, start: PolarStart = PolarStart.HORIZONTAL
 ) -> PolarConic
 ```
 
@@ -3993,7 +3993,7 @@ Circles have no vertices: use `HORIZONTAL` or `VERTICAL` for them.
 
 ```python
 def hyperbola_to_polar_matrix(
-    hyperbola: Conic, start: PolarOrigin = PolarOrigin.VERTEX
+    hyperbola: Conic, start: PolarStart = PolarStart.VERTEX
 ) -> PolarConic
 ```
 
@@ -4019,7 +4019,7 @@ The resulting polar form has the following properties:
 
 ```python
 def parabola_to_polar_matrix(
-    parabola: Conic, start: PolarOrigin = PolarOrigin.VERTEX
+    parabola: Conic, start: PolarStart = PolarStart.VERTEX
 ) -> PolarConic
 ```
 

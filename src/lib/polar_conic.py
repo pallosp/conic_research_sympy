@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 POLAR_UNIT_CIRCLE: ImmutableMatrix = ImmutableMatrix.eye(3)
 
 
-class PolarOrigin(Enum):
+class PolarStart(Enum):
     """Specifies which point of a conic in polar form corresponds to angle 0."""
 
     #: A vertex of the conic.
@@ -139,7 +139,7 @@ def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic:
 
 def ellipse_to_polar_matrix(
     ellipse: Conic,
-    start: PolarOrigin = PolarOrigin.HORIZONTAL,
+    start: PolarStart = PolarStart.HORIZONTAL,
 ) -> PolarConic:
     """Converts an ellipse to a polar conic matrix representation.
 
@@ -165,7 +165,7 @@ def ellipse_to_polar_matrix(
     cx = (c * d - b * e) / disc
     cy = (a * e - b * d) / disc
 
-    if start == PolarOrigin.HORIZONTAL:
+    if start == PolarStart.HORIZONTAL:
         det = ellipse.det()
         t = sqrt(-det / a)
         return Matrix(
@@ -176,7 +176,7 @@ def ellipse_to_polar_matrix(
             ]
         )
 
-    if start == PolarOrigin.VERTICAL:
+    if start == PolarStart.VERTICAL:
         det = ellipse.det()
         t = sqrt(-det / c)
         return Matrix(
@@ -192,7 +192,7 @@ def ellipse_to_polar_matrix(
     r1 = primary_radius(ellipse)
     r2 = secondary_radius(ellipse)
 
-    if start == PolarOrigin.VERTEX:
+    if start == PolarStart.VERTEX:
         return Matrix(
             [
                 [r1 * cos_a, -r2 * sin_a, cx],
@@ -201,7 +201,7 @@ def ellipse_to_polar_matrix(
             ]
         )
 
-    if start == PolarOrigin.COVERTEX:
+    if start == PolarStart.COVERTEX:
         # The vertex form rotated by π/2: columns (c₁, c₂, c₃) become (c₂, -c₁, c₃).
         return Matrix(
             [
@@ -211,12 +211,12 @@ def ellipse_to_polar_matrix(
             ]
         )
 
-    raise ValueError("Unsupported PolarOrigin value")
+    raise ValueError("Unsupported PolarStart value")
 
 
 def hyperbola_to_polar_matrix(
     hyperbola: Conic,
-    start: PolarOrigin = PolarOrigin.VERTEX,
+    start: PolarStart = PolarStart.VERTEX,
 ) -> PolarConic:
     """Converts a hyperbola to a polar conic matrix representation.
 
@@ -238,7 +238,7 @@ def hyperbola_to_polar_matrix(
     r1 = primary_radius(hyperbola)
     r2 = secondary_radius(hyperbola)
 
-    if start == PolarOrigin.VERTEX:
+    if start == PolarStart.VERTEX:
         return Matrix(
             [
                 [cx, -I * r2 * sin_a, r1 * cos_a],
@@ -247,7 +247,7 @@ def hyperbola_to_polar_matrix(
             ]
         )
 
-    if start == PolarOrigin.IDEAL_POINT:
+    if start == PolarStart.IDEAL_POINT:
         # The vertex form rotated by -π/2: columns (c₁, c₂, c₃) become (-c₂, c₁, c₃).
         return Matrix(
             [
@@ -257,12 +257,12 @@ def hyperbola_to_polar_matrix(
             ]
         )
 
-    raise ValueError("Unsupported PolarOrigin value")
+    raise ValueError("Unsupported PolarStart value")
 
 
 def parabola_to_polar_matrix(
     parabola: Conic,
-    start: PolarOrigin = PolarOrigin.VERTEX,
+    start: PolarStart = PolarStart.VERTEX,
 ) -> PolarConic:
     """Converts a parabola to a polar conic matrix representation.
 
@@ -284,7 +284,7 @@ def parabola_to_polar_matrix(
     fx, fy = point_to_xy(parabola_focus(parabola))
     px, py = parabola_focal_param_vector(parabola).flat()
 
-    if start == PolarOrigin.VERTEX:
+    if start == PolarStart.VERTEX:
         return Matrix(
             [
                 [fx + px, -py, fx],
@@ -293,7 +293,7 @@ def parabola_to_polar_matrix(
             ]
         )
 
-    if start == PolarOrigin.IDEAL_POINT:
+    if start == PolarStart.IDEAL_POINT:
         # The vertex form rotated by π, which negates the first two columns.
         return Matrix(
             [
@@ -303,7 +303,7 @@ def parabola_to_polar_matrix(
             ]
         )
 
-    raise ValueError("Unsupported PolarOrigin value")
+    raise ValueError("Unsupported PolarStart value")
 
 
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic:

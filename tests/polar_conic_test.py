@@ -18,7 +18,7 @@ from lib.parabola import parabola_direction, parabola_vertex
 from lib.point import ORIGIN, centroid, point_to_vec3, point_to_xy
 from lib.polar_conic import (
     POLAR_UNIT_CIRCLE,
-    PolarOrigin,
+    PolarStart,
     angle_at_point,
     antipodal_center,
     conic_from_polar_matrix,
@@ -139,13 +139,13 @@ class TestEllipseToPolarMatrix:
     @pytest.mark.parametrize(
         "start_point",
         [
-            PolarOrigin.HORIZONTAL,
-            PolarOrigin.VERTICAL,
-            PolarOrigin.VERTEX,
-            PolarOrigin.COVERTEX,
+            PolarStart.HORIZONTAL,
+            PolarStart.VERTICAL,
+            PolarStart.VERTEX,
+            PolarStart.COVERTEX,
         ],
     )
-    def test_polar_ellipse_properties(self, start_point: PolarOrigin):
+    def test_polar_ellipse_properties(self, start_point: PolarStart):
         e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
         p = ellipse_to_polar_matrix(e, start=start_point)
 
@@ -164,55 +164,55 @@ class TestEllipseToPolarMatrix:
         # counterclockwise
         assert curvature_sign_at_angle(p, 0) == 1
 
-    def test_polar_origin_horizontal(self):
+    def test_polar_start_horizontal(self):
         e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
-        p = ellipse_to_polar_matrix(e, start=PolarOrigin.HORIZONTAL)
+        p = ellipse_to_polar_matrix(e, start=PolarStart.HORIZONTAL)
         start_point = point_at_angle(p, 0)
         assert start_point[1] == 2
 
-    def test_polar_origin_vertical(self):
+    def test_polar_start_vertical(self):
         e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
-        p = ellipse_to_polar_matrix(e, start=PolarOrigin.VERTICAL)
+        p = ellipse_to_polar_matrix(e, start=PolarStart.VERTICAL)
         start_point = point_at_angle(p, 0)
         assert start_point[0] == 1
 
-    def test_polar_origin_vertex(self):
+    def test_polar_start_vertex(self):
         e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
-        p = ellipse_to_polar_matrix(e, start=PolarOrigin.VERTEX)
+        p = ellipse_to_polar_matrix(e, start=PolarStart.VERTEX)
         start_point = point_at_angle(p, 0)
         vertices = [point_to_xy(v) for v in central_conic_vertices(e)]
         assert point_to_xy(start_point) in vertices
 
-    def test_polar_origin_covertex(self):
+    def test_polar_start_covertex(self):
         e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
-        p = ellipse_to_polar_matrix(e, start=PolarOrigin.COVERTEX)
+        p = ellipse_to_polar_matrix(e, start=PolarStart.COVERTEX)
         start_point = point_at_angle(p, 0)
         covertices = [point_to_xy(v) for v in central_conic_covertices(e)]
         assert point_to_xy(start_point) in covertices
 
     def test_covertex_angles(self):
         e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
-        p = ellipse_to_polar_matrix(e, start=PolarOrigin.VERTEX)
+        p = ellipse_to_polar_matrix(e, start=PolarStart.VERTEX)
         angles = {angle_at_point(p, v) for v in central_conic_covertices(e)}
         assert angles == {pi / 2, -pi / 2}
 
-    def test_unsupported_polar_origin(self):
+    def test_unsupported_polar_start(self):
         e = ellipse((0, 0), 2, 1)
-        with pytest.raises(ValueError, match="Unsupported PolarOrigin"):
-            ellipse_to_polar_matrix(e, start=PolarOrigin.IDEAL_POINT)
+        with pytest.raises(ValueError, match="Unsupported PolarStart"):
+            ellipse_to_polar_matrix(e, start=PolarStart.IDEAL_POINT)
 
 
 class TestHyperbolaToPolarMatrix:
     HYPERBOLA = conic_matrix(1, 2, 3, 4, 5, 6)
 
-    @pytest.mark.parametrize("start", [PolarOrigin.VERTEX, PolarOrigin.IDEAL_POINT])
-    def test_same_hyperbola(self, start: PolarOrigin):
+    @pytest.mark.parametrize("start", [PolarStart.VERTEX, PolarStart.IDEAL_POINT])
+    def test_same_hyperbola(self, start: PolarStart):
         p = hyperbola_to_polar_matrix(self.HYPERBOLA, start=start).applyfunc(simplify)
         rebuilt_hyperbola = conic_from_polar_matrix(p).applyfunc(simplify)
         assert is_nonzero_multiple(rebuilt_hyperbola, self.HYPERBOLA)
 
     def test_starts_at_vertex(self):
-        p = hyperbola_to_polar_matrix(self.HYPERBOLA, start=PolarOrigin.VERTEX)
+        p = hyperbola_to_polar_matrix(self.HYPERBOLA, start=PolarStart.VERTEX)
         start_point = point_at_angle(p, 0)
         vertices = [point_to_xy(v) for v in central_conic_vertices(self.HYPERBOLA)]
         assert point_to_xy(start_point) in vertices
@@ -227,19 +227,19 @@ class TestHyperbolaToPolarMatrix:
 
     def test_starts_at_ideal_point(self):
         h = hyperbola_from_foci_and_point((3, 4), (0, 8), (0, 0))
-        p = hyperbola_to_polar_matrix(h, start=PolarOrigin.IDEAL_POINT)
+        p = hyperbola_to_polar_matrix(h, start=PolarStart.IDEAL_POINT)
         start_point = point_at_angle(p, 0)
         assert start_point[2] == 0
         assert conic_contains_point(h, start_point)
 
     def test_ideal_point_start_matches_rotated_vertex_start(self):
         h = hyperbola_from_foci_and_point((3, 4), (0, 8), (0, 0))
-        p = hyperbola_to_polar_matrix(h, start=PolarOrigin.IDEAL_POINT)
+        p = hyperbola_to_polar_matrix(h, start=PolarStart.IDEAL_POINT)
         assert p == rotate_polar_param(hyperbola_to_polar_matrix(h), -pi / 2)
 
-    def test_unsupported_polar_origin(self):
-        with pytest.raises(ValueError, match="Unsupported PolarOrigin"):
-            hyperbola_to_polar_matrix(UNIT_HYPERBOLA, start=PolarOrigin.COVERTEX)
+    def test_unsupported_polar_start(self):
+        with pytest.raises(ValueError, match="Unsupported PolarStart"):
+            hyperbola_to_polar_matrix(UNIT_HYPERBOLA, start=PolarStart.COVERTEX)
 
 
 class TestParabolaToPolarMatrix:
@@ -260,13 +260,13 @@ class TestParabolaToPolarMatrix:
         assert is_nonzero_multiple(ideal_point, parabola_direction(self.PARABOLA))
 
     def test_starts_at_ideal_point(self):
-        p = parabola_to_polar_matrix(self.PARABOLA, start=PolarOrigin.IDEAL_POINT)
+        p = parabola_to_polar_matrix(self.PARABOLA, start=PolarStart.IDEAL_POINT)
         assert is_nonzero_multiple(conic_from_polar_matrix(p), self.PARABOLA)
         start_point = point_at_angle(p, 0)
         assert is_nonzero_multiple(start_point, parabola_direction(self.PARABOLA))
 
     def test_ideal_point_start_matches_rotated_vertex_start(self):
-        p = parabola_to_polar_matrix(self.PARABOLA, start=PolarOrigin.IDEAL_POINT)
+        p = parabola_to_polar_matrix(self.PARABOLA, start=PolarStart.IDEAL_POINT)
         assert p == rotate_polar_param(self.POLAR_PARABOLA, pi)
 
     def test_secants_through_focus(self):
@@ -280,9 +280,9 @@ class TestParabolaToPolarMatrix:
         with pytest.raises(ValueError, match="Central conics are not supported"):
             parabola_to_polar_matrix(UNIT_CIRCLE)
 
-    def test_unsupported_polar_origin(self):
-        with pytest.raises(ValueError, match="Unsupported PolarOrigin"):
-            parabola_to_polar_matrix(self.PARABOLA, start=PolarOrigin.COVERTEX)
+    def test_unsupported_polar_start(self):
+        with pytest.raises(ValueError, match="Unsupported PolarStart"):
+            parabola_to_polar_matrix(self.PARABOLA, start=PolarStart.COVERTEX)
 
 
 class TestRotatePolarParam:
