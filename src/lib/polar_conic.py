@@ -102,6 +102,20 @@ def curvature_sign_at_angle(polar_conic: PolarConic, angle_radians: Real) -> Exp
     return sign((g * cos(angle_radians) + h * sin(angle_radians) + i) * det)
 
 
+def polar_conic_center(polar_conic: PolarConic) -> PointVector:
+    """Computes the projective center of a conic in polar form.
+
+    Equivalent to [projective_conic_center](#conic.projective_conic_center) for
+    non-degenerate conics: returns a finite point for ellipses and hyperbolas, the
+    ideal point for parabolas.
+
+    *Formula*:
+    [research/conic_properties/polar_conic_center.py](../src/research/conic_properties/polar_conic_center.py)
+    """
+    g, h, i = polar_conic.row(2).flat()
+    return polar_conic * Matrix([g, h, -i])
+
+
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic:
     """Transforms a conic from polar to quadratic form.
 

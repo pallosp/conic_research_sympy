@@ -7,13 +7,14 @@ from lib.central_conic import (
     conic_center,
 )
 from lib.circle import UNIT_CIRCLE
+from lib.conic import projective_conic_center
 from lib.conic_classes import is_hyperbola
 from lib.ellipse import ellipse
-from lib.hyperbola import UNIT_HYPERBOLA
+from lib.hyperbola import UNIT_HYPERBOLA, hyperbola_from_foci_and_point
 from lib.incidence import are_collinear, conic_contains_point
 from lib.line import line_through_point
 from lib.matrix import conic_matrix, is_nonzero_multiple
-from lib.point import point_to_xy
+from lib.point import ORIGIN, centroid, point_to_vec3, point_to_xy
 from lib.polar_conic import (
     POLAR_UNIT_CIRCLE,
     PolarOrigin,
@@ -23,6 +24,7 @@ from lib.polar_conic import (
     ellipse_to_polar_matrix,
     hyperbola_to_polar_matrix,
     point_at_angle,
+    polar_conic_center,
     rotate_polar_param,
     tangent_at_angle,
 )
@@ -66,6 +68,35 @@ class TestCurvatureSignAtAngle:
         assert curvature_sign_at_angle(polar_hyperbola, pi / 2) == 0
         assert curvature_sign_at_angle(polar_hyperbola, pi) == 1
         assert curvature_sign_at_angle(polar_hyperbola, -pi / 2) == 0
+
+
+class TestPolarConicCenter:
+    def test_unit_circle(self):
+        assert is_nonzero_multiple(polar_conic_center(POLAR_UNIT_CIRCLE), ORIGIN)
+
+    def test_ellipse(self):
+        e = ellipse((1, 2), 3, 4, r1_direction=(5, 6))
+        center = polar_conic_center(ellipse_to_polar_matrix(e))
+        assert is_nonzero_multiple(center, point_to_vec3(conic_center(e)))
+
+    def test_hyperbola(self):
+        focus1, focus2 = Matrix([3, 4, 1]), Matrix([0, 8, 1])
+        h = hyperbola_from_foci_and_point(focus1, focus2, (0, 0))
+        center = polar_conic_center(hyperbola_to_polar_matrix(h))
+        assert is_nonzero_multiple(center, point_to_vec3(centroid(focus1, focus2)))
+
+    def test_parabola(self):
+        circle = ((1, 0), (0, 1), (-1, 0), (0, -1))
+        parabola = ((0, 0), (1, 1), (0, 1, 0), (-1, 1))
+        polar_parabola = homography_from_samples(circle, parabola)
+        center = polar_conic_center(polar_parabola)
+        assert is_nonzero_multiple(center, Matrix([0, 1, 0]))
+
+    def test_matches_quadratic_form(self):
+        polar_conic = Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 0]])
+        conic = conic_from_polar_matrix(polar_conic)
+        center = polar_conic_center(polar_conic)
+        assert is_nonzero_multiple(center, projective_conic_center(conic))
 
 
 class TestConicFromPolarMatrix:

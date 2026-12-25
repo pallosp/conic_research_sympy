@@ -168,6 +168,7 @@
   * [angle\_at\_point](#polar_conic.angle_at_point)
   * [tangent\_at\_angle](#polar_conic.tangent_at_angle)
   * [curvature\_sign\_at\_angle](#polar_conic.curvature_sign_at_angle)
+  * [polar\_conic\_center](#polar_conic.polar_conic_center)
   * [conic\_from\_polar\_matrix](#polar_conic.conic_from_polar_matrix)
   * [ellipse\_to\_polar\_matrix](#polar_conic.ellipse_to_polar_matrix)
   * [hyperbola\_to\_polar\_matrix](#polar_conic.hyperbola_to_polar_matrix)
@@ -3903,6 +3904,25 @@ Tells which direction a polar conic turns at an angle.
 *Formula*:
 [research/conic_properties/polar_conic_curvature_sign.py](../src/research/conic_properties/polar_conic_curvature_sign.py)
 
+<a id="polar_conic.polar_conic_center"></a>
+
+#### polar\_conic\_center
+
+```python
+def polar_conic_center(polar_conic: PolarConic) -> PointVector
+```
+
+([source](../src/lib/polar_conic.py#L105))
+
+Computes the projective center of a conic in polar form.
+
+Equivalent to [projective_conic_center](#conic.projective_conic_center) for
+non-degenerate conics: returns a finite point for ellipses and hyperbolas, the
+ideal point for parabolas.
+
+*Formula*:
+[research/conic_properties/polar_conic_center.py](../src/research/conic_properties/polar_conic_center.py)
+
 <a id="polar_conic.conic_from_polar_matrix"></a>
 
 #### conic\_from\_polar\_matrix
@@ -3911,7 +3931,7 @@ Tells which direction a polar conic turns at an angle.
 def conic_from_polar_matrix(polar_conic: PolarConic) -> Conic
 ```
 
-([source](../src/lib/polar_conic.py#L105))
+([source](../src/lib/polar_conic.py#L119))
 
 Transforms a conic from polar to quadratic form.
 
@@ -3928,7 +3948,7 @@ def ellipse_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L115))
+([source](../src/lib/polar_conic.py#L129))
 
 Converts an ellipse to a polar conic matrix representation.
 
@@ -3953,7 +3973,7 @@ def hyperbola_to_polar_matrix(
 ) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L176))
+([source](../src/lib/polar_conic.py#L190))
 
 Converts a hyperbola to a polar conic matrix representation.
 
@@ -3973,7 +3993,7 @@ The resulting polar form has the following properties:
 def rotate_polar_param(polar_conic: PolarConic, start_angle: Real) -> PolarConic
 ```
 
-([source](../src/lib/polar_conic.py#L208))
+([source](../src/lib/polar_conic.py#L222))
 
 Shifts the angle origin of a polar conic's parametrization.
 
